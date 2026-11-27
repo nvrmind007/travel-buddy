@@ -26,7 +26,11 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Directions (free OpenStreetMap routing, saved route, turn-by-turn from GPS) | yes | yes + screens (list view, no map drawing yet) | maps-vectors.json |
 | Map with saved places, route and trail, and offline map areas (3,000 tiles / 50 MB rules) | yes | yes + screens (compiled only; never shown on a real map) | offline-plan rules tested in Swift; map drawing untested |
 | Nearby places | yes | no | |
-| Translate, camera, speech, phrasebook | yes | no | |
+| Phrasebook (80 phrases, stars, own phrases, large display) | yes | yes + screens | translate-vectors.json (phrase lists and rules identical) |
+| Saved conversation (search ignoring accents, export, keep-for-days) | yes | yes + screens | translate-vectors.json |
+| Translate text and camera text | yes (Google offline translator, ~59 languages) | yes + screens (Apple translator, iOS 18+, 19 languages; compiled only) | **cannot be identical**, see below |
+| Talk: push to talk, speak the translation | yes (Vosk offline speech) | yes + screens (Apple speech; compiled only) | **cannot be identical** |
+| Talk: continuous listening | yes | no | **iPhone limit** |
 | AI assistant and guide | yes | no | |
 | Backup and restore (same encrypted file both ways) | yes | yes + screens | security-vectors.json and swift-vectors.json (Android's own reader opens the iPhone backup) |
 | PIN lock, duress PIN with empty decoy, erase after wrong PINs | yes | yes + screens | security-vectors.json (PIN hashes identical both ways) |
@@ -45,3 +49,8 @@ Real iPhone behaviour (no Apple account, no device): notifications, Keychain, ph
 
 ## Map provider rules that differ on iPhone
 Android limits offline downloads to 4 parallel requests and sends its own name in the User-Agent (the free map provider asks for both). The iPhone map library does not expose either setting, so the iPhone app follows the other rules (user-started, under 3,000 tiles and 50 MB) but not these two. Before publishing the iPhone app, check the provider's terms again.
+
+## Translation differences the platforms force
+- Android translates offline with Google's translator (about 59 languages) and listens with Vosk speech models. iPhone uses Apple's translator (iOS 18 or later, 19 languages at the moment) and Apple's speech recognition. The same sentence can read differently, and some languages (for example Bengali, Tamil, Telugu, Marathi, Gujarati, Urdu, Malay, Czech, Swedish) are available on Android but not on iPhone yet.
+- Continuous listening (the phone translating a conversation hands-free) is not available on iPhone because iOS limits microphone use in the background; it is push to talk there.
+- Language names, the phrase lists, phrase rules, the listening filter and the saved conversation are identical, because they are shared logic.
