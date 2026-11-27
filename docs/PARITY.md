@@ -24,7 +24,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Take me back (compass to the hotel, retrace steps, walking trail, GPX) | yes | yes + screens | maps-vectors.json |
 | Saved places (hotel, airport, safe place) | yes | yes + screens, travel in backups both ways | maps-vectors.json, swift-vectors.json |
 | Directions (free OpenStreetMap routing, saved route, turn-by-turn from GPS) | yes | yes + screens (list view, no map drawing yet) | maps-vectors.json |
-| Map with offline areas | yes | no | |
+| Map with saved places, route and trail, and offline map areas (3,000 tiles / 50 MB rules) | yes | yes + screens (compiled only; never shown on a real map) | offline-plan rules tested in Swift; map drawing untested |
 | Nearby places | yes | no | |
 | Translate, camera, speech, phrasebook | yes | no | |
 | AI assistant and guide | yes | no | |
@@ -42,3 +42,6 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 
 ## What is not verified anywhere
 Real iPhone behaviour (no Apple account, no device): notifications, Keychain, photo picker, location, SMS, share sheet, file import.
+
+## Map provider rules that differ on iPhone
+Android limits offline downloads to 4 parallel requests and sends its own name in the User-Agent (the free map provider asks for both). The iPhone map library does not expose either setting, so the iPhone app follows the other rules (user-started, under 3,000 tiles and 50 MB) but not these two. Before publishing the iPhone app, check the provider's terms again.
