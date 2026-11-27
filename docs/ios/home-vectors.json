@@ -1172,81 +1172,97 @@
   "expenses": [
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "USD",
       "title": "Lunch",
       "category": "Food",
       "amountMinor": 3000,
+      "participants": "Me",
       "dateMillis": 1795496400000,
       "homeCurrency": ""
     },
     {
       "business": true,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "USD",
       "title": "Taxi",
       "category": "Transport",
       "amountMinor": 1600,
+      "participants": "Me",
       "dateMillis": 1795600800000,
       "homeCurrency": ""
     },
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "USD",
       "title": "Hotel",
       "category": "Stay",
       "amountMinor": 40000,
+      "participants": "Me",
       "dateMillis": 1795636800000,
       "homeCurrency": ""
     },
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": 1000,
       "currency": "VND",
       "title": "Pho",
       "category": "Food",
       "amountMinor": 250000,
+      "participants": "Me",
       "dateMillis": 1795669200000,
       "homeCurrency": "USD"
     },
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "EUR",
       "title": "Coffee",
       "category": "Food",
       "amountMinor": 500,
+      "participants": "Me",
       "dateMillis": 1795672800000,
       "homeCurrency": ""
     },
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "XYZ",
       "title": "Odd",
       "category": "",
       "amountMinor": 77,
+      "participants": "Me",
       "dateMillis": 1795674600000,
       "homeCurrency": ""
     },
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "USD",
       "title": "Paid back",
       "category": "Settlement",
       "amountMinor": 9999,
+      "participants": "Me",
       "dateMillis": 1795676400000,
       "homeCurrency": ""
     },
     {
       "business": false,
+      "paidBy": "Me",
       "homeMinor": null,
       "currency": "USD",
       "title": "Souvenir",
       "category": "",
       "amountMinor": 900,
+      "participants": "Me",
       "dateMillis": 1795680000000,
       "homeCurrency": ""
     }

@@ -52,7 +52,7 @@ class HomeVectorsTest {
             ex("Paid back", 9_999, "USD", Insights.SETTLEMENT, "2026-11-26T07:00:00Z"), ex("Souvenir", 900, "USD", "", "2026-11-26T08:00:00Z"),
         )
         val rates = mapOf("USD" to 1.0, "EUR" to 0.9, "VND" to 25_000.0)
-        o.put("expenses", JSONArray().also { a -> list.forEach { e -> a.put(obj("title" to e.title, "amountMinor" to e.amountMinor, "currency" to e.currency, "category" to e.category, "dateMillis" to e.dateMillis, "business" to e.business, "homeMinor" to e.homeMinor, "homeCurrency" to e.homeCurrency)) } })
+        o.put("expenses", JSONArray().also { a -> list.forEach { e -> a.put(obj("title" to e.title, "amountMinor" to e.amountMinor, "currency" to e.currency, "category" to e.category, "paidBy" to e.paidBy, "participants" to e.participants, "dateMillis" to e.dateMillis, "business" to e.business, "homeMinor" to e.homeMinor, "homeCurrency" to e.homeCurrency)) } })
         o.put("rates", JSONObject(rates))
         for (zone in listOf("UTC", "Asia/Ho_Chi_Minh")) {
             val s = Insights.summarize(list, "USD", rates, LocalDate.of(2026, 11, 26), ZoneId.of(zone))

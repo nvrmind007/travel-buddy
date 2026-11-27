@@ -33,7 +33,7 @@ final class HomeVectorsTests: XCTestCase {
 
     func testSpendingSummaryInTwoZones() throws {
         let j = try vectors()
-        let list = (j["expenses"] as! [[String: Any]]).map { o in Expense(title: o["title"] as! String, amountMinor: n(o["amountMinor"])!.int64Value, currency: o["currency"] as! String, category: o["category"] as! String, dateMillis: n(o["dateMillis"])!.int64Value,
+        let list = (j["expenses"] as! [[String: Any]]).map { o in Expense(title: o["title"] as! String, amountMinor: n(o["amountMinor"])!.int64Value, currency: o["currency"] as! String, category: o["category"] as! String, paidBy: o["paidBy"] as! String, participants: o["participants"] as! String, dateMillis: n(o["dateMillis"])!.int64Value,
             business: n(o["business"])!.boolValue, homeMinor: n(o["homeMinor"])?.int64Value, homeCurrency: o["homeCurrency"] as! String) }
         let rates = (j["rates"] as! [String: NSNumber]).mapValues { $0.doubleValue }
         for zone in ["UTC", "Asia/Ho_Chi_Minh"] {
@@ -63,7 +63,7 @@ final class HomeVectorsTests: XCTestCase {
         XCTAssertEqual(pp.map { $0.name }, wpp.map { $0["name"] as! String }); for (a, b) in zip(pp, wpp) { XCTAssertEqual(a.amount, d(b["amount"]), accuracy: 1e-9) }
         for v in j["budget"] as! [[String: Any]] { XCTAssertEqual(Insights.budgetUsed(spent: d(v["spent"]), budget: d(v["budget"])), d(v["used"]), accuracy: 1e-12) }
 
-        let list = (j["expenses"] as! [[String: Any]]).map { o in Expense(title: o["title"] as! String, amountMinor: n(o["amountMinor"])!.int64Value, currency: o["currency"] as! String, category: o["category"] as! String, dateMillis: n(o["dateMillis"])!.int64Value,
+        let list = (j["expenses"] as! [[String: Any]]).map { o in Expense(title: o["title"] as! String, amountMinor: n(o["amountMinor"])!.int64Value, currency: o["currency"] as! String, category: o["category"] as! String, paidBy: o["paidBy"] as! String, participants: o["participants"] as! String, dateMillis: n(o["dateMillis"])!.int64Value,
             business: n(o["business"])!.boolValue, homeMinor: n(o["homeMinor"])?.int64Value, homeCurrency: o["homeCurrency"] as! String) }
         let csv = j["csv"] as! [String: Any]; let utc = tz("UTC")
         XCTAssertEqual(Insights.toCsv(list, businessOnly: false, zone: utc), csv["all"] as? String); XCTAssertEqual(Insights.toCsv(list, businessOnly: true, zone: utc), csv["business"] as? String)
