@@ -426,3 +426,32 @@ public struct Pin: Codable, Equatable, Identifiable {
     public var at: LatLon { LatLon(lat, lon) }
     public var safePlace: SafePlace { SafePlace(name: name, kind: kind, at: at, primary: home) }
 }
+
+public enum FreeSpace {
+    /// True when `free` covers `needed` plus a safety margin (the phone needs room to work).
+    public static func enough(free: Int64, needed: Int64, margin: Int64 = 50 * 1024 * 1024) -> Bool { free >= needed + margin }
+}
+
+/// Deciding whether, and how, an offline map area may be saved. Follows the free map provider's rules: started by the user, under 3,000 tiles and 50 MB.
+public enum OfflinePlan {
+    public enum Decision: Equatable {
+        case go(maxZoom: Int, tiles: Int64, message: String)
+        case refuse(String)
+    }
+
+    public static func decide(west: Double, south: Double, east: Double, north: Double, name: String, freeBytes: Int64) -> Decision {
+        guard let z = MapMath.bestMaxZoom(west: west, south: south, east: east, north: north) else { return .refuse("That area is too large. Zoom in on one city or district and try again.") }
+        let tiles = MapMath.tileCount(west: west, south: south, east: east, north: north, minZoom: MapMath.minZoom, maxZoom: z)
+        if !FreeSpace.enough(free: freeBytes, needed: MapMath.maxBytes) { return .refuse("Not enough free storage to save a map area (it can use up to 50 MB plus room to work). Free some space and try again.") }
+        return .go(maxZoom: z, tiles: tiles, message: "Saving \"\(name)\" up to detail level \(z) (about \(tiles) map tiles)…")
+    }
+
+    /// True when a download has gone past the 50 MB rule and must be stopped and thrown away.
+    public static func overLimit(bytes: Int64) -> Bool { bytes > MapMath.maxBytes }
+
+    public static func progressText(name: String, completed: Int64, expected: Int64, bytes: Int64, complete: Bool) -> String {
+        if complete { return "Saved \"\(name)\" (\(MapMath.mb(bytes)))." }
+        let pct = expected > 0 ? completed * 100 / expected : 0
+        return "Downloading \"\(name)\": \(pct)%  (\(MapMath.mb(bytes)))"
+    }
+}

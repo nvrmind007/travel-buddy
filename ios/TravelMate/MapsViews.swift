@@ -153,6 +153,7 @@ struct TripView: View {
             List {
                 Section("Getting around") {
                     NavigationLink("Take me back") { TakeMeBackView() }
+                    NavigationLink("Map") { MapScreen() }
                     NavigationLink("Directions") { DirectionsView() }
                     NavigationLink("Saved places") { PlacesView() }
                 }
@@ -162,7 +163,7 @@ struct TripView: View {
                     NavigationLink("Packing") { PackingView() }
                     NavigationLink("Time") { TimeView() }
                 }
-                Section { Text("Offline map areas and nearby places are not built on iPhone yet.").font(.footnote).foregroundStyle(.secondary) }
+                Section { Text("Nearby places are not built on iPhone yet.").font(.footnote).foregroundStyle(.secondary) }
             }.navigationTitle("Trip")
         }
     }

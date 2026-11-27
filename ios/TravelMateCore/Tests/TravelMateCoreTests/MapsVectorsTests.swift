@@ -136,3 +136,24 @@ final class MapsVectorsTests: XCTestCase {
         XCTAssertEqual(JFormat.padded(5.2, 1, width: 4), "05.2")
     }
 }
+
+final class OfflinePlanTests: XCTestCase {
+    let gb: Int64 = 1_073_741_824
+    func testACityFitsAndSaysHowDetailed() {
+        guard case .go(let z, let tiles, let msg) = OfflinePlan.decide(west: 105.80, south: 20.98, east: 105.90, north: 21.08, name: "Hanoi", freeBytes: 5 * gb) else { return XCTFail("a city must fit") }
+        XCTAssertGreaterThanOrEqual(z, 8); XCTAssertLessThanOrEqual(tiles, MapMath.safeTileLimit); XCTAssertTrue(msg.contains("Hanoi") && msg.contains("level \(z)"))
+    }
+    func testAWholeCountryIsRefusedWithAPlainReason() {
+        XCTAssertEqual(OfflinePlan.decide(west: 100, south: 10, east: 110, north: 25, name: "Vietnam", freeBytes: 5 * gb), .refuse("That area is too large. Zoom in on one city or district and try again."))
+    }
+    func testTooLittleStorageIsRefused() {
+        if case .refuse(let m) = OfflinePlan.decide(west: 105.85, south: 21.02, east: 105.86, north: 21.03, name: "x", freeBytes: 60 * 1024 * 1024) { XCTAssertTrue(m.contains("Not enough free storage")) } else { XCTFail("should refuse") }
+        XCTAssertTrue(FreeSpace.enough(free: 100 * 1024 * 1024, needed: 50 * 1024 * 1024)); XCTAssertFalse(FreeSpace.enough(free: 100 * 1024 * 1024 - 1, needed: 50 * 1024 * 1024))
+    }
+    func testFiftyMegabyteRuleAndProgressText() {
+        XCTAssertFalse(OfflinePlan.overLimit(bytes: MapMath.maxBytes)); XCTAssertTrue(OfflinePlan.overLimit(bytes: MapMath.maxBytes + 1))
+        XCTAssertEqual(OfflinePlan.progressText(name: "Hanoi", completed: 50, expected: 200, bytes: 1_572_864, complete: false), "Downloading \"Hanoi\": 25%  (1.5 MB)")
+        XCTAssertEqual(OfflinePlan.progressText(name: "Hanoi", completed: 200, expected: 200, bytes: 3_145_728, complete: true), "Saved \"Hanoi\" (3.0 MB).")
+        XCTAssertEqual(OfflinePlan.progressText(name: "x", completed: 0, expected: 0, bytes: 0, complete: false), "Downloading \"x\": 0%  (0.0 MB)")
+    }
+}
