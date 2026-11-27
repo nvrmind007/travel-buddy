@@ -97,7 +97,7 @@ extension GroupStore {
     /// Opens a friend's file for this group, merges it, and returns the answer to send back, who it was from, and what changed. Nil when it does not open.
     func exchange(_ blob: Data, groupId: String) -> (reply: Data, friend: String, summary: String)? {
         guard let i = groups.firstIndex(where: { $0.meta.groupId == groupId }), let key = GroupIds.keyBytes(groups[i].key),
-              let packet = try? GroupPacket.decode(GroupCrypto.decrypt(blob, key)), packet.groupId == groupId else { return nil }
+              let packet = try? GroupPacket.decode(GroupCrypto.decrypt(blob, key: key)), packet.groupId == groupId else { return nil }
         let summary = importFile(blob)
         guard let g = group(groupId), let reply = try? GroupEngine.export(g) else { return nil }
         return (reply, packet.senderId, summary)
