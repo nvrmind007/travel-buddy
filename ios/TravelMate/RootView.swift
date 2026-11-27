@@ -31,11 +31,14 @@ struct MoreView: View {
                     NavigationLink("Expenses") { ExpensesView() }
                     NavigationLink("Currency") { CurrencyView() }
                 }
-                Section("Plan") {
+                Section("Trip") {
+                    NavigationLink("Time") { TimeView() }
+                    NavigationLink("Packing") { PackingView() }
                     NavigationLink("Plan") { PlanView() }
                 }
                 Section("Safety") {
                     NavigationLink("SOS and check-in") { SosView() }
+                    NavigationLink("Medical card") { MedicalCardView() }
                 }
                 Section("Safe") {
                     NavigationLink("Documents") { DocumentsView() }
