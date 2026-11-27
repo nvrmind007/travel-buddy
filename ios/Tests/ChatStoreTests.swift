@@ -50,6 +50,6 @@ final class ChatStoreTests: XCTestCase {
     func testLanguageCodesAreMappedForApple() {
         XCTAssertEqual(AppleLang.code("zh"), "zh-Hans"); XCTAssertEqual(AppleLang.code("pt"), "pt-BR"); XCTAssertEqual(AppleLang.code("vi"), "vi"); XCTAssertEqual(AppleLang.code("no"), "nb")
         XCTAssertTrue(AppleLang.supported("vi")); XCTAssertFalse(AppleLang.supported("ta")); XCTAssertEqual(AppleLang.locale("vi"), "vi-VN"); XCTAssertEqual(AppleLang.locale("en"), "en-US")
-        XCTAssertTrue(AppleLang.codes.allSatisfy { LangData.names[$0] != nil })                      // every offered language has its fixed English name
+        XCTAssertTrue(AppleLang.codes.allSatisfy { LangData.name($0) != $0 && LangData.name($0).first?.isUppercase == true })                      // every offered language has its fixed English name
     }
 }
