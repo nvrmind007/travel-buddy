@@ -125,7 +125,7 @@ struct AiSettingsView: View {
     @State private var tick = 0
 
     var body: some View {
-        let s = box.service.settings; let p = s.provider; _ = tick
+        let s = box.service.settings; let p = s.provider; let _ = tick
         Form {
             Section { Toggle("Use the AI", isOn: Binding(get: { s.enabled }, set: { s.enabled = $0; tick += 1 })); Text("Off by default. Nothing is sent while it is off.").font(.footnote).foregroundStyle(.secondary) }
             Section("Service") {
