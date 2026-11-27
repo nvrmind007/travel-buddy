@@ -115,9 +115,12 @@ final class LanExchangeTests: XCTestCase {
     func testTheConnectingSideGivesUpPlainlyWhenNobodyListensOrTheAnswerIsJunk() async throws {
         let s = try LanServer(handler: { _ in nil }); let port = try await s.start(); s.stop(); try await Task.sleep(nanoseconds: 200_000_000)
         do { _ = try await LanExchange.ask(host: "127.0.0.1", port: port, mine: Data(count: 10), connectSeconds: 2); XCTFail("nobody is listening") } catch { XCTAssertTrue((error as? LanError)?.message.contains("could not be reached") ?? false) }
-        let junk = try LanServer(handler: { _ in Data("junk junk junk".utf8) })                  // replies with bytes that are not a frame
-        let jp = try await junk.start(); defer { junk.stop() }
-        do { _ = try await LanExchange.ask(host: "127.0.0.1", port: jp, mine: Data(count: 10), readSeconds: 2); XCTFail("junk must be refused") } catch { XCTAssertTrue(error is LanError) }
+        // a raw listener that answers with bytes that are not a frame at all
+        let raw = try NWListener(using: .tcp); let q = DispatchQueue(label: "test.junk")
+        raw.newConnectionHandler = { c in c.start(queue: q); c.receive(minimumIncompleteLength: 1, maximumLength: 64) { _, _, _, _ in c.send(content: Data("junk junk junk".utf8), completion: .contentProcessed { _ in }) } }
+        let jp: UInt16 = await withCheckedContinuation { cont in var done = false; raw.stateUpdateHandler = { s in if case .ready = s, !done { done = true; cont.resume(returning: raw.port!.rawValue) } }; raw.start(queue: q) }
+        defer { raw.cancel() }
+        do { _ = try await LanExchange.ask(host: "127.0.0.1", port: jp, mine: Data(count: 10), readSeconds: 2); XCTFail("junk must be refused") } catch { XCTAssertTrue((error as? LanError)?.message.contains("not a TravelMate") ?? false) }
     }
 
     func testABigGroupFileTravelsInOnePiece() async throws {
