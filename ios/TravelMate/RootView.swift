@@ -27,6 +27,10 @@ struct MoreView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Money") {
+                    NavigationLink("Expenses") { ExpensesView() }
+                    NavigationLink("Currency") { CurrencyView() }
+                }
                 Section("Travelling together") {
                     NavigationLink("My details") { MyDetailsView() }
                     NavigationLink("Group") { GroupListView() }
