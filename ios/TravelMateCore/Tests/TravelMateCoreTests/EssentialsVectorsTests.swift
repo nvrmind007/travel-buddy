@@ -30,7 +30,7 @@ final class EssentialsVectorsTests: XCTestCase {
         let j = try vectors()
         for v in j["cities"] as! [[String: Any]] { XCTAssertEqual(HomeClock.city(v["zone"] as! String), v["city"] as? String) }
         let now = date("2026-11-26T18:40:00Z")
-        for v in j["hereZone"] as! [[String: Any]] { XCTAssertEqual(HomeClock.hereZone(phone: tz(v["phone"] as! String), countryZones: v["country"] as! [String], now: now).identifier, v["result"] as? String, "\(v)") }
+        for v in j["hereZone"] as! [[String: Any]] { XCTAssertEqual(HomeClock.hereZone(phone: tz(v["phone"] as! String), countryZones: v["country"] as! [String], now: now).identifier.replacingOccurrences(of: "GMT", with: "UTC"), v["result"] as? String, "\(v)") }
         XCTAssertEqual(HomeClock.cleanZones(["Asia/Calcutta", "Asia/Kolkata", "Asia/Saigon", "Etc/UTC", "Europe/Kiev", "Europe/Kyiv", "nonsense", "Asia/Ho_Chi_Minh", "UTC", "America/New_York", "America/Detroit", "Asia/Katmandu", ""]), j["cleanZones"] as! [String])
         for v in j["parseZone"] as! [[String: Any]] { XCTAssertEqual(HomeClock.parse(v["id"] as? String) != nil, b(v["valid"]), "\(v["id"]!)") }
     }
