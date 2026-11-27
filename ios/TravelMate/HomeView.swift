@@ -12,7 +12,7 @@ enum HomeScope {
         c.mode = settings.mode; c.zoneId = TimeZone.current.identifier; c.nowMillis = Int64(now.timeIntervalSince1970 * 1000)
         c.homeCurrency = rates.homeCurrency
         c.localCurrency = CurrencyLogic.currencyOf(Locale.current.region?.identifier)
-        c.offline = OfflineResources(ratesAgeDays: rates.fetchedAt.map { Int64(max(0, now.timeIntervalSince($0)) / 86_400) }, hotelSaved: true, mapAreas: 1)    // hotel/maps do not exist here yet: neutral, filtered out below
+        c.offline = OfflineResources(mapAreas: 1, ratesAgeDays: rates.fetchedAt.map { Int64(max(0, now.timeIntervalSince($0)) / 86_400) }, hotelSaved: true)    // hotel/maps do not exist here yet: neutral, filtered out below
         if let next = plan.sorted.first(where: { $0.timeMillis >= c.nowMillis - 30 * 60_000 }) { c.nextPlanTitle = next.title; c.nextPlanMillis = next.timeMillis }
         c.notificationsOn = notificationsOn
         c.hasTelephony = true
