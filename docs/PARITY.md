@@ -21,7 +21,11 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | SOS numbers, help phrases, check-in, lost-phone list | yes | yes + screens | safety-vectors.json (lost-phone wording is platform specific) |
 | Time, world clock, packing, allowance, medical card, trip modes | yes | yes (allowance screen added) | essentials-vectors.json |
 | Home dashboard | yes | partly: clocks, next plan, spending, documents, tips, emergency, what works now (only for features that exist on iPhone) | home-vectors.json |
-| Maps, directions, Take me back, nearby places | yes | no | |
+| Take me back (compass to the hotel, retrace steps, walking trail, GPX) | yes | yes + screens | maps-vectors.json |
+| Saved places (hotel, airport, safe place) | yes | yes + screens, travel in backups both ways | maps-vectors.json, swift-vectors.json |
+| Directions (free OpenStreetMap routing, saved route, turn-by-turn from GPS) | yes | yes + screens (list view, no map drawing yet) | maps-vectors.json |
+| Map with offline areas | yes | no | |
+| Nearby places | yes | no | |
 | Translate, camera, speech, phrasebook | yes | no | |
 | AI assistant and guide | yes | no | |
 | Backup and restore (same encrypted file both ways) | yes | yes + screens | security-vectors.json and swift-vectors.json (Android's own reader opens the iPhone backup) |
