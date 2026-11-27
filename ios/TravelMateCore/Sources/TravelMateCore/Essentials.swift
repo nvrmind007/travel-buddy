@@ -174,7 +174,7 @@ public struct AllowanceSettings: Equatable {
 
 public enum Allowance {
     public static func encode(_ s: AllowanceSettings) -> String {
-        ([String(format: "daily=%.2f", s.dailyHome)] + s.caps.map { String(format: "%@=%.2f", $0.0.rawValue, $0.1) }).joined(separator: ";")
+        (["daily=" + JFormat.fixed(s.dailyHome, 2)] + s.caps.map { "\($0.0.rawValue)=" + JFormat.fixed($0.1, 2) }).joined(separator: ";")
     }
 
     public static func decode(_ raw: String?) -> AllowanceSettings {
@@ -238,7 +238,7 @@ public struct MedicalCard: Codable, Equatable {
 public enum SosLogic {
     /// The text sent to a trusted contact. Uses an OpenStreetMap link so it opens in any browser.
     public static func smsBody(lat: Double, lon: Double, accuracyM: Float?, ageMinutes: Int64, name: String = "") -> String {
-        let l = String(format: "%.5f", lat), o = String(format: "%.5f", lon)
+        let l = JFormat.fixed(lat, 5), o = JFormat.fixed(lon, 5)
         let who = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " This is \(name)."
         let acc = accuracyM.map { ", accurate to about \(Int($0)) m" } ?? ""
         let old = ageMinutes >= 5 ? " (position from \(ageMinutes) minutes ago)" : ""

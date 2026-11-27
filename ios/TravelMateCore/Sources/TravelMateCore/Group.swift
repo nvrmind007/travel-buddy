@@ -146,7 +146,7 @@ public struct MergeResult { public let state: GroupState; public let newMembers,
 public enum GroupMerge {
     static func sha(_ s: String) -> String { SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined() }
     static let sep = "\u{01}"
-    static func f6(_ d: Double?) -> String { d.map { String(format: "%.6f", $0) } ?? "" }
+    static func f6(_ d: Double?) -> String { d.map { JFormat.fixed($0, 6) } ?? "" }
     static func b(_ v: Bool) -> String { v ? "true" : "false" }
 
     static func tieText(_ m: GMember) -> String { [m.userId, m.name, m.family, m.phone ?? "", String(m.joinedAt), String(m.updatedAt), b(m.removed), m.removedBy ?? ""].joined(separator: sep) }

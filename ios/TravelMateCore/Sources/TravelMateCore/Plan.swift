@@ -104,7 +104,7 @@ public enum Ics {
             s += fold("SUMMARY:" + esc(e.title)) + "\r\n"
             if !e.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { s += fold("DESCRIPTION:" + esc(e.notes)) + "\r\n" }
             if let p = e.placeName, !p.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { s += fold("LOCATION:" + esc(p)) + "\r\n" }
-            if let la = e.lat, let lo = e.lon { s += String(format: "GEO:%.6f;%.6f\r\n", la, lo) }
+            if let la = e.lat, let lo = e.lon { s += "GEO:" + JFormat.fixed(la, 6) + ";" + JFormat.fixed(lo, 6) + "\r\n" }
             s += "BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\n"
             s += "END:VEVENT\r\n"
         }

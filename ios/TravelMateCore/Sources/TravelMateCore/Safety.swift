@@ -29,7 +29,7 @@ public enum CheckInLogic {
         let who = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " This is \(name)."
         var whereText: String
         if let la = lat, let lo = lon {
-            let a = String(format: "%.5f", la), b = String(format: "%.5f", lo)
+            let a = JFormat.fixed(la, 5), b = JFormat.fixed(lo, 5)
             let acc = accuracyM.map { ", accurate to about \(Int($0)) m" } ?? ""
             let old = ageMinutes >= 5 ? " (position from \(ageMinutes) minutes ago)" : ""
             whereText = " My last known location: https://www.openstreetmap.org/?mlat=\(a)&mlon=\(b)#map=17/\(a)/\(b) (\(a), \(b)\(acc))\(old)."
