@@ -9,7 +9,10 @@ public struct PlanEvent: Codable, Equatable, Identifiable {
     public var placeName: String?
     public var lat: Double?
     public var lon: Double?
-    public init(id: Int64 = 0, title: String, timeMillis: Int64, notes: String = "", placeName: String? = nil, lat: Double? = nil, lon: Double? = nil) {
+    /// The client this meeting is with (a business contact), if chosen. Kept so a backup from Android restores without losing it.
+    public var clientId: Int64?
+    public init(id: Int64 = 0, title: String, timeMillis: Int64, notes: String = "", placeName: String? = nil, lat: Double? = nil, lon: Double? = nil, clientId: Int64? = nil) {
+        self.clientId = clientId
         self.id = id; self.title = title; self.timeMillis = timeMillis; self.notes = notes; self.placeName = placeName; self.lat = lat; self.lon = lon
     }
 }

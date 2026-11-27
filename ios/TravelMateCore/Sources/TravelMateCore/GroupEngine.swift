@@ -9,6 +9,11 @@ public struct StoredGroup: Codable, Equatable {
     public var state: GroupState
     public var nextSeq: Int64
     public var myId: String
+    // kept only so a backup from Android restores and re-saves without losing them
+    public var createdAt: Int64? = nil
+    public var sharePhone: Bool? = nil
+    public var lastImportAt: Int64? = nil
+    public var lastExportAt: Int64? = nil
 }
 
 public enum GroupEngine {
