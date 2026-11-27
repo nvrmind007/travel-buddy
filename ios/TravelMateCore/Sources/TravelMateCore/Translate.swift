@@ -31,7 +31,7 @@ public enum PhrasebookData {
 
     /// Adds `text` to `own`. Returns the new list and, if it was refused, the reason.
     public static func addOwn(_ own: [String], _ text: String) -> (list: [String], reason: String?) {
-        let t = trim(text).replacingOccurrences(of: "[ \\t\\n\\u{0B}\\u{0C}\\r]+", with: " ", options: .regularExpression)
+        let t = trim(text).replacingOccurrences(of: "[ \\t\\n\\x{0B}\\x{0C}\\r]+", with: " ", options: .regularExpression)
         let lower = t.lowercased()
         if t.utf16.count < 2 { return (own, "Type a phrase first.") }
         if t.utf16.count > maxLen { return (own, "Keep it under \(maxLen) letters.") }
