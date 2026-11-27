@@ -21,6 +21,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: TravelMate
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "TravelMate uses your position only when you ask: SOS, a check-in message, directions and nearby places. It stays on your phone."
         CODE_SIGNING_ALLOWED: NO
   TravelMateTests:
     type: bundle.unit-test

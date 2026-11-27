@@ -34,6 +34,9 @@ struct MoreView: View {
                 Section("Plan") {
                     NavigationLink("Plan") { PlanView() }
                 }
+                Section("Safety") {
+                    NavigationLink("SOS and check-in") { SosView() }
+                }
                 Section("Safe") {
                     NavigationLink("Documents") { DocumentsView() }
                 }
