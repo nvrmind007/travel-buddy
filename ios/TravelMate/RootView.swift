@@ -29,6 +29,7 @@ struct MoreView: View {
             List {
                 Section("Travelling together") {
                     NavigationLink("My details") { MyDetailsView() }
+                    NavigationLink("Group") { GroupListView() }
                 }
             }.navigationTitle("More")
         }
