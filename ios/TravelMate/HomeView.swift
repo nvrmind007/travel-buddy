@@ -4,10 +4,10 @@ import TravelMateCore
 
 /// What Home may suggest or report. Maps, translate and AI are not built on iPhone yet, so Home says nothing about them rather than claiming they work or nagging about them.
 enum HomeScope {
-    static let capabilityNames: Set<String> = ["Currency", "Reminders", "Emergency text"]
+    static let capabilityNames: Set<String> = ["Currency", "Reminders", "Emergency text", "AI guide"]
     static let suggestionSubs: Set<String> = ["Plan", "Safety"]
 
-    static func context(settings: TripSettings, rates: RateStore, plan: PlanStore, notificationsOn: Bool, now: Date = Date()) -> TravelContext {
+    static func context(settings: TripSettings, rates: RateStore, plan: PlanStore, notificationsOn: Bool, aiReady: Bool = false, now: Date = Date()) -> TravelContext {
         var c = TravelContext()
         c.mode = settings.mode; c.zoneId = TimeZone.current.identifier; c.nowMillis = Int64(now.timeIntervalSince1970 * 1000)
         c.homeCurrency = rates.homeCurrency
@@ -15,7 +15,7 @@ enum HomeScope {
         c.offline = OfflineResources(mapAreas: 1, ratesAgeDays: rates.fetchedAt.map { Int64(max(0, now.timeIntervalSince($0)) / 86_400) }, hotelSaved: true)    // hotel/maps do not exist here yet: neutral, filtered out below
         if let next = plan.sorted.first(where: { $0.timeMillis >= c.nowMillis - 30 * 60_000 }) { c.nextPlanTitle = next.title; c.nextPlanMillis = next.timeMillis }
         c.notificationsOn = notificationsOn
-        c.hasTelephony = true
+        c.hasTelephony = true; c.keyForAiSaved = aiReady
         return c
     }
 
@@ -29,11 +29,12 @@ struct HomeView: View {
     @Environment(PlanStore.self) private var plan
     @Environment(ExpenseStore.self) private var expenses
     @Environment(DocumentStore.self) private var docs
+    @Environment(AiSettingsStore.self) private var ai
     @State private var notificationsOn = true
 
     var body: some View {
         let now = Date()
-        let ctx = HomeScope.context(settings: settings, rates: rates, plan: plan, notificationsOn: notificationsOn, now: now)
+        let ctx = HomeScope.context(settings: settings, rates: rates, plan: plan, notificationsOn: notificationsOn, aiReady: ai.enabled && ai.hasKey(), now: now)
         let today = DocumentReminders.localToday(now)
         let sum = Insights.summarize(expenses.expenses, home: rates.homeCurrency, rates: rates.rates, today: today, zone: .current)
         NavigationStack {

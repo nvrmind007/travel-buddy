@@ -7,7 +7,7 @@ struct RootView: View {
             HomeView().tabItem { Label("Home", systemImage: "house") }
             TranslateHubView().tabItem { Label("Translate", systemImage: "character.bubble") }
             TripView().tabItem { Label("Trip", systemImage: "map") }
-            Placeholder(title: "AI").tabItem { Label("AI", systemImage: "sparkles") }
+            AiHubView().tabItem { Label("AI", systemImage: "sparkles") }
             MoreView(decoy: decoy).tabItem { Label("More", systemImage: "ellipsis") }
         }
     }

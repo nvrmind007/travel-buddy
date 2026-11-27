@@ -7,7 +7,7 @@ final class Stores {
     let decoy: Bool
     let root: URL
     let profile: ProfileStore, groups: GroupStore, expenses: ExpenseStore, rates: RateStore, documents: DocumentStore
-    let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore, chat: ChatStore, phrases: PhraseCacheBox
+    let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore, chat: ChatStore, phrases: PhraseCacheBox, ai: AiSettingsStore, aiBox: AiGatewayBox
 
     init(root: URL, decoy: Bool, keyService: String? = nil) {
         self.root = root; self.decoy = decoy
@@ -17,6 +17,10 @@ final class Stores {
         documents = DocumentStore(directory: root.appendingPathComponent("vault"), key: VaultKey.load(service: "dev.manicule.travelmate.vault" + tag), remind: !decoy)
         plan = PlanStore(directory: root, remind: !decoy); checkIn = CheckInStore(directory: root, notify: !decoy); packing = PackingStore(directory: root)
         medical = MedicalStore(directory: root, key: VaultKey.load(service: "dev.manicule.travelmate.medical" + tag)); extras = BackupExtras(directory: root); places = PlacesStore(directory: root); chat = ChatStore(directory: root); phrases = PhraseCacheBox(PhraseCache(directory: root))
+        // the decoy never has an AI key or switch of its own: it is always off there
+        ai = decoy ? AiSettingsStore(defaults: UserDefaults(suiteName: "tm_decoy_ai")!, secrets: MemorySecretStore()) : AiSettingsStore()
+        aiBox = AiGatewayBox(AiGatewayService(settings: ai, cache: AiCache(directory: root)))
+        aiBox.service.tidy()
     }
 }
 
@@ -60,6 +64,7 @@ final class AppModel {
     func wipeReal() {
         stores = nil
         try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
+        AiSettingsStore().wipe()                                      // the AI keys and settings go too
         for s in ["dev.manicule.travelmate.vault", "dev.manicule.travelmate.medical"] {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }

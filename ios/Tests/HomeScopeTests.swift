@@ -9,7 +9,7 @@ final class HomeScopeTests: XCTestCase {
     func testHomeOnlyTalksAboutThingsThatExistOnIPhone() {
         let c = HomeScope.context(settings: settings(), rates: RateStore(directory: dir()), plan: PlanStore(directory: dir(), remind: false), notificationsOn: false)
         let names = HomeScope.capabilities(c).map { $0.name }
-        XCTAssertEqual(Set(names), ["Currency", "Reminders", "Emergency text"])               // nothing about maps, translate or AI, which are not built here yet
+        XCTAssertEqual(Set(names), ["Currency", "Reminders", "Emergency text", "AI guide"])   // nothing about maps or nearby places, which are not built here yet
         XCTAssertTrue(HomeScope.suggestions(c).allSatisfy { ["Plan", "Safety"].contains($0.sub) })
         XCTAssertTrue(HomeScope.suggestions(c).contains { $0.text.contains("Notifications are off") })
     }
