@@ -67,7 +67,7 @@ final class HomeVectorsTests: XCTestCase {
             business: n(o["business"])!.boolValue, homeMinor: n(o["homeMinor"])?.int64Value, homeCurrency: o["homeCurrency"] as! String) }
         let csv = j["csv"] as! [String: Any]; let utc = tz("UTC")
         XCTAssertEqual(Insights.toCsv(list, businessOnly: false, zone: utc), csv["all"] as? String); XCTAssertEqual(Insights.toCsv(list, businessOnly: true, zone: utc), csv["business"] as? String)
-        let tricky = [Expense(title: "=cmd|' /C calc'!A0", amountMinor: 100, currency: "USD", category: "Food", paidBy: "A, \"B\"", participants: "x\ny", dateMillis: Int64(1_795_669_200_000)), Expense(title: "+1", amountMinor: 5, currency: "USD", dateMillis: Int64(1_795_669_200_000))]
+        let tricky = [Expense(title: "=cmd|' /C calc'!A0", amountMinor: 100, currency: "USD", category: "Food", paidBy: "A, \"B\"", participants: "x\ny", dateMillis: Int64(1_795_669_200_000)), Expense(title: "+1", amountMinor: 5, currency: "USD", paidBy: "Me", participants: "Me", dateMillis: Int64(1_795_669_200_000))]
         XCTAssertEqual(Insights.toCsv(tricky, businessOnly: false, zone: utc), csv["tricky"] as? String)
 
         for v in j["nudge"] as! [[String: Any]] {
