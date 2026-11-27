@@ -443,7 +443,7 @@ public struct Client: Codable, Equatable, Identifiable {
 public enum ClientTools {
     public static func tags(_ raw: String) -> [String] {
         var seen = Set<String>(); var out: [String] = []
-        for p in raw.split(whereSeparator: { $0 == "," || $0 == ";" }, omittingEmptySubsequences: false) {
+        for p in raw.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "," || $0 == ";" }) {
             var t = p.trimmingCharacters(in: .whitespacesAndNewlines); while t.utf16.count > 24 { t.unicodeScalars.removeLast() }
             if !t.isEmpty && seen.insert(t.lowercased()).inserted { out.append(t) }
         }
