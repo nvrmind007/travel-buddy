@@ -31,7 +31,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Translate text and camera text | yes (Google offline translator, ~59 languages) | yes + screens (Apple translator, iOS 18+, 19 languages; compiled only) | **cannot be identical**, see below |
 | Talk: push to talk, speak the translation | yes (Vosk offline speech) | yes + screens (Apple speech; compiled only) | **cannot be identical** |
 | Talk: continuous listening | yes | no | **iPhone limit** |
-| AI assistant and guide | yes | no | |
+| AI: ask the guide, what might they mean, plan my day (your own key; privacy preview; economy mode; monthly limit; saved answers) | yes | yes + screens (tested with a fake internet, never with a real key) | ai-vectors.json (scrubber, prompts, plan reader, prices, reply reading identical) |
 | Backup and restore (same encrypted file both ways) | yes | yes + screens | security-vectors.json and swift-vectors.json (Android's own reader opens the iPhone backup) |
 | PIN lock, duress PIN with empty decoy, erase after wrong PINs | yes | yes + screens | security-vectors.json (PIN hashes identical both ways) |
 | Fingerprint/face unlock | check Android | no | |
@@ -54,3 +54,7 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 - Android translates offline with Google's translator (about 59 languages) and listens with Vosk speech models. iPhone uses Apple's translator (iOS 18 or later, 19 languages at the moment) and Apple's speech recognition. The same sentence can read differently, and some languages (for example Bengali, Tamil, Telugu, Marathi, Gujarati, Urdu, Malay, Czech, Swedish) are available on Android but not on iPhone yet.
 - Continuous listening (the phone translating a conversation hands-free) is not available on iPhone because iOS limits microphone use in the background; it is push to talk there.
 - Language names, the phrase lists, phrase rules, the listening filter and the saved conversation are identical, because they are shared logic.
+
+## AI differences
+- Claude on Android goes through Anthropic's official library, which also sets the thinking effort and a server-side "fallback" option. On iPhone Claude is called directly with the plain request, without those two extras. Answers can differ slightly; the privacy preview, limits, saved answers and cost counting are the same.
+- Keys live in the Android Keystore on Android and in the iPhone Keychain on iPhone, and are never put in a backup on either.
