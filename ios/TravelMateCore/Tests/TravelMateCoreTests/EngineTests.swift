@@ -43,6 +43,8 @@ final class EngineTests: XCTestCase {
         try GroupEngine.postNotice(&ga, kind: GNotice.meet, text: "Lobby at 8", lat: 21.03, lon: 105.85, at: t + 3)
         _ = try GroupEngine.importFile(&gb, blob: GroupEngine.export(ga))
         XCTAssertEqual(gb.state.notices.count, 1)
+        XCTAssertThrowsError(try GroupEngine.removeMember(&ga, userId: b))                      // unknown person: nothing to remove
+        _ = try GroupEngine.importFile(&ga, blob: GroupEngine.export(gb))                          // now A has heard of B
         try GroupEngine.removeMember(&ga, userId: b, at: t + 50)
         XCTAssertEqual(ga.state.members[b]?.removed, true)
     }
