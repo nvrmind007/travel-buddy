@@ -108,6 +108,7 @@ struct GroupDetailView: View {
     @Environment(GroupStore.self) private var store
     @State private var tab = 0
     @State private var showInvite = false
+    @State private var showLan = false
     @State private var importing = false
     @State private var note = ""
     @State private var confirmLeave = false
@@ -130,12 +131,14 @@ struct GroupDetailView: View {
                     Menu {
                         Button("Invite friends") { showInvite = true }
                         if let file = try? exportURL(g) { ShareLink("Send my update", item: file) }
+                        Button("Sync on Wi-Fi") { showLan = true }
                         Button("Open a friend's update") { importing = true }
                         Button("Leave this group", role: .destructive) { confirmLeave = true }
                     } label: { Image(systemName: "ellipsis.circle") }
                 }
             }
             .sheet(isPresented: $showInvite) { InviteSheet(text: GroupEngine.invite(g), name: g.meta.name) }
+            .sheet(isPresented: $showLan) { LanSyncView(groupId: groupId) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
                 guard case .success(let url) = result else { return }
                 let ok = url.startAccessingSecurityScopedResource(); defer { if ok { url.stopAccessingSecurityScopedResource() } }
