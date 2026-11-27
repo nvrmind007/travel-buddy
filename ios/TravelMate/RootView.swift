@@ -4,7 +4,7 @@ struct RootView: View {
     var decoy = false
     var body: some View {
         TabView {
-            Placeholder(title: "Home").tabItem { Label("Home", systemImage: "house") }
+            HomeView().tabItem { Label("Home", systemImage: "house") }
             Placeholder(title: "Translate").tabItem { Label("Translate", systemImage: "character.bubble") }
             Placeholder(title: "Trip").tabItem { Label("Trip", systemImage: "map") }
             Placeholder(title: "AI").tabItem { Label("AI", systemImage: "sparkles") }
@@ -32,6 +32,7 @@ struct MoreView: View {
                 Section("Money") {
                     NavigationLink("Expenses") { ExpensesView() }
                     NavigationLink("Currency") { CurrencyView() }
+                    NavigationLink("Daily allowance") { AllowanceView() }
                 }
                 Section("Trip") {
                     NavigationLink("Time") { TimeView() }

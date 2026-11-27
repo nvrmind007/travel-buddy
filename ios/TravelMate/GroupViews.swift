@@ -82,6 +82,7 @@ struct JoinGroupSheet: View {
     @Environment(ProfileStore.self) private var profile
     @Environment(GroupStore.self) private var store
     @State private var text = ""
+    @State private var scanning = false
 
     var body: some View {
         NavigationStack {
@@ -89,8 +90,10 @@ struct JoinGroupSheet: View {
                 Text("Paste the invitation your leader sent (it starts with TMG1.).").font(.footnote)
                 TextEditor(text: $text).frame(minHeight: 120).font(.system(.footnote, design: .monospaced))
                 Button("Paste from clipboard") { text = UIPasteboard.general.string ?? text }
+                Button("Scan the QR code") { scanning = true }
                 if !store.lastMessage.isEmpty { Text(store.lastMessage).foregroundStyle(.red) }
             }
+            .sheet(isPresented: $scanning) { ScanInviteSheet { text = $0 } }
             .navigationTitle("Join a group")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
