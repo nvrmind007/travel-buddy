@@ -20,7 +20,7 @@ object Allowance {
         var daily = 0.0; val caps = linkedMapOf<Cat, Double>()
         raw.orEmpty().split(';').forEach { part ->
             val (k, v) = part.split('=', limit = 2).let { (it.getOrNull(0) ?: "") to (it.getOrNull(1) ?: "") }
-            val n = v.toDoubleOrNull()?.takeIf { it > 0 } ?: return@forEach
+            val n = v.toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() } ?: return@forEach
             if (k == "daily") daily = n else Cat.fromLabel(k)?.let { caps[it] = n }
         }
         return AllowanceSettings(daily, caps)
