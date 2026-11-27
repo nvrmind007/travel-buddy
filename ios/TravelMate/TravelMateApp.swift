@@ -2,17 +2,27 @@ import SwiftUI
 
 @main
 struct TravelMateApp: App {
-    @State private var store = ProfileStore()
-    @State private var groups = GroupStore()
-    @State private var expenses = ExpenseStore()
-    @State private var rates = RateStore()
-    @State private var documents = DocumentStore()
-    @State private var plan = PlanStore()
-    @State private var checkIn = CheckInStore()
+    @State private var model = AppModel()
     @State private var settings = TripSettings()
-    @State private var packing = PackingStore()
-    @State private var medical = MedicalStore()
+    @Environment(\.scenePhase) private var phase
+
     var body: some Scene {
-        WindowGroup { RootView().environment(store).environment(groups).environment(expenses).environment(rates).environment(documents).environment(plan).environment(checkIn).environment(settings).environment(packing).environment(medical) }
+        WindowGroup {
+            ZStack {
+                if let s = model.stores, model.mode != .locked {
+                    RootView(decoy: model.mode == .decoy)
+                        .environment(s.profile).environment(s.groups).environment(s.expenses).environment(s.rates).environment(s.documents)
+                        .environment(s.plan).environment(s.checkIn).environment(s.packing).environment(s.medical)
+                        .environment(settings)
+                        .id(model.generation)
+                } else {
+                    LockView()
+                }
+                // the screen preview in the app switcher stays hidden whenever the app is not in front
+                if phase != .active { Rectangle().fill(.background).ignoresSafeArea().overlay(Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(.secondary)) }
+            }
+            .environment(model)
+            .onChange(of: phase) { _, p in if p == .background { model.didLeave() } else if p == .active { model.didReturn() } }
+        }
     }
 }

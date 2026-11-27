@@ -53,6 +53,8 @@ final class PackingStore {
         items.append(PackingItem(id: nextId, kind: kind, category: category, text: t)); nextId += 1; save()
     }
 
+    func replaceAll(_ list: [PackingItem]) { items = list; nextId = (list.map { $0.id }.max() ?? 0) + 1; save() }
+
     func toggle(_ id: Int64) { if let i = items.firstIndex(where: { $0.id == id }) { items[i].done.toggle(); save() } }
     func delete(_ id: Int64) { items.removeAll { $0.id == id }; save() }
 }

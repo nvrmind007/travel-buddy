@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct RootView: View {
+    var decoy = false
     var body: some View {
         TabView {
             Placeholder(title: "Home").tabItem { Label("Home", systemImage: "house") }
             Placeholder(title: "Translate").tabItem { Label("Translate", systemImage: "character.bubble") }
             Placeholder(title: "Trip").tabItem { Label("Trip", systemImage: "map") }
             Placeholder(title: "AI").tabItem { Label("AI", systemImage: "sparkles") }
-            MoreView().tabItem { Label("More", systemImage: "ellipsis") }
+            MoreView(decoy: decoy).tabItem { Label("More", systemImage: "ellipsis") }
         }
     }
 }
@@ -24,6 +25,7 @@ struct Placeholder: View {
 }
 
 struct MoreView: View {
+    var decoy = false
     var body: some View {
         NavigationStack {
             List {
@@ -43,9 +45,14 @@ struct MoreView: View {
                 Section("Safe") {
                     NavigationLink("Documents") { DocumentsView() }
                 }
-                Section("Travelling together") {
-                    NavigationLink("My details") { MyDetailsView() }
-                    NavigationLink("Group") { GroupListView() }
+                if !decoy {
+                    Section("Travelling together") {
+                        NavigationLink("My details") { MyDetailsView() }
+                        NavigationLink("Group") { GroupListView() }
+                    }
+                    Section("Backup and security") {
+                        NavigationLink("Backup and PIN lock") { SecurityView() }
+                    }
                 }
             }.navigationTitle("More")
         }

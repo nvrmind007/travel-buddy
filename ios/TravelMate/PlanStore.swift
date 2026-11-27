@@ -34,6 +34,8 @@ final class PlanStore {
     }
 
     func delete(_ id: Int64) { events.removeAll { $0.id == id }; save() }
+
+    func replaceAll(_ list: [PlanEvent]) { events = list; nextId = (list.map { $0.id }.max() ?? 0) + 1; save() }
 }
 
 enum PlanReminders {

@@ -25,8 +25,10 @@ final class DocumentStore {
     private let dir: URL
     private let key: Data
     private var nextId: Int64 = 1
+    private let remind: Bool
 
-    init(directory: URL? = nil, key: Data? = nil) {
+    init(directory: URL? = nil, key: Data? = nil, remind: Bool = true) {
+        self.remind = remind
         dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("vault")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         self.key = key ?? VaultKey.load()
@@ -36,7 +38,27 @@ final class DocumentStore {
 
     private func save() {
         if let d = try? JSONEncoder().encode(docs) { try? d.write(to: dir.appendingPathComponent("documents.json"), options: [.atomic, .completeFileProtection]) }
-        Task { await DocumentReminders.reschedule(docs) }
+        if remind { Task { await DocumentReminders.reschedule(docs) } }
+    }
+
+    /// Restoring a backup: new photo files are written first, the old ones are removed only afterwards, so a failure never loses the photos already here.
+    @discardableResult
+    func replaceAll(_ list: [BackupFile.Doc]) -> Bool {
+        var made: [String] = []; var newDocs: [DocumentItem] = []
+        for d in list {
+            var item = d.item; item.photoFile = ""
+            if !d.photoBase64.isEmpty {
+                guard let raw = Data(base64Encoded: d.photoBase64), let blob = try? Vault.seal(raw, key: key) else { made.forEach { try? FileManager.default.removeItem(at: dir.appendingPathComponent($0)) }; return false }
+                let name = "photo_\(item.id)_\(UUID().uuidString.prefix(6)).bin"
+                guard (try? blob.write(to: dir.appendingPathComponent(name), options: [.atomic, .completeFileProtection])) != nil else { made.forEach { try? FileManager.default.removeItem(at: dir.appendingPathComponent($0)) }; return false }
+                made.append(name); item.photoFile = name
+            }
+            newDocs.append(item)
+        }
+        let old = docs.map { $0.photoFile }.filter { !$0.isEmpty }
+        docs = newDocs; nextId = (newDocs.map { $0.id }.max() ?? 0) + 1; save()
+        old.forEach { try? FileManager.default.removeItem(at: dir.appendingPathComponent($0)) }
+        return true
     }
 
     var live: [DocumentItem] {

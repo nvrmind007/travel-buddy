@@ -27,6 +27,9 @@ final class ProfileStore {
         }
     }
 
+    /// Used only when restoring a backup: the person's own ID comes back with it, so their groups still know them.
+    func restore(_ p: Profile) { if GroupIds.validUser(p.userId) { profile = p; save() } }
+
     /// Saves details; the ID is never changed.
     func update(name: String, phone: String, email: String) {
         profile.name = GroupSanitize.text(name, 40)

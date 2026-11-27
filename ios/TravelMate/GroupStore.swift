@@ -21,6 +21,8 @@ final class GroupStore {
         try? d.write(to: url, options: [.atomic, .completeFileProtection])
     }
 
+    func replaceAll(_ g: [StoredGroup]) { groups = g; save() }
+
     func group(_ id: String) -> StoredGroup? { groups.first { $0.meta.groupId == id } }
 
     /// Runs a change on one group, saves, and reports an error in plain words.

@@ -72,4 +72,6 @@ final class ExpenseStore {
     }
 
     func delete(_ id: Int64) { expenses.removeAll { $0.id == id }; save() }
+
+    func replaceAll(_ list: [Expense]) { expenses = list; nextId = (list.map { $0.id }.max() ?? 0) + 1; save() }
 }
