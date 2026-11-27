@@ -51,6 +51,7 @@ final class PhraseCache {
     private let url: URL
     private var data: [String: [String: String]] = [:]
     init(directory: URL) {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         url = directory.appendingPathComponent("phrases-translated.json")
         if let d = try? Data(contentsOf: url), let v = try? JSONDecoder().decode([String: [String: String]].self, from: d) { data = v }
     }
