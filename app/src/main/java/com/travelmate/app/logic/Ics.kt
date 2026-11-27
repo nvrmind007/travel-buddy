@@ -16,9 +16,11 @@ object Ics {
     /** Lines longer than 75 characters are folded onto the next line, which starts with a space. */
     private fun fold(line: String): String {
         if (line.length <= 75) return line
-        val sb = StringBuilder(line.substring(0, 75))
-        var i = 75
-        while (i < line.length) { sb.append("\r\n ").append(line, i, minOf(i + 74, line.length)); i += 74 }
+        // never cut between the two halves of an emoji (a surrogate pair): move the cut one step earlier
+        var end = 75; if (line[end].isLowSurrogate()) end--
+        val sb = StringBuilder(line.substring(0, end))
+        var i = end
+        while (i < line.length) { var e = minOf(i + 74, line.length); if (e < line.length && line[e].isLowSurrogate()) e--; sb.append("\r\n ").append(line, i, e); i = e }
         return sb.toString()
     }
 
