@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown for a moment while the app starts: teal background with the globe icon. -->
+    <style name="Theme.TravelMate.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FF0B6B66</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.TravelMate</item>
+    </style>
+
+    <style name="Theme.TravelMate" parent="@android:style/Theme.Material.Light.NoActionBar" />
+</resources>
