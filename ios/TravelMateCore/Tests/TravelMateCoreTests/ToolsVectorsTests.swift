@@ -113,7 +113,7 @@ final class ToolsVectorsTests: XCTestCase {
         XCTAssertEqual(RateTrend.decodeHistory(hist["h0"] as? String), h0); XCTAssertEqual(RateTrend.decodeHistory(hist["h1"] as? String), h1); XCTAssertEqual(RateTrend.decodeHistory(hist["h2"] as? String), h2)
         XCTAssertEqual(RateTrend.decodeHistory(RateTrend.encodeHistory(h1)), h1); XCTAssertEqual(RateTrend.decodeHistory("junk").count, i(hist["bad"])); XCTAssertEqual(RateTrend.decodeHistory(nil).count, i(hist["empty"]))
         near(RateTrend.series(h1, from: "USD", to: "VND"), (hist["series"] as! [NSNumber]).map { $0.doubleValue }, "series"); XCTAssertEqual(RateTrend.series(h1, from: "USD", to: "XXX").count, (hist["seriesNone"] as! [Any]).count)
-        XCTAssertEqual(RateTrend.changePercent(RateTrend.series(h1, from: "USD", to: "VND"))!, d(hist["change"]), accuracy: 1e-9)
+        XCTAssertEqual(RateTrend.changePercent(RateTrend.series(h1, from: "USD", to: "VND")), od(hist["change"]))     // one day has no USD, so there is no trend yet: both sides say nothing
         for v in r["unit"] as! [[String: Any]] { XCTAssertEqual(RateTrend.unitFor(od(v["one"])), d(v["unit"]), "\(v)") }
         for v in r["widget"] as! [[String: Any]] {
             let useRates = v["empty"] == nil ? rates : [:]; let out = RateTrend.widgetLines(from: s(v["from"]), to: s(v["to"]), rates: useRates, ageDays: ol(v["age"]))
