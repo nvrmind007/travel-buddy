@@ -37,27 +37,27 @@ public enum GroupIds {
     public static func keyBytes(_ key: String) -> Data? { B64.urlDecode(key).flatMap { $0.count == 32 ? $0 : nil } }
 }
 
-public struct GroupMeta: Equatable {
+public struct GroupMeta: Equatable, Codable {
     public static let small = 12, large = 50
     public var groupId: String, name: String, leaderId: String, maxMembers: Int
     public init(groupId: String, name: String, leaderId: String, maxMembers: Int) { self.groupId = groupId; self.name = name; self.leaderId = leaderId; self.maxMembers = maxMembers }
 }
 
-public struct GMember: Equatable {
+public struct GMember: Equatable, Codable {
     public var userId: String, name: String, family: String, phone: String?, joinedAt: Int64, updatedAt: Int64, removed: Bool, removedBy: String?
     public init(userId: String, name: String, family: String = "", phone: String? = nil, joinedAt: Int64, updatedAt: Int64, removed: Bool = false, removedBy: String? = nil) {
         self.userId = userId; self.name = name; self.family = family; self.phone = phone; self.joinedAt = joinedAt; self.updatedAt = updatedAt; self.removed = removed; self.removedBy = removedBy
     }
 }
 
-public struct GExpense: Equatable {
+public struct GExpense: Equatable, Codable {
     public var id: String, ownerId: String, title: String, amountMinor: Int64, currency: String, category: String, payerId: String, sharedWith: [String], dateMillis: Int64, updatedAt: Int64, deleted: Bool
     public init(id: String, ownerId: String, title: String, amountMinor: Int64, currency: String, category: String, payerId: String, sharedWith: [String], dateMillis: Int64, updatedAt: Int64, deleted: Bool = false) {
         self.id = id; self.ownerId = ownerId; self.title = title; self.amountMinor = amountMinor; self.currency = currency; self.category = category; self.payerId = payerId; self.sharedWith = sharedWith; self.dateMillis = dateMillis; self.updatedAt = updatedAt; self.deleted = deleted
     }
 }
 
-public struct GNotice: Equatable {
+public struct GNotice: Equatable, Codable {
     public static let notice = "NOTICE", meet = "MEET"
     public var id: String, kind: String, text: String, lat: Double?, lon: Double?, authorId: String, atMillis: Int64, updatedAt: Int64, deleted: Bool
     public init(id: String, kind: String, text: String, lat: Double? = nil, lon: Double? = nil, authorId: String, atMillis: Int64, updatedAt: Int64, deleted: Bool = false) {
@@ -65,7 +65,7 @@ public struct GNotice: Equatable {
     }
 }
 
-public struct GroupState: Equatable {
+public struct GroupState: Equatable, Codable {
     public var members: [String: GMember], expenses: [String: GExpense], notices: [String: GNotice]
     public init(members: [String: GMember] = [:], expenses: [String: GExpense] = [:], notices: [String: GNotice] = [:]) { self.members = members; self.expenses = expenses; self.notices = notices }
 }

@@ -1,10 +1,5 @@
 import Foundation
 
-extension GroupMeta: Codable {}
-extension GMember: Codable {}
-extension GExpense: Codable {}
-extension GNotice: Codable {}
-extension GroupState: Codable {}
 
 /// What one phone stores about one group.
 public struct StoredGroup: Codable, Equatable {
