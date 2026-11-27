@@ -153,7 +153,7 @@ object GroupMerge {
     fun merge(local: GroupState, incoming: GroupState, meta: GroupMeta): MergeResult {
         var rejected = 0
         val members = LinkedHashMap(local.members); var newMembers = 0
-        for (raw in incoming.members.values) {
+        for (raw in incoming.members.toSortedMap().values) {
             val m = GroupSanitize.member(raw) ?: run { rejected++; null } ?: continue
             val have = members[m.userId]
             if (have == null) {
@@ -167,7 +167,7 @@ object GroupMerge {
             }
         }
         val expenses = LinkedHashMap(local.expenses); var newExp = 0; var changed = 0
-        for (raw in incoming.expenses.values) {
+        for (raw in incoming.expenses.toSortedMap().values) {
             val e = GroupSanitize.expense(raw) ?: run { rejected++; null } ?: continue
             val have = expenses[e.id]
             if (have == null) { if (expenses.size >= GroupSanitize.MAX_EXPENSES) { rejected++; continue }; expenses[e.id] = e; newExp++ }
@@ -175,13 +175,13 @@ object GroupMerge {
             else { val chosen = pick(have, e, { it.updatedAt }, { tieText(it) }); if (chosen != have) { expenses[e.id] = chosen; changed++ } }
         }
         val notices = LinkedHashMap(local.notices); var newNot = 0
-        for (raw in incoming.notices.values) {
+        for (raw in incoming.notices.toSortedMap().values) {
             val n = GroupSanitize.notice(raw) ?: run { rejected++; null } ?: continue
             if (n.authorId != meta.leaderId) { rejected++; continue }                                 // only the leader posts
             val have = notices[n.id]
             if (have == null) { notices[n.id] = n; newNot++ } else notices[n.id] = pick(have, n, { it.updatedAt }, { tieText(it) })
         }
-        val kept = notices.values.sortedByDescending { it.updatedAt }.take(GroupSanitize.MAX_NOTICES).associateBy { it.id }
+        val kept = notices.values.sortedWith(compareByDescending<GNotice> { it.updatedAt }.thenBy { it.id }).take(GroupSanitize.MAX_NOTICES).associateBy { it.id }
         return MergeResult(GroupState(members, expenses, kept), newMembers, newExp, changed, newNot, rejected)
     }
 }

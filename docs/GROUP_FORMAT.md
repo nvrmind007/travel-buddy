@@ -55,7 +55,8 @@ The group's `meta` is: group ID, leader user ID, maximum people (12 or 50). Merg
   - Expense: `i, o, ti, a, c, ca, p, s (sorted, joined by ","), d, t, x`
   - Notice: `i, k, tx, la, lo, au, at, t, x`
   The golden example "two edits at the same time" shows the result.
-- Only the 200 newest notices (by `t`) are kept.
+- Incoming entries are processed in ascending order of their ID (so the group-full and 20,000 limits cut the same entries on every phone).
+- Only the 200 newest notices (by `t`, then by ID ascending) are kept.
 
 ## 7. Who pays whom
 For each currency, in alphabetical order, skipping deleted expenses:

@@ -1,0 +1,13 @@
+name: iOS core tests
+on:
+  push:
+    paths: ["ios/**", "docs/ios/**", "docs/GROUP_FORMAT.md", ".github/workflows/ios-core.yml"]
+  workflow_dispatch:
+jobs:
+  core:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift tests (golden vectors made by the Android app)
+        working-directory: ios/TravelMateCore
+        run: swift test
