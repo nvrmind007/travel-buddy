@@ -348,7 +348,7 @@ struct ClientDetailView: View {
                     if !c.email.isEmpty, let u = URL(string: "mailto:" + c.email) { Link(c.email, destination: u) }; if !c.tags.isEmpty { Text("Tags: " + c.tags).font(.footnote) }; if !c.notes.isEmpty { Text(c.notes) } }
                 Section("Before you walk in") {
                     let next = mine.first { $0.timeMillis >= now } ?? mine.last
-                    if let m = next { let f = DateFormatter(); f.dateStyle = .medium; ForEach(ClientTools.prepCard(client: c, meeting: m, all: plan.events, now: now, format: { f.string(from: Date(timeIntervalSince1970: Double($0) / 1000)) }), id: \.self) { Text($0).font(.footnote) } }
+                    if let m = next { ForEach(ClientTools.prepCard(client: c, meeting: m, all: plan.events, now: now, format: Self.dateText), id: \.self) { Text($0).font(.footnote) } }
                     else { Text("No meetings with them yet.").foregroundStyle(.secondary) }
                 }
                 Section("Plan a meeting") { TextField("What is it about?", text: $meetTitle); DatePicker("Day", selection: $meetDate, displayedComponents: .date); TextField("Time (14:30 or 2:30pm)", text: $meetTime)
@@ -515,4 +515,8 @@ struct PrivacyStorageView: View {
         for u in (try? FileManager.default.contentsOfDirectory(at: t, includingPropertiesForKeys: [.fileSizeKey])) ?? [] { n += Int64((try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0); try? FileManager.default.removeItem(at: u) }
         return n
     }
+}
+
+extension ClientDetailView {
+    static func dateText(_ ms: Int64) -> String { let f = DateFormatter(); f.dateStyle = .medium; return f.string(from: Date(timeIntervalSince1970: Double(ms) / 1000)) }
 }
