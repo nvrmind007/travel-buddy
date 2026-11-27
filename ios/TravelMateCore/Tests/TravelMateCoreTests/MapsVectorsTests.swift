@@ -143,8 +143,8 @@ final class OfflinePlanTests: XCTestCase {
         guard case .go(let z, let tiles, let msg) = OfflinePlan.decide(west: 105.80, south: 20.98, east: 105.90, north: 21.08, name: "Hanoi", freeBytes: 5 * gb) else { return XCTFail("a city must fit") }
         XCTAssertGreaterThanOrEqual(z, 8); XCTAssertLessThanOrEqual(tiles, MapMath.safeTileLimit); XCTAssertTrue(msg.contains("Hanoi") && msg.contains("level \(z)"))
     }
-    func testAWholeCountryIsRefusedWithAPlainReason() {
-        XCTAssertEqual(OfflinePlan.decide(west: 100, south: 10, east: 110, north: 25, name: "Vietnam", freeBytes: 5 * gb), .refuse("That area is too large. Zoom in on one city or district and try again."))
+    func testTheWholeWorldIsRefusedWithAPlainReason() {
+        XCTAssertEqual(OfflinePlan.decide(west: -180, south: -85, east: 180, north: 85, name: "The world", freeBytes: 5 * gb), .refuse("That area is too large. Zoom in on one city or district and try again."))
     }
     func testTooLittleStorageIsRefused() {
         if case .refuse(let m) = OfflinePlan.decide(west: 105.85, south: 21.02, east: 105.86, north: 21.03, name: "x", freeBytes: 60 * 1024 * 1024) { XCTAssertTrue(m.contains("Not enough free storage")) } else { XCTFail("should refuse") }
