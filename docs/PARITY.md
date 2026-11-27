@@ -24,7 +24,9 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Maps, directions, Take me back, nearby places | yes | no | |
 | Translate, camera, speech, phrasebook | yes | no | |
 | AI assistant and guide | yes | no | |
-| Backup and restore, PIN lock, decoy | yes | no | |
+| Backup and restore (same encrypted file both ways) | yes | yes + screens | security-vectors.json and swift-vectors.json (Android's own reader opens the iPhone backup) |
+| PIN lock, duress PIN with empty decoy, erase after wrong PINs | yes | yes + screens | security-vectors.json (PIN hashes identical both ways) |
+| Fingerprint/face unlock | check Android | no | |
 | Widgets | yes | no | |
 
 ## Differences that the platforms force (will not be identical)
