@@ -3,8 +3,8 @@ import Foundation
 /// The contents of a backup (version 7, same JSON as Android). Sections the iPhone app does not have yet (places, passwords, contacts, clients, stays, settings)
 /// are kept exactly as they were and written back, so restoring an Android backup on an iPhone and backing up again never loses them.
 public struct BackupFile {
-    public struct Doc: Equatable { public var item: DocumentItem; public var photoBase64: String }
-    public struct Profile: Equatable { public var userId: String; public var name: String; public var phone: String; public var email: String }
+    public struct Doc: Equatable { public var item: DocumentItem; public var photoBase64: String; public init(item: DocumentItem, photoBase64: String) { self.item = item; self.photoBase64 = photoBase64 } }
+    public struct Profile: Equatable { public var userId: String; public var name: String; public var phone: String; public var email: String; public init(userId: String, name: String, phone: String, email: String) { self.userId = userId; self.name = name; self.phone = phone; self.email = email } }
 
     public static let version = 7
     public var exportedAt: Int64 = 0
