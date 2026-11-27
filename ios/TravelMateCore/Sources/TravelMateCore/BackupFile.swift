@@ -12,13 +12,14 @@ public struct BackupFile {
     public var events: [PlanEvent] = []
     public var documents: [Doc] = []
     public var packing: [PackingItem] = []
+    public var pins: [Pin] = []
     public var medical: MedicalCard? = nil
     public var profile: Profile? = nil
     /// nil = the backup has no group section at all (an older backup): current groups are left alone on restore.
     public var groups: [StoredGroup]? = nil
     /// Sections kept as they were: pins, vault, contacts, clients, stays, settings.
     public var passthrough: [String: Any] = [:]
-    static let passthroughKeys = ["pins", "vault", "contacts", "clients", "stays", "settings"]
+    static let passthroughKeys = ["vault", "contacts", "clients", "stays", "settings"]
 
     public init() {}
 
@@ -44,6 +45,7 @@ public struct BackupFile {
             PlanEvent(id: try i64(o, "id"), title: try str(o, "title"), timeMillis: try i64(o, "timeMillis"), notes: nstr(o, "notes") ?? "", placeName: nstr(o, "placeName"), lat: ndbl(o, "lat"), lon: ndbl(o, "lon"), clientId: nnum(o, "clientId")) }
         f.documents = try rows(j, "documents").map { o in
             Doc(item: DocumentItem(id: try i64(o, "id"), type: try str(o, "type"), title: try str(o, "title"), number: try str(o, "number"), holder: try str(o, "holder"), expiryDay: nnum(o, "expiryDay"), notes: try str(o, "notes")), photoBase64: nstr(o, "photo") ?? "") }
+        f.pins = try rows(j, "pins").map { o in Pin(id: try i64(o, "id"), name: try str(o, "name"), lat: ndbl(o, "lat") ?? 0, lon: ndbl(o, "lon") ?? 0, note: nstr(o, "note") ?? "", home: bool(o, "home"), kind: nstr(o, "kind") ?? (bool(o, "home") ? "hotel" : "other")) }
         f.packing = try rows(j, "packing").map { o in PackingItem(id: try i64(o, "id"), kind: try str(o, "kind"), category: try str(o, "category"), text: try str(o, "text"), done: bool(o, "done")) }
         if let m = j["medical"] as? [String: Any] {
             f.medical = MedicalCard(fullName: nstr(m, "fullName") ?? "", bloodGroup: nstr(m, "bloodGroup") ?? "", allergies: nstr(m, "allergies") ?? "", conditions: nstr(m, "conditions") ?? "",
@@ -86,7 +88,8 @@ public struct BackupFile {
 
     public func toJSON() throws -> Data {
         var j: [String: Any] = ["version": Self.version, "exportedAt": exportedAt]
-        for k in ["pins", "vault", "contacts", "clients", "stays"] { j[k] = passthrough[k] ?? [Any]() }
+        for k in ["vault", "contacts", "clients", "stays"] { j[k] = passthrough[k] ?? [Any]() }
+        j["pins"] = pins.map { p -> [String: Any] in ["id": p.id, "name": p.name, "lat": p.lat, "lon": p.lon, "note": p.note, "home": p.home, "kind": p.kind] }
         if let s = passthrough["settings"] { j["settings"] = s }
         j["expenses"] = expenses.map { e -> [String: Any] in ["id": e.id, "title": e.title, "amountMinor": e.amountMinor, "currency": e.currency, "category": e.category, "paidBy": e.paidBy, "participants": e.participants,
                                                                "dateMillis": e.dateMillis, "business": e.business, "payment": e.payment, "homeMinor": Self.nul(e.homeMinor), "homeCurrency": e.homeCurrency] }
@@ -111,7 +114,7 @@ public struct BackupFile {
     /// Counts for "check this backup" (same labels as Android).
     public func counts() -> [(String, Int)] {
         func n(_ k: String) -> Int { (passthrough[k] as? [Any])?.count ?? 0 }
-        return [("Expenses", expenses.count), ("Plans", events.count), ("Passwords", n("vault")), ("Contacts", n("contacts")), ("Documents", documents.count), ("Places", n("pins")),
+        return [("Expenses", expenses.count), ("Plans", events.count), ("Passwords", n("vault")), ("Contacts", n("contacts")), ("Documents", documents.count), ("Places", pins.count),
                 ("Business contacts", n("clients")), ("Checklist items", packing.count), ("Stays", n("stays")), ("Groups", groups?.count ?? 0), ("Group expenses", groups?.reduce(0) { $0 + $1.state.expenses.count } ?? 0)]
     }
 }

@@ -30,7 +30,7 @@ public enum Geo {
     public static func validLon(_ v: Double) -> Bool { v >= -180 && v <= 180 }
 
     /// Java's URLEncoder (everything but letters, digits and . - * _ is %XX), with spaces as %20.
-    static func urlEncode(_ s: String) -> String {
+    public static func urlEncode(_ s: String) -> String {
         var out = ""
         for b in s.utf8 {
             let c = Character(UnicodeScalar(b))
@@ -410,4 +410,19 @@ public enum FollowGuard {
         guard let p = percent, p >= 0 else { return .ok }
         return p <= stopAt ? .stop : p <= saveAt ? .save : .ok
     }
+}
+
+/// A saved place: the hotel, the airport, a safe meeting point. Same fields as Android's pin, so a backup moves between the two.
+public struct Pin: Codable, Equatable, Identifiable {
+    public var id: Int64
+    public var name: String, note: String
+    public var lat: Double, lon: Double
+    public var home: Bool
+    /// hotel, airport, safe, parking or other
+    public var kind: String
+    public init(id: Int64 = 0, name: String, lat: Double, lon: Double, note: String = "", home: Bool = false, kind: String = "other") {
+        self.id = id; self.name = name; self.lat = lat; self.lon = lon; self.note = note; self.home = home; self.kind = kind
+    }
+    public var at: LatLon { LatLon(lat, lon) }
+    public var safePlace: SafePlace { SafePlace(name: name, kind: kind, at: at, primary: home) }
 }

@@ -7,7 +7,7 @@ final class Stores {
     let decoy: Bool
     let root: URL
     let profile: ProfileStore, groups: GroupStore, expenses: ExpenseStore, rates: RateStore, documents: DocumentStore
-    let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras
+    let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore
 
     init(root: URL, decoy: Bool, keyService: String? = nil) {
         self.root = root; self.decoy = decoy
@@ -16,7 +16,7 @@ final class Stores {
         profile = ProfileStore(directory: root); groups = GroupStore(directory: root); expenses = ExpenseStore(directory: root); rates = RateStore(directory: root)
         documents = DocumentStore(directory: root.appendingPathComponent("vault"), key: VaultKey.load(service: "dev.manicule.travelmate.vault" + tag), remind: !decoy)
         plan = PlanStore(directory: root, remind: !decoy); checkIn = CheckInStore(directory: root, notify: !decoy); packing = PackingStore(directory: root)
-        medical = MedicalStore(directory: root, key: VaultKey.load(service: "dev.manicule.travelmate.medical" + tag)); extras = BackupExtras(directory: root)
+        medical = MedicalStore(directory: root, key: VaultKey.load(service: "dev.manicule.travelmate.medical" + tag)); extras = BackupExtras(directory: root); places = PlacesStore(directory: root)
     }
 }
 

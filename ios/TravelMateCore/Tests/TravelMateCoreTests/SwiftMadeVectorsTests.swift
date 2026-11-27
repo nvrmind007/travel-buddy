@@ -54,7 +54,8 @@ final class SwiftMadeVectorsTests: XCTestCase {
         bf.profile = BackupFile.Profile(userId: uid(1), name: "Linh", phone: "+84 90", email: "l@x.vn")
         let sg = StoredGroup(meta: meta, key: keyText, leaderName: "Linh", state: state([m(1, "Linh"), m(2, "Quân")], [e(2, 1, 5_000, payer: 2, shared: [1, 2])]), nextSeq: 2, myId: uid(1), createdAt: t0, sharePhone: true, lastImportAt: 0, lastExportAt: 0)
         bf.groups = [sg]
-        bf.passthrough = ["vault": [["id": 1, "title": "Wifi", "username": "g", "secret": "s", "notes": ""]], "contacts": [["id": 1, "name": "Mum", "phone": "+91", "note": ""]], "pins": [Any](), "clients": [Any](), "stays": [Any]()]
+        bf.passthrough = ["vault": [["id": 1, "title": "Wifi", "username": "g", "secret": "s", "notes": ""]], "contacts": [["id": 1, "name": "Mum", "phone": "+91", "note": ""]], "clients": [Any](), "stays": [Any]()]
+        bf.pins = [Pin(id: 1, name: "Hotel Linh", lat: 21.0285, lon: 105.8542, note: "lake", home: true, kind: "hotel")]
         let backupPass = "swift made password"
         let backupBlob = try BackupCrypto.encrypt(try bf.toJSON(), password: backupPass)
         let pinSalt = Data((0..<16).map { UInt8(($0 * 7 + 2) & 0xFF) })
