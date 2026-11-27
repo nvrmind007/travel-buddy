@@ -11,7 +11,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 |---|---|---|---|
 | Group: IDs, invitation, encrypted update file, merge, who pays whom | yes | yes + screens | both directions (test-vectors.json and swift-vectors.json) |
 | Group: share by file (WhatsApp, AirDrop...) between Android and iPhone | yes | yes | both directions |
-| Group: QR scan | yes | no (QR is shown, scanning not built) | |
+| Group: QR scan | yes | yes (compiled only: the simulator has no camera) | |
 | Group: Sync nearby (no internet) | yes (Google Nearby) | no | **cannot be the same across platforms**, see below |
 | My details, unique ID | yes | yes + screens | tests on each side |
 | Personal expenses, split, settle, report, CSV | yes | yes + screens | money-vectors.json |
@@ -19,8 +19,8 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Documents, expiry reminders, trash, encrypted photos | yes | yes + screens | docs-vectors.json |
 | Plan, reminders, calendar file | yes | yes + screens | plan-vectors.json |
 | SOS numbers, help phrases, check-in, lost-phone list | yes | yes + screens | safety-vectors.json (lost-phone wording is platform specific) |
-| Time, world clock, packing, allowance, medical card, trip modes | yes | yes (allowance logic only, no screen yet) | essentials-vectors.json |
-| Home dashboard | yes | no | |
+| Time, world clock, packing, allowance, medical card, trip modes | yes | yes (allowance screen added) | essentials-vectors.json |
+| Home dashboard | yes | partly: clocks, next plan, spending, documents, tips, emergency, what works now (only for features that exist on iPhone) | home-vectors.json |
 | Maps, directions, Take me back, nearby places | yes | no | |
 | Translate, camera, speech, phrasebook | yes | no | |
 | AI assistant and guide | yes | no | |
