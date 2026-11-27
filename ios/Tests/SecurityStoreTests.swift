@@ -71,7 +71,7 @@ final class SecurityStoreTests: XCTestCase {
 
         let blob = try BackupService.export(a, password: "a long password")
         XCTAssertThrowsError(try BackupService.export(a, password: "short"))
-        XCTAssertEqual(try BackupService.check(blob, password: "a long password").first { $0.0 == "Expenses" }?.1, 1)
+        let counts = try BackupService.check(blob, password: "a long password"); XCTAssertEqual(counts.first(where: { $0.0 == "Expenses" })?.1, 1)
         XCTAssertThrowsError(try BackupService.restore(blob, password: "wrong password", into: b))
         XCTAssertTrue(b.expenses.expenses.isEmpty)                                                          // a wrong password changes nothing
 
