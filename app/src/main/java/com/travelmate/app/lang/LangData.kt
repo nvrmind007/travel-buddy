@@ -35,8 +35,17 @@ object LangData {
         return byCountry[c].orEmpty()
     }
 
-    fun name(code: String): String =
-        Locale(code).getDisplayLanguage(Locale.ENGLISH).replaceFirstChar { it.uppercase() }.ifEmpty { code }
+    /** Fixed English names, so the same code reads the same on every phone and every Android version (Android and iPhone share this list). */
+    private val names = mapOf(
+        "hi" to "Hindi", "bn" to "Bangla", "ta" to "Tamil", "te" to "Telugu", "mr" to "Marathi", "gu" to "Gujarati", "kn" to "Kannada", "ur" to "Urdu", "vi" to "Vietnamese",
+        "th" to "Thai", "id" to "Indonesian", "ms" to "Malay", "zh" to "Chinese", "tl" to "Tagalog", "ja" to "Japanese", "ko" to "Korean", "fr" to "French", "de" to "German",
+        "it" to "Italian", "es" to "Spanish", "pt" to "Portuguese", "nl" to "Dutch", "pl" to "Polish", "cs" to "Czech", "hu" to "Hungarian", "ro" to "Romanian", "el" to "Greek",
+        "tr" to "Turkish", "ru" to "Russian", "uk" to "Ukrainian", "sv" to "Swedish", "da" to "Danish", "no" to "Norwegian", "fi" to "Finnish", "ar" to "Arabic", "he" to "Hebrew",
+        "fa" to "Persian", "sw" to "Swahili", "af" to "Afrikaans", "en" to "English",
+    )
+
+    fun name(code: String): String = names[code]
+        ?: Locale(code).getDisplayLanguage(Locale.ENGLISH).replaceFirstChar { it.uppercase() }.ifEmpty { code }
 
     fun countryName(iso: String): String =
         Locale("", iso).getDisplayCountry(Locale.ENGLISH).ifEmpty { iso.uppercase() }
