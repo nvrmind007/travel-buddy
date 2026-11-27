@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 jobs:
   core:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Swift tests (golden vectors made by the Android app)
