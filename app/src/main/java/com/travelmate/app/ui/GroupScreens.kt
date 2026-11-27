@@ -272,8 +272,12 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
     val nearby = remember(g.groupId) { NearbySync(ctx, repo, scope) }
     val ns by nearby.state.collectAsState()
     androidx.compose.runtime.DisposableEffect(g.groupId) { onDispose { nearby.stop(null) } }
+    // ---- sync on the same Wi-Fi (works with iPhones too) ----
+    val lan = remember(g.groupId) { com.travelmate.app.group.LanSync(ctx, repo, scope) }
+    val ls by lan.state.collectAsState()
+    androidx.compose.runtime.DisposableEffect(g.groupId) { onDispose { lan.stop(null) } }
     val view = androidx.compose.ui.platform.LocalView.current
-    androidx.compose.runtime.DisposableEffect(ns.running) { view.keepScreenOn = ns.running; onDispose { view.keepScreenOn = false } }
+    androidx.compose.runtime.DisposableEffect(ns.running, ls.running) { view.keepScreenOn = ns.running || ls.running; onDispose { view.keepScreenOn = false } }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (r.values.all { it }) scope.launch { nearby.start(g, me) }
         else msg = "Sync nearby needs the \"Nearby devices\" permission (Bluetooth and Wi-Fi). You can allow it in the phone's settings."
@@ -351,6 +355,8 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 }
                 Button(onClick = { if (ns.running) nearby.stop("Stopped.") else startNearby() }) { Text(if (ns.running) "Stop searching" else "Sync nearby") }
                 HintText("Sync nearby swaps updates directly with friends' phones close by, over Bluetooth and Wi-Fi, with no internet. Both of you open it in this group.")
+                Button(onClick = { if (ls.running) lan.stop("Stopped.") else scope.launch { nearby.stop(null); lan.start(g, me) } }) { Text(if (ls.running) "Stop Wi-Fi sync" else "Sync on Wi-Fi") }
+                HintText("Sync on Wi-Fi swaps updates with friends on the same Wi-Fi, or on one friend's hotspot, including friends with an iPhone. Both of you open it in this group.")
                 FilledTonalButton(onClick = { com.travelmate.app.security.LockGrace.expectExternal(); picker.launch(arrayOf("*/*")) }) { Text("Open a friend's update (file)") }
                 Text("Last sent: ${whenText(g.lastExportAt)}   ·   Last received: ${whenText(g.lastImportAt)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!isLeader && g.lastExportAt == 0L) Text("Tip: send your first update to the group leader now, so they can see you in the group.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -361,6 +367,13 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 if (ns.status.isNotEmpty()) Text(ns.status, style = MaterialTheme.typography.bodyMedium)
                 ns.results.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 if (ns.running) TextButton(onClick = { nearby.stop("Stopped.") }) { Text("Stop") }
+            }
+        }
+        if (ls.running || ls.status.isNotEmpty() || ls.results.isNotEmpty()) item {
+            AppCard(title = "Sync on Wi-Fi") {
+                if (ls.status.isNotEmpty()) Text(ls.status, style = MaterialTheme.typography.bodyMedium)
+                ls.results.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                if (ls.running) TextButton(onClick = { lan.stop("Stopped.") }) { Text("Stop") }
             }
         }
         if (msg.isNotEmpty()) item { Text(msg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
