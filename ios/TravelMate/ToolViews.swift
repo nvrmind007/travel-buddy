@@ -354,9 +354,9 @@ struct ClientDetailView: View {
                 Section("Plan a meeting") { TextField("What is it about?", text: $meetTitle); DatePicker("Day", selection: $meetDate, displayedComponents: .date); TextField("Time (14:30 or 2:30pm)", text: $meetTime)
                     Button("Add to my plan") { addMeeting(c) }; if !msg.isEmpty { Text(msg).font(.footnote) } }
                 Section("Meetings") { ForEach(mine) { m in VStack(alignment: .leading) { Text(m.title); Text(Date(timeIntervalSince1970: Double(m.timeMillis) / 1000).formatted(date: .abbreviated, time: .shortened)).font(.footnote).foregroundStyle(.secondary) } } }
-                Section { ShareLink("Share as a contact (vCard)", item: { let f = FileManager.default.temporaryDirectory.appendingPathComponent("\(c.name).vcf"); try? ClientTools.vCard([c]).write(to: f, atomically: true, encoding: .utf8); return f }()); Button("Delete this client", role: .destructive) { store.delete(c.id); dismiss() } }
+                Section { ShareLink("Share as a contact (vCard)", item: { let f = FileManager.default.temporaryDirectory.appendingPathComponent("\(c.name).vcf"); try? ClientTools.vCard([c]).write(to: f, atomically: true, encoding: .utf8); return f }()); Button("Edit this client") { editing = true }; Button("Delete this client", role: .destructive) { store.delete(c.id); dismiss() } }
             }
-            .navigationTitle(c.name).toolbar { ToolbarItem(placement: .primaryAction) { Button("Edit") { editing = true } } }.sheet(isPresented: $editing) { ClientForm(existing: c) }
+            .navigationTitle(c.name).sheet(isPresented: $editing) { ClientForm(existing: c) }
         } else { Text("This client is gone.") }
     }
     private func addMeeting(_ c: Client) {
