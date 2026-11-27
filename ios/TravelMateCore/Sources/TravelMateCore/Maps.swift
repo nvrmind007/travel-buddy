@@ -210,7 +210,7 @@ public enum Gpx {
     }
 }
 
-public struct RoutingError: Error, Equatable { public let message: String }
+public struct RoutingError: Error, Equatable { public let message: String; public init(message: String) { self.message = message } }
 public struct RouteStep: Codable, Equatable { public var text: String, distanceM: Double, at: LatLon
     public init(text: String, distanceM: Double, at: LatLon) { self.text = text; self.distanceM = distanceM; self.at = at } }
 

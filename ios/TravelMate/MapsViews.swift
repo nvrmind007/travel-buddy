@@ -107,7 +107,7 @@ struct DirectionsView: View {
     @State private var destination: Int64?
     @State private var mode = ""
     @State private var busy = false
-    @State private var error = ""
+    @State private var problem = ""
 
     var body: some View {
         let here = loc.here
@@ -118,7 +118,7 @@ struct DirectionsView: View {
                 Picker("How", selection: $mode) { Text("Automatic").tag(""); Text("Walking").tag(Routing.walk); Text("Driving").tag(Routing.drive) }.pickerStyle(.segmented)
                 Button(busy ? "Asking…" : "Get directions") { Task { await ask() } }.disabled(busy || destination == nil || here == nil)
                 if here == nil { Text("Waiting for GPS…").font(.footnote).foregroundStyle(.secondary) }
-                if !error.isEmpty { Text(error).font(.footnote).foregroundStyle(.red) }
+                if !problem.isEmpty { Text(problem).font(.footnote).foregroundStyle(.red) }
                 Text("The free OpenStreetMap routing service gets only the start and end points. Once saved, the route works with no internet. A new route needs internet.").font(.footnote).foregroundStyle(.secondary)
             }
             if let r = places.route {
@@ -139,10 +139,10 @@ struct DirectionsView: View {
 
     private func ask() async {
         guard let h = loc.here, let id = destination, let p = places.pins.first(where: { $0.id == id }) else { return }
-        busy = true; error = ""; defer { busy = false }
+        busy = true; problem = ""; defer { busy = false }
         let m = mode.isEmpty ? Routing.defaultMode(straightLineM: Nav.distanceM(h, p.at)) : mode
         do { places.saveRoute(try await RouteFetcher.fetch(from: h, to: p.at, mode: m, name: "To \(p.name)")) }
-        catch let e as RoutingError { error = e.message } catch { error = "The route could not be asked for." }
+        catch let e as RoutingError { problem = e.message } catch { problem = "The route could not be asked for." }
     }
 }
 
