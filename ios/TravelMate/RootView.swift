@@ -31,6 +31,9 @@ struct MoreView: View {
                     NavigationLink("Expenses") { ExpensesView() }
                     NavigationLink("Currency") { CurrencyView() }
                 }
+                Section("Safe") {
+                    NavigationLink("Documents") { DocumentsView() }
+                }
                 Section("Travelling together") {
                     NavigationLink("My details") { MyDetailsView() }
                     NavigationLink("Group") { GroupListView() }
