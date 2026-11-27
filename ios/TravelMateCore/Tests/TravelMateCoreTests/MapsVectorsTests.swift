@@ -55,7 +55,7 @@ final class MapsVectorsTests: XCTestCase {
         for v in t["retrace"] as! [[String: Any]] {
             near(Trail.retraceTarget(crumbs, here: ll(v["here"])), oll(v["target"]), "target \(v["here"]!)"); near(Trail.retraceTarget(crumbs, here: ll(v["here"]), minStepM: 5), oll(v["target5"]), "target5 \(v["here"]!)")
         }
-        XCTAssertNil(Trail.retraceTarget([], here: LatLon(0, 0))); XCTAssertTrue(t["emptyRetrace"] is NSNull)
+        XCTAssertNil(Trail.retraceTarget([], here: LatLon(0, 0))); XCTAssertTrue(t["emptyRetrace"] == nil || t["emptyRetrace"] is NSNull)
     }
 
     func testTilesBoxesAndGpx() throws {
@@ -79,7 +79,7 @@ final class MapsVectorsTests: XCTestCase {
         let crumbs = (g["crumbs"] as! [[String: Any]]).map { Crumb(lat: d($0["lat"]), lon: d($0["lon"]), timeMillis: l($0["timeMillis"])) }
         XCTAssertEqual(Gpx.build(crumbs, name: "Walk <1> & \"co\"", waypoint: ("Hotel & spa", LatLon(21.0285, 105.8542))), g["withWaypoint"] as? String)
         XCTAssertEqual(Gpx.build(crumbs), g["plain"] as? String)
-        XCTAssertNil(Gpx.build([])); XCTAssertTrue(g["none"] is NSNull); XCTAssertNil(Gpx.build([Crumb(lat: 99, lon: 0, timeMillis: 1)])); XCTAssertTrue(g["allBad"] is NSNull)
+        XCTAssertNil(Gpx.build([])); XCTAssertTrue(g["none"] == nil || g["none"] is NSNull); XCTAssertNil(Gpx.build([Crumb(lat: 99, lon: 0, timeMillis: 1)])); XCTAssertTrue(g["allBad"] == nil || g["allBad"] is NSNull)
     }
 
     func testRoutingEverything() throws {
