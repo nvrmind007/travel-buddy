@@ -12,7 +12,7 @@ struct TravelMateApp: App {
                 if let s = model.stores, model.mode != .locked {
                     RootView(decoy: model.mode == .decoy)
                         .environment(s.profile).environment(s.groups).environment(s.expenses).environment(s.rates).environment(s.documents)
-                        .environment(s.plan).environment(s.checkIn).environment(s.packing).environment(s.medical).environment(s.places)
+                        .environment(s.plan).environment(s.checkIn).environment(s.packing).environment(s.medical).environment(s.places).environment(s.chat).environment(s.phrases)
                         .environment(settings)
                         .id(model.generation)
                 } else {
