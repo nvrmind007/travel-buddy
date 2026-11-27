@@ -33,11 +33,21 @@ struct MoreView: View {
                     NavigationLink("Expenses") { ExpensesView() }
                     NavigationLink("Currency") { CurrencyView() }
                     NavigationLink("Daily allowance") { AllowanceView() }
+                    NavigationLink("Card, ATM or desk?") { PaymentCompareView() }
                 }
                 Section("Trip") {
+                    NavigationLink("Ask for help") { AssistantView() }
+                    NavigationLink("Search everything") { SearchView() }
+                    NavigationLink("Am I ready?") { ReadinessView() }
+                    NavigationLink("Country guide") { CountryGuideView() }
+                    NavigationLink("Nearby places and sights") { NearbyView() }
                     NavigationLink("Time") { TimeView() }
                     NavigationLink("Packing") { PackingView() }
                     NavigationLink("Plan") { PlanView() }
+                    NavigationLink("Clients and meetings") { ClientsView() }
+                    NavigationLink("My travels") { TravelsView() }
+                    NavigationLink("Taxi card") { TaxiCardView() }
+                    NavigationLink("Trip sheet (PDF)") { TripSheetView() }
                 }
                 Section("Safety") {
                     NavigationLink("SOS and check-in") { SosView() }
@@ -53,6 +63,7 @@ struct MoreView: View {
                     }
                     Section("Backup and security") {
                         NavigationLink("Backup and PIN lock") { SecurityView() }
+                        NavigationLink("Privacy and storage") { PrivacyStorageView() }
                     }
                 }
             }.navigationTitle("More")

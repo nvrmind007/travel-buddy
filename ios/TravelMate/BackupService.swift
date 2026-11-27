@@ -11,6 +11,7 @@ enum BackupService {
         f.documents = s.documents.live.map { d in BackupFile.Doc(item: d, photoBase64: s.documents.photo(of: d)?.base64EncodedString() ?? "") }
         f.packing = s.packing.items
         f.pins = s.places.pins
+        f.clients = s.clients.clients; f.stays = s.stays.stays
         f.medical = s.medical.card.isEmpty ? nil : s.medical.card
         f.profile = BackupFile.Profile(userId: s.profile.profile.userId, name: s.profile.profile.name, phone: s.profile.profile.phone, email: s.profile.profile.email)
         f.groups = s.groups.groups
@@ -33,7 +34,7 @@ enum BackupService {
     static func restore(_ blob: Data, password: String, into s: Stores) throws -> Int {
         let f = try BackupFile.parse(try BackupCrypto.decrypt(blob, password: password))
         guard s.documents.replaceAll(f.documents) else { throw BackupError("The documents could not be saved. Nothing was changed.") }
-        s.expenses.replaceAll(f.expenses); s.plan.replaceAll(f.events); s.packing.replaceAll(f.packing); s.places.replaceAll(f.pins)
+        s.expenses.replaceAll(f.expenses); s.plan.replaceAll(f.events); s.packing.replaceAll(f.packing); s.places.replaceAll(f.pins); s.clients.replaceAll(f.clients); s.stays.replaceAll(f.stays)
         s.medical.save(f.medical ?? MedicalCard())
         if let p = f.profile { s.profile.restore(Profile(userId: p.userId, name: p.name, phone: p.phone, email: p.email)) }
         if let g = f.groups {                                              // an older backup without groups leaves the current groups alone

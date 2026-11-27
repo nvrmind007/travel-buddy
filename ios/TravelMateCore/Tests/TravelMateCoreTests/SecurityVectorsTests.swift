@@ -51,7 +51,8 @@ final class SecurityVectorsTests: XCTestCase {
         XCTAssertEqual(again.medical, first.medical); XCTAssertEqual(again.profile, first.profile); XCTAssertEqual(again.groups, first.groups)
         let jsonOf = { (x: Any?) in try! JSONSerialization.data(withJSONObject: x as Any, options: [.sortedKeys]) }
         XCTAssertEqual(again.pins, first.pins); XCTAssertEqual(first.pins.count, 1); XCTAssertEqual(first.pins[0].kind, "hotel")
-        for k in ["vault", "contacts", "clients", "stays", "settings"] { XCTAssertEqual(jsonOf(again.passthrough[k]), jsonOf(first.passthrough[k]), k) }
+        XCTAssertEqual(again.clients, first.clients); XCTAssertEqual(again.stays, first.stays); XCTAssertEqual(first.clients.first?.tags, "vip"); XCTAssertEqual(first.stays.first?.country, "vn")
+        for k in ["vault", "contacts", "settings"] { XCTAssertEqual(jsonOf(again.passthrough[k]), jsonOf(first.passthrough[k]), k) }
         // and it can be sealed and opened again with a new password
         let sealed = try BackupCrypto.encrypt(try first.toJSON(), password: "another password 1")
         XCTAssertEqual(try BackupFile.parse(try BackupCrypto.decrypt(sealed, password: "another password 1")).counts().map { $0.1 }, first.counts().map { $0.1 })

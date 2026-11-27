@@ -27,9 +27,9 @@ final class PlanStore {
     var sorted: [PlanEvent] { events.sorted { $0.timeMillis != $1.timeMillis ? $0.timeMillis < $1.timeMillis : $0.id < $1.id } }
 
     @discardableResult
-    func add(title: String, timeMillis: Int64, notes: String = "", placeName: String? = nil) -> Bool {
+    func add(title: String, timeMillis: Int64, notes: String = "", placeName: String? = nil, clientId: Int64? = nil) -> Bool {
         let t = GroupSanitize.text(title, 100); guard !t.isEmpty else { return false }
-        events.append(PlanEvent(id: nextId, title: t, timeMillis: timeMillis, notes: notes, placeName: placeName.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }))
+        events.append(PlanEvent(id: nextId, title: t, timeMillis: timeMillis, notes: notes, placeName: placeName.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }, clientId: clientId))
         nextId += 1; save(); return true
     }
 
