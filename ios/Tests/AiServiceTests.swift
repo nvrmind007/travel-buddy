@@ -49,7 +49,7 @@ final class AiServiceTests: XCTestCase {
         s.setApiKey(.openai, "sk-testkey1234567890"); s.tokenCap = 1000; s.record(.openai, 900, 90)
         do { _ = try await g.ask(.guide, system: "s", user: "q", maxTokens: 100, effort: .low); XCTFail("over the limit") } catch { XCTAssertTrue((error as? AiError)?.message.contains("monthly limit") ?? false) }
         XCTAssertTrue(net.requests.isEmpty)
-        s.provider = .custom; s.setApiKey(.custom, "anything-long-enough"); s.customBase = "http://insecure.example.com"
+        s.provider = .custom; s.setApiKey(.custom, "anything-long-enough"); s.setModel(.custom, "some-model"); s.customBase = "http://insecure.example.com"
         do { _ = try await g.ask(.guide, system: "s", user: "q", maxTokens: 100, effort: .low); XCTFail("insecure address") } catch { XCTAssertTrue((error as? AiError)?.message.contains("https://") ?? false) }
     }
 
