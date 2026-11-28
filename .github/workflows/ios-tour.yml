@@ -17,7 +17,7 @@ jobs:
           DEST=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           xcrun simctl boot $DEST || true
           set +e
-          xcodebuild test -project TravelMate.xcodeproj -scheme TravelMate -destination "id=$DEST" -only-testing:TravelMateUITests CODE_SIGNING_ALLOWED=NO > tour.log 2>&1
+          xcodebuild test -project TravelMate.xcodeproj -scheme TravelMate -destination "id=$DEST" -only-testing:TravelMateUITests > tour.log 2>&1
           CODE=$?
           grep -E "error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed" tour.log | sort -u | head -40
           cat /tmp/tm-shots/tour.txt || true
