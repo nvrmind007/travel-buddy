@@ -1,6 +1,7 @@
 package com.travelmate.app
 
 import com.travelmate.app.logic.SpeechErrors
+import com.travelmate.app.logic.SpeechPlan
 import com.travelmate.app.logic.TalkFilter
 import com.travelmate.app.logic.TalkIdle
 import org.junit.Assert.assertEquals
@@ -50,10 +51,45 @@ class TalkLogicTest {
     @Test fun errorsAreExplainedInPlainWords() {
         assertEquals(SpeechErrors.NOTHING_HEARD, SpeechErrors.explain(7))           // ERROR_NO_MATCH
         assertTrue(SpeechErrors.explain(2).contains("internet"))                    // ERROR_NETWORK
-        assertTrue(SpeechErrors.explain(12).contains("no speech recognition"))      // ERROR_LANGUAGE_NOT_SUPPORTED
-        assertTrue("the message names the language", SpeechErrors.explain(12, "Spanish").contains("for Spanish yet"))
+        assertTrue(SpeechErrors.explain(12).contains("could not understand"))       // ERROR_LANGUAGE_NOT_SUPPORTED
+        assertTrue("the message names the language", SpeechErrors.explain(12, "Spanish").contains("understand Spanish, offline or online"))
+        assertTrue("old menu name is gone", !SpeechErrors.explain(12).contains("Translate >") && SpeechErrors.explain(12).contains("More > Language packs"))
         assertTrue(SpeechErrors.explain(2, "English", "Check the Google app.").contains("understand English. Check the Google app."))
         assertTrue(SpeechErrors.explain(9).contains("Microphone permission"))       // ERROR_INSUFFICIENT_PERMISSIONS
         assertTrue(SpeechErrors.explain(999).contains("999"))
+    }
+
+    @Test fun oldPhoneWithoutOfflineSpeechUsesTheOnlineService() {
+        // Android 11 (a OnePlus 7): no on-device recogniser at all, only the normal system one
+        assertEquals(listOf(SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(30, onDeviceAvailable = false, systemAvailable = true))
+        // an old Android never offers the on-device recogniser, even if a flag says so
+        assertEquals(listOf(SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(30, onDeviceAvailable = true, systemAvailable = true))
+    }
+
+    @Test fun newPhoneTriesOwnSpeechThenOnline() {
+        assertEquals(listOf(SpeechPlan.Engine.ON_DEVICE, SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(34, true, true))
+        assertEquals("online is used when the on-device one is missing", listOf(SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(34, false, true))
+        assertEquals(listOf(SpeechPlan.Engine.ON_DEVICE), SpeechPlan.engines(34, true, false))
+    }
+
+    @Test fun nothingAvailableGivesAnEmptyPlanAndAClearMessage() {
+        assertTrue(SpeechPlan.engines(34, false, false).isEmpty())
+        assertTrue(SpeechPlan.NO_SERVICE.contains("Google app"))
+    }
+
+    @Test fun onlyLanguageErrorsFallBackToTheNextEngine() {
+        assertTrue(SpeechPlan.fallbackAfter(12)); assertTrue(SpeechPlan.fallbackAfter(13))
+        assertFalse(SpeechPlan.fallbackAfter(7)); assertFalse(SpeechPlan.fallbackAfter(2)); assertFalse(SpeechPlan.fallbackAfter(9))
+    }
+
+    @Test fun settingsButtonIsOfferedOnlyWhenSettingsCanFixIt() {
+        assertTrue(SpeechErrors.needsSettings(12)); assertTrue(SpeechErrors.needsSettings(13)); assertTrue(SpeechErrors.needsSettings(2))
+        assertFalse(SpeechErrors.needsSettings(7)); assertFalse(SpeechErrors.needsSettings(9))
+    }
+
+    @Test fun labelsSayPlainlyWhichEngineIsInUse() {
+        assertTrue(SpeechPlan.label(SpeechPlan.Engine.SYSTEM, "English").contains("online"))
+        assertTrue(SpeechPlan.label(SpeechPlan.Engine.SYSTEM, "English").contains("needs internet"))
+        assertTrue(SpeechPlan.label(SpeechPlan.Engine.ON_DEVICE, "English").contains("without internet"))
     }
 }

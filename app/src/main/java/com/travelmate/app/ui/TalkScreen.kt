@@ -69,6 +69,7 @@ import com.travelmate.app.lang.LangManager
 import com.travelmate.app.talk.ConvState
 import com.travelmate.app.talk.ConversationService
 import com.travelmate.app.talk.SessionChat
+import com.travelmate.app.talk.TalkChat
 import com.travelmate.app.ui.theme.AppCard
 import java.text.DateFormat
 import java.util.Date
@@ -84,7 +85,9 @@ fun retentionDays(ctx: Context): Int = ctx.getSharedPreferences(PREFS, Context.M
 /** Deletes saved conversation text older than the chosen number of days. */
 suspend fun purgeOldTranscripts(ctx: Context, dao: TranscriptDao) {
     val days = retentionDays(ctx)
-    dao.deleteOlderThan(System.currentTimeMillis() - days * 86_400_000L)
+    val before = System.currentTimeMillis() - days * 86_400_000L
+    dao.deleteOlderThan(before)
+    com.travelmate.app.data.ConversationStore(ctx).purgeOlderThan(before)          // finished Speak and Talk conversations follow the same rule (Notes you saved yourself stay)
 }
 
 private val QUICK = listOf("Thank you", "How much is this?", "Where is the bathroom?", "I don't understand", "Please speak slowly", "Water, please", "I need help")
@@ -181,6 +184,18 @@ fun ConversationScreen(
     var caption by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
     var pendingWho by remember { mutableStateOf<TalkWho?>(null) }
+    var speechFix by remember { mutableStateOf(false) }                 // show "Open speech settings" under the error
+    var engineNote by remember { mutableStateOf("") }                   // which recogniser is in use, in plain words
+    val talkLines by TalkChat.lines.collectAsState()
+    var endedTalk by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
+    var pastRefresh by remember { mutableIntStateOf(0) }
+    fun endTalk() {
+        if (who != null) ptt.cancel().also { who = null; caption = "" }
+        val c = com.travelmate.app.data.ConversationStore(ctx).add(com.travelmate.app.data.ConvKind.TALK, active, talkLines)
+        if (c == null) { message = "Nothing was said yet, so there is nothing to save."; return }
+        TalkChat.clear(); pastRefresh++; endedTalk = c
+    }
+    endedTalk?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { endedTalk = null }) }
     val ttsReady by rememberTtsReady(active.ifEmpty { "en" })
     // keep the screen awake while someone is speaking, so a long phrase is not cut off by the screen turning off
     val screenView = androidx.compose.ui.platform.LocalView.current
@@ -196,11 +211,11 @@ fun ConversationScreen(
                 if (w == TalkWho.THEM) {
                     // what they said, in English; the original words are kept too so a local person can check them
                     val english = lang.translate(heard, active, "en")
-                    dao.insert(com.travelmate.app.data.Transcript(english = english, lang = active, timeMillis = System.currentTimeMillis(), original = heard))
+                    TalkChat.add(com.travelmate.app.data.ConvLine(false, heard, english, System.currentTimeMillis()))
                 } else {
                     // what you said, in their language, spoken aloud
                     val local = lang.translate(heard, "en", active)
-                    SessionChat.add(heard, local, active)
+                    TalkChat.add(com.travelmate.app.data.ConvLine(true, heard, local, System.currentTimeMillis()))
                     if (autoSpeak) speak(local, active)?.let { message = it }
                     if (ChatUi.showReplyBig) showBig = local
                 }
@@ -211,15 +226,16 @@ fun ConversationScreen(
 
     fun beginTalk(w: TalkWho) {
         if (active.isEmpty()) return
-        message = ""; caption = ""
+        message = ""; caption = ""; speechFix = false; engineNote = ""
         who = w
         ptt.start(
             if (w == TalkWho.THEM) active else "en",
             com.travelmate.app.speech.PushToTalk.Listener(
                 onPartial = { caption = it },
                 onFinal = { heard -> who = null; caption = heard; handleHeard(w, heard) },
-                onError = { who = null; caption = ""; message = it },
+                onError = { who = null; caption = ""; message = it; speechFix = ptt.needsSettings },
                 onLevel = { ConvState.level.value = it },
+                onEngine = { engineNote = it },
             ),
             if (w == TalkWho.THEM) LangData.name(active) else "English",
         )
@@ -333,9 +349,10 @@ fun ConversationScreen(
                     Text("✓ Translation works offline", style = MaterialTheme.typography.bodySmall)
                     Text(
                         when {
-                            offlineSpeech -> "✓ Understanding $langName: offline model, no internet needed"
-                            systemSpeech -> "~ Understanding $langName: the phone's speech service (may need internet)"
-                            else -> "✗ This phone cannot understand speech yet"
+                            engineNote.isNotEmpty() && who != null -> "~ $engineNote"
+                            offlineSpeech -> "✓ Understanding $langName: downloaded offline model, no internet needed"
+                            systemSpeech -> "~ Understanding $langName: the phone's speech service (its own offline speech if it has it, otherwise online and needs internet)"
+                            else -> "✗ This phone has no speech service yet. Install or update the Google app."
                         }, style = MaterialTheme.typography.bodySmall,
                     )
                     if (!offlineSpeech && com.travelmate.app.speech.VoskModels.entry(active) != null) TextButton(onClick = onNeedPack) { Text("Get offline speech for $langName") }
@@ -370,21 +387,27 @@ fun ConversationScreen(
                     if (who != null) Text("Tap the button again when you are done, or just stop talking.", style = MaterialTheme.typography.bodySmall)
                 }
                 if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                if (speechFix && message.isNotEmpty()) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) {
+                    Text("Open speech settings")
+                }
 
-                val recent = items.take(6).reversed()
-                if (recent.isNotEmpty()) AppCard(title = "This conversation") {
-                    recent.forEach { c ->
+                // Talk's own conversation: them on the left, you on the right, each with the original and the translation
+                AppCard(title = "This Talk conversation") {
+                    if (talkLines.isEmpty()) Text("Nothing yet. Tap \"They speak\" or \"I speak\".", style = MaterialTheme.typography.bodySmall)
+                    talkLines.forEachIndexed { i, l ->
+                        val c = ChatItem("t$i", l.mine, l.translated, l.spoken, l.timeMillis, null, active)
                         Bubble(
                             mine = c.mine, big = c.big, small = c.small, time = fmt.format(Date(c.time)),
                             onSpeak = if (c.mine) ({ speak(c.big, active)?.let { message = it } }) else null,
-                            onDelete = c.dbId?.let { id -> { scope.launch { saved.firstOrNull { it.id == id }?.let { dao.delete(it) } } } },
+                            onDelete = null,
                             onFull = if (c.mine) ({ showBig = c.big }) else null,
                             onInsight = if (!c.mine && aiReady) ({ insightFor = c }) else null,
                             priceLines = priceLines(c), onNote = if (!c.mine) ({ saveNote(c) }) else null,
                         )
                     }
-                    TextButton(onClick = onGoOther) { Text("Open the full log") }
+                    EndConversationButton(enabled = !working && talkLines.isNotEmpty(), onClick = { endTalk() })
                 }
+                PastConversationsCard(com.travelmate.app.data.ConvKind.TALK, pastRefresh, ai, gateway, onMessage = { message = it }, onSpeak = { t, code -> speak(t, code)?.let { message = it } })
 
                 AppCard(title = "Options") {
                     com.travelmate.app.ui.theme.HintText("For hands-free listening that keeps going in the background, use the Speak tab.")
@@ -445,7 +468,11 @@ fun ConversationScreen(
             AppCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Saved on this phone: ${saved.size}", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(enabled = saved.isNotEmpty() || mine.isNotEmpty(), onClick = { SessionChat.clear(); scope.launch { dao.deleteAll() } }) { Text("Clear all") }
+                    TextButton(enabled = saved.isNotEmpty() || mine.isNotEmpty(), onClick = {
+                        SessionChat.clear()
+                        com.travelmate.app.data.ConversationStore(ctx).also { it.clear(com.travelmate.app.data.ConvKind.SPEAK); it.clear(com.travelmate.app.data.ConvKind.TALK) }
+                        scope.launch { dao.deleteAll() }
+                    }) { Text("Clear all (also past Speak and Talk conversations)") }
                 }
                 Text("Delete saved text after", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

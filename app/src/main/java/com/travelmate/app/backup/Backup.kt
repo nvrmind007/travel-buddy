@@ -175,6 +175,7 @@ object Backup {
         j.put("gnotices", JSONArray().also { a -> gd.allNoticesNow().forEach { n ->
             a.put(JSONObject().put("g", n.groupId).put("i", n.id).put("k", n.kind).put("tx", n.text).put("la", n.lat ?: JSONObject.NULL).put("lo", n.lon ?: JSONObject.NULL)
                 .put("au", n.authorId).put("at", n.atMillis).put("t", n.updatedAt).put("x", n.deleted)) } })
+        ctx?.let { j.put("notes", com.travelmate.app.data.NotesStore(it).toJson()) }          // notes saved from Speak, Talk and Camera (older apps ignore this key)
         ctx?.let { j.put("settings", BackupSettings.snapshot(it)) }          // home, trip kind, allowance, clocks, currency pairs, check-in choices
         return BackupCrypto.encrypt(j.toString().toByteArray(), pass)
     }
@@ -282,6 +283,7 @@ object Backup {
         } catch (e: Exception) { newFiles.forEach { f -> photos?.delete(f) }; throw e }
         oldFiles.forEach { photos?.delete(it) }
         if (ctx != null) j.optJSONObject("settings")?.let { BackupSettings.apply(ctx, it) }
+        if (ctx != null) j.optJSONArray("notes")?.let { com.travelmate.app.data.NotesStore(ctx).replaceFromJson(it) }      // only a backup that has notes replaces the notes on the phone
         return expenses.size + events.size + vault.size + contacts.size + documents.size + pins.size + clients.size + packing.size + stays.size
     }
 
