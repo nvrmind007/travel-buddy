@@ -105,6 +105,7 @@ class MainActivity : FragmentActivity() {
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("tm_skip_lock", false) == true) mode = Mode.REAL
         com.travelmate.app.ui.SharedIn.take(intent)
         com.travelmate.app.ui.OpenRequest.take(intent)
+        run { val i = intent; val t = i?.getStringExtra("type"); if (i?.getStringExtra(com.travelmate.app.cloud.CloudSync.EXTRA_OPEN) == "inbox" || t == "inbox" || t == "broadcast" || t == "update") com.travelmate.app.ui.OpenRequest.pending = "More" to "Inbox" }
         com.travelmate.app.ui.DeepLink.take(intent)
 
         setContent {
@@ -121,6 +122,7 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         com.travelmate.app.ui.SharedIn.take(intent)
         com.travelmate.app.ui.OpenRequest.take(intent)
+        run { val i = intent; val t = i?.getStringExtra("type"); if (i?.getStringExtra(com.travelmate.app.cloud.CloudSync.EXTRA_OPEN) == "inbox" || t == "inbox" || t == "broadcast" || t == "update") com.travelmate.app.ui.OpenRequest.pending = "More" to "Inbox" }
         com.travelmate.app.ui.DeepLink.take(intent)
     }
 
@@ -310,6 +312,7 @@ class MainActivity : FragmentActivity() {
         }
 
         if (!decoy) LaunchedEffect(Unit) {
+            runCatching { com.travelmate.app.cloud.CloudSync.onAppStart(applicationContext) }          // does nothing for guests or when the cloud is off
             purgeOldTranscripts(applicationContext, db.transcripts())
             gateway.tidy()
             runCatching { com.travelmate.app.logic.Travels.autoLog(db.stays(), lang.currentCountry(), java.time.LocalDate.now().toEpochDay()) }
@@ -473,6 +476,8 @@ class MainActivity : FragmentActivity() {
                         "Group" -> gated(com.travelmate.app.logic.Feature.TRAVEL_GROUPS) { com.travelmate.app.ui.GroupScreen(db, ::open) }
                         "Sanctuaries" -> com.travelmate.app.ui.SanctuariesScreen(onEnquire = { name -> journeyDest = name; open("More", "PlanJourney") }, onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, isMember = isMember, initialId = sanctuaryId)
                         "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> sanctuaryId = id; open("More", "Sanctuaries") }
+                        "Inbox" -> com.travelmate.app.ui.InboxScreen(db, isMember, { open("More", "Itinerary") }, { open("More", "Membership") }, { open("More", "Account") })
+                        "Account" -> com.travelmate.app.ui.AccountScreen(onDone = { open("More", "Inbox") }, onSkip = { open("Home", "Home") }, requireAccount = com.travelmate.app.cloud.AccountManager.get(this@MainActivity).requireAccount)
                         "Concierge" -> {
                             // what the concierge should know about the trip right now (only what the phone already has)
                             val evs by db.events().all().collectAsState(initial = emptyList())
