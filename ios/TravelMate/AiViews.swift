@@ -136,14 +136,19 @@ struct AiSettingsView: View {
             Section("Your key") {
                 if s.hasKey() { Text("Key saved \(s.keyHint())").font(.footnote); Button("Remove key", role: .destructive) { s.clearKey(); tick += 1 } }
                 SecureField("Paste your key", text: $keyText).textInputAutocapitalization(.never)
-                Button("Save key") { if p.looksLikeKey(keyText) { s.setApiKey(p, keyText); keyText = ""; note = "Key saved. It is never shown again."; tick += 1 } else { note = "That does not look like a \(p.label) key." } }.disabled(keyText.isEmpty)
+                Button("Save key") {
+                    if !p.looksLikeKey(keyText) { note = "That does not look like a \(p.label) key." }
+                    else if s.setApiKey(p, keyText) { keyText = ""; note = "Key saved. It is never shown again. Next, check it with the button below."; tick += 1 }
+                    else { note = "The iPhone refused to store the key in its Keychain, so it was NOT saved. Nothing was sent anywhere." }
+                }.disabled(keyText.isEmpty)
                 Text("The key is kept in the iPhone Keychain, never shown again, and never put in a backup.").font(.footnote).foregroundStyle(.secondary)
             }
             Section("Model") {
                 Text("Using: \(s.model().isEmpty ? "none chosen" : s.model())").font(.footnote)
                 Button(busy ? "Checking…" : "Check key and list models (free)") { Task { await list() } }.disabled(busy || !s.hasKey())
                 ForEach(models, id: \.self) { m in Button(m) { s.setModel(p, m); tick += 1 } }
-                if p == .custom || !models.isEmpty { TextField("Or type a model name", text: Binding(get: { s.chosenModel() ?? "" }, set: { s.setModel(p, $0); tick += 1 })).textInputAutocapitalization(.never) }
+                Button(busy ? "Testing…" : "Send test message (tiny cost)") { Task { await sendTest() } }.disabled(busy || !s.hasKey() || s.model().isEmpty)
+                TextField("Or type a model name", text: Binding(get: { s.chosenModel() ?? "" }, set: { s.setModel(p, $0); tick += 1 })).textInputAutocapitalization(.never)
             }
             Section("Limits and cost") {
                 Toggle("Economy mode (short answers, cheapest model, saved answers)", isOn: Binding(get: { s.economy }, set: { s.economy = $0; tick += 1 }))
@@ -155,6 +160,15 @@ struct AiSettingsView: View {
             }
             if !note.isEmpty { Text(note).font(.footnote) }
         }.navigationTitle("AI settings")
+    }
+
+    private func sendTest() async {
+        busy = true; note = "Sending a test message…"; defer { busy = false }
+        do {
+            let r = try await box.service.ask(.test, system: "Say OK.", user: "Reply with the single word OK.", maxTokens: 16, effort: .low)
+            note = r.refused ? "The service answered but declined the test." : "It works: \(box.service.settings.provider.label) replied \"\(String(r.text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))\" using \(r.inputTokens + r.outputTokens) tokens (a tiny cost)."
+            tick += 1
+        } catch let e as AiError { note = e.message } catch { note = "Test failed. Check your internet and the key." }
     }
 
     private func list() async {

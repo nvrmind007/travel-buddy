@@ -84,6 +84,26 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(has("Protection score") || has("Storage used"), "privacy screen empty"); snap("privacy")
     }
 
+    private func openAiSettings() {
+        let tab = app.tabBars.buttons["AI"]; XCTAssertTrue(tab.waitForExistence(timeout: 10)); tab.tap()
+        let cell = app.cells.containing(.staticText, identifier: "AI settings, key and limits").firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 5), "no AI settings row"); cell.tap()
+    }
+
+    func testAiKeySavesAndSurvivesRestart() {
+        openAiSettings()
+        let f = app.secureTextFields["Paste your key"]; XCTAssertTrue(f.waitForExistence(timeout: 5), "no key field"); f.tap()
+        f.typeText("sk-ant-api03-TESTKEY-abcdefghijklmnopqrstuvwxyz")
+        app.buttons["Save key"].tap()
+        snap("ai_key_after_save")
+        XCTAssertTrue(has("Key saved", timeout: 5), "screen does not show a saved key")
+        XCTAssertFalse(has("refused to store", timeout: 1), "Keychain refused the key")
+        app.terminate(); app.launch()
+        openAiSettings()
+        snap("ai_key_after_restart")
+        XCTAssertTrue(has("Key saved", timeout: 5), "the key was gone after restarting the app")
+    }
+
     func testPaymentCompareAcceptsAnAmount() {
         openMore("Card, ATM or desk?")
         let f = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Price in'")).firstMatch

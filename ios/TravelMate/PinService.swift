@@ -5,7 +5,7 @@ import TravelMateCore
 /// Where secrets are kept. The iPhone Keychain in the app; a plain dictionary in tests.
 protocol SecretStore: AnyObject {
     func get(_ account: String) -> Data?
-    func set(_ account: String, _ value: Data)
+    @discardableResult func set(_ account: String, _ value: Data) -> Bool
     func remove(_ account: String)
 }
 
@@ -17,10 +17,10 @@ final class KeychainSecretStore: SecretStore {
         var q = query(account); q[kSecReturnData as String] = true
         var out: CFTypeRef?; return SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess ? out as? Data : nil
     }
-    func set(_ account: String, _ value: Data) {
+    @discardableResult func set(_ account: String, _ value: Data) -> Bool {
         remove(account)
         var q = query(account); q[kSecValueData as String] = value; q[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(q as CFDictionary, nil)
+        return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
     }
     func remove(_ account: String) { SecItemDelete(query(account) as CFDictionary) }
 }
@@ -28,7 +28,7 @@ final class KeychainSecretStore: SecretStore {
 final class MemorySecretStore: SecretStore {
     private var d: [String: Data] = [:]
     func get(_ a: String) -> Data? { d[a] }
-    func set(_ a: String, _ v: Data) { d[a] = v }
+    @discardableResult func set(_ a: String, _ v: Data) -> Bool { d[a] = v; return true }
     func remove(_ a: String) { d[a] = nil }
 }
 

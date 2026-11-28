@@ -22,7 +22,8 @@ final class AiSettingsStore {
     func hasKey(_ p: Provider? = nil) -> Bool { apiKey(p ?? provider) != nil }
     func apiKey(_ p: Provider? = nil) -> String? { secrets.get(keyName(p ?? provider)).flatMap { String(data: $0, encoding: .utf8) } }
     func keyHint(_ p: Provider? = nil) -> String { apiKey(p).map { "…" + $0.suffix(4) } ?? "" }
-    func setApiKey(_ p: Provider, _ key: String) { secrets.set(keyName(p), Data(key.trimmingCharacters(in: .whitespacesAndNewlines).utf8)) }
+    /// True only when the key can be read back, so a failed write is never reported as saved.
+    @discardableResult func setApiKey(_ p: Provider, _ key: String) -> Bool { secrets.set(keyName(p), Data(key.trimmingCharacters(in: .whitespacesAndNewlines).utf8)) && hasKey(p) }
     func clearKey(_ p: Provider? = nil) { secrets.remove(keyName(p ?? provider)) }
 
     func chosenModel(_ p: Provider? = nil) -> String? { let m = defaults.string(forKey: "ai_model_\((p ?? provider).id)"); return (m ?? "").isEmpty ? nil : m }
