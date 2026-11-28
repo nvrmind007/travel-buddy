@@ -468,28 +468,22 @@ private fun tileIcon(key: String): androidx.compose.ui.graphics.vector.ImageVect
     else -> Icons.Filled.Map
 }
 
-private fun tileColor(key: String): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(when (key) {
-    "chat" -> 0xFF3B82F6; "camera" -> 0xFFF59E0B; "maps" -> 0xFF10B981; "nearby" -> 0xFFEF4444
-    "expenses" -> 0xFF8B5CF6; "docs" -> 0xFF0EA5E9; "back" -> 0xFF0B7A75; "sos" -> 0xFFDC2626
-    "ask" -> 0xFF6366F1; "meet" -> 0xFFEC4899; "clients" -> 0xFF14B8A6
-    "plan" -> 0xFFF97316; "phrases" -> 0xFF06B6D4; "currency" -> 0xFF84CC16
-    else -> 0xFF0B7A75
-})
+private fun tileColor(@Suppress("UNUSED_PARAMETER") key: String): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF0B7A75)      // one brand colour for every tile, so the dashboard stays calm
 
 /** A tile on the dashboard: a round coloured icon above the name, on a soft card, so each action is easy to spot. */
 @Composable
 private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary, onClick: () -> Unit) {
     androidx.compose.material3.Card(
         onClick = onClick, modifier = modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             androidx.compose.foundation.layout.Box(
-                Modifier.size(46.dp).clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0.10f)))),
+                Modifier.size(46.dp).clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f), androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f)))),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp)) }
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 1)
         }
     }
 }
