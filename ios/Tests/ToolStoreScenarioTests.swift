@@ -36,7 +36,7 @@ final class ToolStoreScenarioTests: XCTestCase {
         let d = dir(); let f = FactsStore(directory: d)
         f.saveHolidays("vn-2026", "[]", now: 1)
         XCTAssertEqual(FactsStore(directory: d).saved.holidaysAt["vn-2026"], 1)
-        let w = RateWatch(directory: d); let p = RateTrend.Pair(from: "USD", to: "VND")
+        let w = RateWatch(directory: d); let p = RateTrend.Pair("USD", "VND")
         w.add(p, rates: ["USD": 1, "VND": 25_000], today: 100)
         let again = RateWatch(directory: d)
         XCTAssertEqual(again.favourites, [p]); again.remove(p)
