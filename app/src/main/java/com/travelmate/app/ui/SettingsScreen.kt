@@ -113,13 +113,18 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
                 if (provider == Provider.CUSTOM) OutlinedTextField(customBase, { customBase = it; settings.customBase = it }, label = { Text("Service web address, e.g. https://api.groq.com/openai/v1") },
                     singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (hasKey) Text("Key saved ($hint)", color = MaterialTheme.colorScheme.primary)
+                else if (remember(tick, provider) { settings.keyUnreadable(provider) }) Text("A key is stored but this phone can no longer read it. Paste it again.", color = MaterialTheme.colorScheme.error)
                 OutlinedTextField(keyInput, { keyInput = it.trim() }, label = { Text(if (hasKey) "Paste a new key to replace it" else "Paste API key") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         msg = when {
                             !provider.looksLikeKey(keyInput) -> "That does not look like a ${provider.label} key" + (provider.keyPrefix?.let { " (it should start with $it)" } ?: "") + "."
-                            else -> { settings.setApiKey(provider, keyInput); keyInput = ""; tick++; "Key saved. Tap \"Load my models\" to check it for free." }
+                            else -> {
+                                val err = settings.saveAndVerify(provider, keyInput); tick++
+                                if (err == null) { keyInput = ""; "Key saved. Tap \"Load my models\" to check it for free." }
+                                else "The key could NOT be saved: $err. Your phone's secure storage refused it. Restart the phone and try again."
+                            }
                         }
                     }) { Text("Save key") }
                     if (hasKey) TextButton(onClick = { settings.clearKey(provider); models = emptyList(); tick++; msg = "Key removed from this phone." }) { Text("Remove key") }
@@ -149,7 +154,7 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
                             busy = false
                         }
                     }) { Text(if (busy) "Checking…" else "Load my models") }
-                    androidx.compose.material3.OutlinedButton(enabled = hasKey && !busy && model.isNotBlank(), onClick = {
+                    androidx.compose.material3.OutlinedButton(enabled = hasKey && !busy, onClick = {          // a blank model is reported by the test itself instead of silently greying the button
                         busy = true; msg = "Sending a test message…"
                         scope.launch {
                             msg = try {

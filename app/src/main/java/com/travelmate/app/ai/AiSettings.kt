@@ -55,6 +55,26 @@ class AiSettings(context: Context) {
         prefs.edit().putString(keyName(p), Base64.encodeToString(DbKey.seal(key.trim().toByteArray()), Base64.NO_WRAP)).commit()
     }
 
+    /**
+     * Saves the key, then reads it back. Returns null when it works, or a short reason when the phone's secure
+     * hardware could not store or read it, so the screen never claims "saved" for a key that cannot be used.
+     */
+    fun saveAndVerify(p: Provider, key: String): String? {
+        val want = key.trim()
+        return try {
+            setApiKey(p, want)
+            val raw = prefs.getString(keyName(p), null) ?: return "the phone did not keep it"
+            val back = String(DbKey.open(Base64.decode(raw, Base64.NO_WRAP)))
+            if (back == want) null else "the saved copy did not match"
+        } catch (e: Exception) {
+            prefs.edit().remove(keyName(p)).commit()
+            e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "")
+        }
+    }
+
+    /** True when a key is stored but the phone can no longer decrypt it (e.g. its secure-hardware key was reset). */
+    fun keyUnreadable(p: Provider = provider) = prefs.contains(keyName(p)) && apiKey(p) == null
+
     fun clearKey(p: Provider = provider) { prefs.edit().remove(keyName(p)).commit() }
 
     /** The model the user chose, or null if none was chosen yet. */
