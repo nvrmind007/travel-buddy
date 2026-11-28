@@ -13,8 +13,8 @@ android {
         applicationId = "com.travelmate.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 15      // raise with every build you hand out, so a newer APK always installs over an older one
-        versionName = "0.9.1"
+        versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 16      // raise with every build you hand out, so a newer APK always installs over an older one
+        versionName = "0.10.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Default: one APK that installs on any ARM phone, 32-bit or 64-bit. For smaller single-type files build with
         // -Parm64only or -Parm32only.
