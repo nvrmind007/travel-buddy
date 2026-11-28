@@ -42,7 +42,6 @@ object MoreMenuData {
         ),
         "Travelling together" to listOf(
             MoreItem("Group", "Travel group", "Share expenses and notices with friends and family", PageIcons.Group),
-            MoreItem("MyDetails", "My details", "Your name, phone, email and unique ID", PageIcons.Profile),
         ),
         "Safety" to listOf(
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),
@@ -56,9 +55,11 @@ object MoreMenuData {
     )
 
     /** Every page that lives under More. */
-    val subs: Set<String> get() = sections.flatMap { it.second }.map { it.sub }.toSet()
+    /** Pages reached from somewhere else (your name on Home, the Group page), not listed in the menu. */
+    private val unlisted = mapOf("MyDetails" to "My details")
+    val subs: Set<String> get() = sections.flatMap { it.second }.map { it.sub }.toSet() + unlisted.keys
 
-    fun title(sub: String): String = sections.flatMap { it.second }.firstOrNull { it.sub == sub }?.title ?: sub
+    fun title(sub: String): String = sections.flatMap { it.second }.firstOrNull { it.sub == sub }?.title ?: unlisted[sub] ?: sub
 }
 
 @Composable

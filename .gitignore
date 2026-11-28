@@ -14,3 +14,5 @@ captures/
 ios/build/
 ios/*.xcodeproj/xcuserdata/
 .kotlin/
+
+.claude/

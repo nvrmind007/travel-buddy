@@ -236,6 +236,11 @@ class MainActivity : FragmentActivity() {
         }
         if (problem != null) { RecoveryScreen(problem!!) { problem = AppDb.probe(this, decoy) }; return }
         val db = remember(decoy) { AppDb.get(this, decoy) }
+        // First run: ask who the traveller is once, on the front page, instead of burying it in settings. Never shown in the decoy.
+        var showWelcome by remember(decoy) { mutableStateOf<Boolean?>(if (decoy || com.travelmate.app.ui.Welcome.done(this)) false else null) }
+        if (showWelcome == null) LaunchedEffect(Unit) { showWelcome = db.groups().profileNow() == null }
+        if (showWelcome == null) return
+        if (showWelcome == true) { com.travelmate.app.ui.WelcomeScreen(db) { showWelcome = false }; return }
         val lang = remember { LangManager(this) }
         val maps = remember { MapOffline(this) }
         val rateStore = remember { RateStore(this) }

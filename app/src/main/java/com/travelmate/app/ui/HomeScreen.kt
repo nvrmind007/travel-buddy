@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,6 +65,7 @@ import kotlinx.coroutines.launch
 
 private fun Modifier.androidx_clip(shape: androidx.compose.ui.graphics.Shape) = this.then(Modifier.clip(shape))
 private fun Modifier.androidx_background(brush: androidx.compose.ui.graphics.Brush) = this.then(Modifier.background(brush))
+private fun Modifier.androidx_clickable(onClick: () -> Unit) = this.then(Modifier.clickable(onClick = onClick))
 
 /** The current travel mode, shared so the whole app (e.g. text size) can react when it changes. */
 object ModeBus { val mode = mutableStateOf<com.travelmate.app.logic.TravelMode?>(null) }
@@ -239,7 +241,10 @@ fun HomeScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (decoy) "Your trip" else greeting, style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
+                        val me by db.groups().profile().collectAsState(initial = null)
+                        val first = com.travelmate.app.ui.Welcome.firstName(me?.name)
+                        Text(if (decoy) "Your trip" else if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White,
+                            modifier = if (decoy) Modifier else Modifier.androidx_clickable { onOpen("More", "MyDetails") })
                         if (!decoy) androidx.compose.material3.IconButton(onClick = { onOpen("Home", "Search") }) {
                             Icon(Icons.Filled.Search, "Search everything on this phone", tint = androidx.compose.ui.graphics.Color.White)
                         }
