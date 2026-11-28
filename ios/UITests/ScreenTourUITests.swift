@@ -27,7 +27,6 @@ final class ScreenTourUITests: XCTestCase {
     private func labels() -> [String] {
         var seen: [String] = []
         for _ in 0..<8 {
-            app.tap()                                   // lets permission pop-ups through
             for i in 0..<min(app.cells.count, 40) { let c = app.cells.element(boundBy: i); guard c.exists else { continue }; let l = c.staticTexts.firstMatch.exists ? c.staticTexts.firstMatch.label : ""; if !l.isEmpty && l.count < 100 && !seen.contains(l) { seen.append(l) } }
             app.swipeUp()
         }
