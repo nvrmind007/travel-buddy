@@ -378,8 +378,15 @@ struct PaymentCompareView: View {
         let loc = local.isEmpty ? (CurrencyLogic.currencyOf(country.current) ?? "USD") : local.uppercased()
         let value = Double(amount.replacingOccurrences(of: ",", with: "."))
         Form {
-            Section("What are you buying?") { TextField("Price in \(loc)", text: $amount).keyboardType(.decimalPad); TextField("Local currency", text: $local, prompt: Text(loc)).textInputAutocapitalization(.characters); Text("Your home currency: \(rates.homeCurrency)").font(.footnote) }
-            Section("Fees (change them to match your card and bank)") { TextField("Card foreign charge %", text: $cardFx).keyboardType(.decimalPad); TextField("ATM flat fee (\(loc))", text: $atmFlat).keyboardType(.decimalPad); TextField("Bank charge on ATM cash %", text: $atmFx).keyboardType(.decimalPad); TextField("Exchange desk margin %", text: $desk).keyboardType(.decimalPad) }
+            Section("What are you buying?") {
+                LabeledContent("Price in \(loc)") { TextField("Price in \(loc)", text: $amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                LabeledContent("Local currency") { TextField("Local currency", text: $local, prompt: Text(loc)).textInputAutocapitalization(.characters).multilineTextAlignment(.trailing) }
+                Text("Your home currency: \(rates.homeCurrency)").font(.footnote) }
+            Section("Fees (change them to match your card and bank)") {
+                LabeledContent("Card foreign charge %") { TextField("Card foreign charge %", text: $cardFx).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                LabeledContent("ATM flat fee (\(loc))") { TextField("ATM flat fee", text: $atmFlat).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                LabeledContent("Bank charge on ATM cash %") { TextField("Bank charge on ATM cash %", text: $atmFx).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                LabeledContent("Exchange desk margin %") { TextField("Exchange desk margin %", text: $desk).keyboardType(.decimalPad).multilineTextAlignment(.trailing) } }
             Section("Cheapest first") {
                 if let v = value, v > 0, let opts = PaymentCompare.compare(amountLocal: v, local: loc, home: rates.homeCurrency, rates: rates.rates, cardFxPct: num(cardFx), atmFlatLocal: num(atmFlat), atmFxPct: num(atmFx), deskMarginPct: num(desk)) {
                     ForEach(Array(opts.enumerated()), id: \.offset) { i, o in VStack(alignment: .leading) { HStack { Text((i == 0 ? "★ " : "") + o.name).font(.headline); Spacer(); Text("\(CurrencyLogic.format(o.totalHome, code: rates.homeCurrency)) \(rates.homeCurrency)") }; Text("About \(CurrencyLogic.format(o.extraHome, code: rates.homeCurrency)) \(rates.homeCurrency) extra. \(o.note)").font(.footnote).foregroundStyle(.secondary) } }

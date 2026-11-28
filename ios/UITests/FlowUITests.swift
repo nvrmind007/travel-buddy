@@ -52,7 +52,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["Add expense"].tap()
         type("What was it for?", "Flowlunch"); type("Amount", "12.50"); type("Currency (3 letters)", "USD")
         app.buttons["Save"].tap()
-        XCTAssertTrue(has("Flowlunch"), "expense not in list"); snap("expense_list")
+        snap("expense_list"); XCTAssertTrue(has("Flowlunch"), "expense not in list")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.cells.containing(.staticText, identifier: "Search everything").firstMatch.tap()
         let s = app.searchFields.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5)); s.tap(); s.typeText("Flowlunch")

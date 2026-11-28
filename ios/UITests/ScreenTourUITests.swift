@@ -37,7 +37,7 @@ final class ScreenTourUITests: XCTestCase {
     private func back() {
         let nav = app.navigationBars.firstMatch
         for name in ["Close", "Cancel", "Done"] where app.buttons[name].exists { app.buttons[name].firstMatch.tap(); return }
-        if nav.buttons.count > 0 { nav.buttons.element(boundBy: 0).tap() }
+        if nav.buttons.count > 0 { nav.buttons.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     }
 
     func testTourEveryScreen() {
