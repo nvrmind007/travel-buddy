@@ -1,0 +1,14 @@
+# Free Cloudflare Workers plan: no paid bindings (no KV, Durable Objects, R2, Queues).
+# Values here must match cloud/config.json (deploy.ps1 rewrites the [vars] block from it).
+name = "xplore-push"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+PROJECT_ID = "demo-xplore"
+ADMIN_ORIGIN = "http://localhost:5000"
+
+# Secrets (NEVER put them in this file). Set with:
+#   npx wrangler secret put FCM_SERVICE_ACCOUNT   (paste the whole service-account JSON)
+#   npx wrangler secret put ADMIN_ROLES           (JSON, e.g. {"owner@company.com":"OWNER","ops@company.com":"STAFF"})
+# For local dev put them in cloud/worker/.dev.vars (git-ignored).

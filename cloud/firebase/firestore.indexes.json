@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    { "collectionGroup": "broadcasts", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "audience", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "broadcasts", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "country", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

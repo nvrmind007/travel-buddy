@@ -1,0 +1,8 @@
+node_modules/
+config.json
+*.log
+.wrangler/
+.dev.vars
+firebase/.firebase/
+firebase/emulator-data/
+serviceAccount*.json

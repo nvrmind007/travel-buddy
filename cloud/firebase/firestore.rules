@@ -1,0 +1,223 @@
+rules_version = '2';
+// XPLORE Cloud rules (contract v2). Deny by default.
+// Users have real accounts (email+password or Google). NO anonymous access to anything.
+// Staff roles live in admins/{email}: OWNER > ADMIN > STAFF. Seeded by the deploy script, never by a client.
+// The cloud only ever holds ciphertext (inbox), ids, push tokens, public keys and account details.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- identity helpers
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function adminPath() {
+      return /databases/$(database)/documents/admins/$(request.auth.token.email);
+    }
+    function isStaffUp() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && exists(adminPath())
+        && get(adminPath()).data.active == true
+        && get(adminPath()).data.role in ['OWNER','ADMIN','STAFF'];
+    }
+    function isAdminUp() { return isStaffUp() && get(adminPath()).data.role in ['OWNER','ADMIN']; }
+    function isOwner()   { return isStaffUp() && get(adminPath()).data.role == 'OWNER'; }
+
+    // ---------- value helpers
+    function isStr(v, max) { return v is string && v.size() <= max; }
+    function isInt(v) { return v is int; }
+    function keysOk(d, req, opt) { return d.keys().hasAll(req) && d.keys().hasOnly(req.concat(opt)); }
+    function validId(id) { return id.matches('^[A-Za-z0-9_-]{4,64}$'); }
+    function noPrivateText(v) { return !(v is string) || !v.matches('(?is).*(private key|begin .*key|pk8).*'); }
+
+    // ---------- admins (staff directory)
+    match /admins/{email} {
+      allow read: if isOwner() || (isStaffUp() && email == request.auth.token.email);
+      allow create, update: if isOwner()
+        && keysOk(request.resource.data, ['role','name','active','createdAt','createdBy'], [])
+        && request.resource.data.role in ['OWNER','ADMIN','STAFF']
+        && isStr(request.resource.data.name, 120)
+        && request.resource.data.active is bool
+        && request.resource.data.createdAt is timestamp
+        && isStr(request.resource.data.createdBy, 200);
+      allow delete: if isOwner() && email != request.auth.token.email;
+    }
+
+    // ---------- users (customer accounts)
+    function userShape(d) {
+      return keysOk(d, ['name','email','tier','memberUntil','revoked','createdAt','termsAcceptedAt','privacyAcceptedAt'],
+                       ['phone','country','lastSeenAt'])
+        && isStr(d.name, 120)
+        && isStr(d.email, 200)
+        && d.tier in ['EXPLORER','MEMBER']
+        && isInt(d.memberUntil) && d.memberUntil >= 0
+        && d.revoked is bool
+        && d.createdAt is timestamp
+        && d.termsAcceptedAt is timestamp
+        && d.privacyAcceptedAt is timestamp
+        && (!('phone' in d) || isStr(d.phone, 30))
+        && (!('country' in d) || (d.country is string && (d.country == '' || d.country.matches('^[a-z]{2}$'))))
+        && (!('lastSeenAt' in d) || d.lastSeenAt is timestamp);
+    }
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isStaffUp();
+      allow create: if signedIn() && request.auth.uid == uid
+          && userShape(request.resource.data)
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.tier == 'EXPLORER'
+          && request.resource.data.memberUntil == 0
+          && request.resource.data.revoked == false;
+      allow update: if (signedIn() && request.auth.uid == uid
+          && userShape(request.resource.data)
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.tier == resource.data.tier
+          && request.resource.data.memberUntil == resource.data.memberUntil
+          && request.resource.data.revoked == resource.data.revoked)
+        || (isAdminUp() && userShape(request.resource.data));
+      allow delete: if (signedIn() && request.auth.uid == uid) || isOwner();
+    }
+
+    // ---------- devices (push token + public key), keyed by uid
+    match /devices/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isStaffUp();
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdminUp();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && keysOk(request.resource.data, ['publicKey','platform','appVersion','updatedAt'], ['fcmToken','code'])
+        && isStr(request.resource.data.publicKey, 200)
+        && request.resource.data.publicKey.size() >= 80
+        && (!('fcmToken' in request.resource.data) || isStr(request.resource.data.fcmToken, 400))
+        && (!('code' in request.resource.data) || (isStr(request.resource.data.code, 2000) && request.resource.data.code.matches('^XB1-[A-Za-z0-9_.=-]+$')))
+        && request.resource.data.platform in ['android','ios']
+        && isInt(request.resource.data.appVersion) && request.resource.data.appVersion >= 0
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    // ---------- inbox (ciphertext), keyed by uid
+    match /inbox/{uid}/items/{itemId} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isStaffUp();
+      allow create: if isStaffUp()
+        && keysOk(request.resource.data, ['kind','title','cipher','createdAt','status'], ['expiresAt'])
+        && request.resource.data.kind in ['TRIP','MESSAGE','DOC']
+        && isStr(request.resource.data.title, 140)
+        && isStr(request.resource.data.cipher, 900000)
+        && request.resource.data.createdAt is timestamp
+        && (!('expiresAt' in request.resource.data) || request.resource.data.expiresAt is timestamp)
+        && request.resource.data.status == 'new';
+      allow delete: if isAdminUp();
+      allow update: if isStaffUp()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.status in ['new','accepted','dismissed']);
+    }
+
+    // ---------- members / revocations (offline-code path)
+    match /members/{memberId} {
+      allow read: if isStaffUp();
+      allow delete: if isAdminUp();
+      allow create, update: if isAdminUp() && validId(memberId)
+        && keysOk(request.resource.data, ['name','tier','issuedDay','expDay','revoked','note','createdAt'], [])
+        && isStr(request.resource.data.name, 120)
+        && request.resource.data.tier == 'MEMBER'
+        && isInt(request.resource.data.issuedDay)
+        && isInt(request.resource.data.expDay) && request.resource.data.expDay >= 0
+        && request.resource.data.revoked is bool
+        && isStr(request.resource.data.note, 1000)
+        && request.resource.data.createdAt is timestamp;
+    }
+    match /revocations/{memberId} {
+      allow read: if true;
+      allow delete: if isAdminUp();
+      allow create, update: if isAdminUp() && validId(memberId)
+        && keysOk(request.resource.data, ['revokedAt','reason'], [])
+        && request.resource.data.revokedAt is timestamp
+        && isStr(request.resource.data.reason, 500);
+    }
+
+    // ---------- broadcasts, appconfig (ADMIN and OWNER only)
+    match /broadcasts/{id} {
+      allow read: if true;
+      allow delete: if isAdminUp();
+      allow create, update: if isAdminUp()
+        && keysOk(request.resource.data, ['title','body','audience','country','createdAt'], ['expiresAt'])
+        && isStr(request.resource.data.title, 140)
+        && isStr(request.resource.data.body, 4000)
+        && request.resource.data.audience in ['ALL','MEMBERS','EXPLORERS']
+        && isStr(request.resource.data.country, 2)
+        && (request.resource.data.country == '' || request.resource.data.country.matches('^[a-z]{2}$'))
+        && request.resource.data.createdAt is timestamp
+        && (!('expiresAt' in request.resource.data) || request.resource.data.expiresAt is timestamp);
+    }
+    match /appconfig/{id} {
+      allow read: if true;
+      allow delete: if isAdminUp();
+      allow create, update: if isAdminUp() && id == 'current'
+        && keysOk(request.resource.data, ['latestVersionCode','latestVersionName','minVersionCode','apkUrl','notes','updatedAt','contentVersion','contentUrl'], [])
+        && isInt(request.resource.data.latestVersionCode)
+        && isStr(request.resource.data.latestVersionName, 40)
+        && isInt(request.resource.data.minVersionCode)
+        && isStr(request.resource.data.apkUrl, 500)
+        && isStr(request.resource.data.notes, 4000)
+        && request.resource.data.updatedAt is timestamp
+        && isInt(request.resource.data.contentVersion)
+        && isStr(request.resource.data.contentUrl, 500);
+    }
+
+    // ---------- leads (any staff may read and handle; users create with consent)
+    match /leads/{id} {
+      allow read: if isStaffUp();
+      allow delete: if isAdminUp();
+      allow create: if signedIn()
+        && keysOk(request.resource.data, ['name','phone','destination','message','consent','createdAt','source'], [])
+        && isStr(request.resource.data.name, 120)
+        && isStr(request.resource.data.phone, 30)
+        && isStr(request.resource.data.destination, 120)
+        && isStr(request.resource.data.message, 2000)
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.source == 'app';
+      // staff may only add handling info
+      allow update: if isStaffUp()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','handledBy','handledAt'])
+        && (!('status' in request.resource.data) || request.resource.data.status in ['new','contacted','closed'])
+        && (!('handledBy' in request.resource.data) || isStr(request.resource.data.handledBy, 200))
+        && (!('handledAt' in request.resource.data) || request.resource.data.handledAt is timestamp);
+    }
+
+    // ---------- keyrecords (OWNER only). NEVER holds a private key: unknown field names are rejected
+    // by hasOnly, and free-text fields are rejected if they look like key material.
+    match /keyrecords/{id} {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && keysOk(request.resource.data, ['label','fingerprint','algo','createdAt','status','holder','note','backupHint'], [])
+        && isStr(request.resource.data.label, 120)
+        && request.resource.data.fingerprint is string
+        && request.resource.data.fingerprint.matches('^[0-9a-f]{64}$')
+        && isStr(request.resource.data.algo, 40)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.status in ['ACTIVE','RETIRED','COMPROMISED']
+        && isStr(request.resource.data.holder, 200)
+        && isStr(request.resource.data.note, 1000)
+        && isStr(request.resource.data.backupHint, 500)
+        && noPrivateText(request.resource.data.label)
+        && noPrivateText(request.resource.data.holder)
+        && noPrivateText(request.resource.data.note)
+        && noPrivateText(request.resource.data.backupHint);
+    }
+
+    // ---------- audit (append-only; read by OWNER)
+    match /audit/{id} {
+      allow read: if isOwner();
+      allow create: if isStaffUp()
+        && keysOk(request.resource.data, ['actorEmail','action','target','detail','at'], [])
+        && request.resource.data.actorEmail == request.auth.token.email
+        && isStr(request.resource.data.action, 60)
+        && isStr(request.resource.data.target, 200)
+        && isStr(request.resource.data.detail, 300)
+        && request.resource.data.at is timestamp;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
