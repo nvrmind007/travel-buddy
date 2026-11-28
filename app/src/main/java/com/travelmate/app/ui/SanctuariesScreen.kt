@@ -253,7 +253,7 @@ private fun SanctuaryList(all: List<Sanctuary>, onOpen: (Sanctuary) -> Unit) {
                     Sanctuaries.CONTINENTS.forEach { c -> Chip(c, selected = area == c) { area = c; filterName = Sanctuaries.Filter.ALL.name } }
                 }
                 Text(
-                    if (shown.isEmpty()) "" else if (filter == Sanctuaries.Filter.THIS_MONTH && area.isEmpty()) "${shown.size} places at their best in ${Sanctuaries.monthName(month)}" else "${shown.size} places",
+                    if (shown.isEmpty()) "" else if (filter == Sanctuaries.Filter.THIS_MONTH && area.isEmpty()) "${shown.size} places at their best in ${Sanctuaries.monthName(month)}" else if (shown.size == 1) "1 place" else "${shown.size} places",
                     color = Ivory.copy(alpha = 0.6f), fontSize = 13.sp,
                 )
             }
@@ -377,7 +377,7 @@ fun BestPlacesByMonthScreen(onOpenSanctuary: (id: String) -> Unit) {
                     }
                     Text("Where to go in ${Sanctuaries.monthName(month)}", color = Ivory, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                     Text(Sanctuaries.monthNote(month), color = Ivory.copy(alpha = 0.7f), fontSize = 14.sp)
-                    Text(if (here.isEmpty()) "No places listed for this month." else "${here.size} places are at their best.", color = Gold, fontSize = 13.sp)
+                    Text(if (here.isEmpty()) "No places listed for this month." else if (here.size == 1) "1 place is at its best." else "${here.size} places are at their best.", color = Gold, fontSize = 13.sp)
                 }
             }
             if (india.isNotEmpty()) {
