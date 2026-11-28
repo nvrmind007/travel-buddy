@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XPLORE signing self test</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/xplore_wordmark.png">
+</head>
+<body>
+<main class="main selftest">
+<h1>Signing self test</h1>
+<p class="hint">Runs entirely in this tab, with no network. It makes a throw-away key, signs a sample member code and trip, checks them, and checks encryption. If you load the real private key it also signs a sample with it and checks it against the XPLORE public key. The sample signed with the real key is not saved or sent anywhere.</p>
+<p><button class="primary" id="run">Run self test</button></p>
+<div class="card"><h3>Optional: test your real key</h3><input type="file" id="pk" aria-label="private.pk8"></div>
+<div id="out"></div>
+</main>
+<script type="module" src="js/selftest.js"></script>
+</body>
+</html>
