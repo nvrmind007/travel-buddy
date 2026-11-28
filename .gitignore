@@ -16,3 +16,7 @@ ios/*.xcodeproj/xcuserdata/
 .kotlin/
 
 .claude/
+
+# XPLORE activation-code private keys (never commit)
+xplore-keys/
+private.pk8
