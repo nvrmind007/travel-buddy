@@ -35,6 +35,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -448,7 +449,24 @@ class MainActivity : FragmentActivity() {
                         "Group" -> gated(com.travelmate.app.logic.Feature.TRAVEL_GROUPS) { com.travelmate.app.ui.GroupScreen(db, ::open) }
                         "Sanctuaries" -> com.travelmate.app.ui.SanctuariesScreen(onEnquire = { name -> journeyDest = name; open("More", "PlanJourney") }, onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, isMember = isMember, initialId = sanctuaryId)
                         "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> sanctuaryId = id; open("More", "Sanctuaries") }
-                        "Concierge" -> com.travelmate.app.ui.ConciergeScreen(memberName, isMember)
+                        "Concierge" -> {
+                            // what the concierge should know about the trip right now (only what the phone already has)
+                            val evs by db.events().all().collectAsState(initial = emptyList())
+                            val pinList by db.pins().all().collectAsState(initial = emptyList())
+                            val nowMs = System.currentTimeMillis()
+                            val next = evs.filter { it.timeMillis >= nowMs - 30 * 60_000L }.minByOrNull { it.timeMillis }
+                            val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
+                            val ctx = com.travelmate.app.logic.TripContext(
+                                country = country?.let { com.travelmate.app.lang.LangData.countryName(it) }, place = null,
+                                hotelName = pinList.firstOrNull { it.home || it.kind == "hotel" }?.name,
+                                nextPlanTitle = next?.title, nextPlanWhen = next?.let { fmt.format(java.util.Date(it.timeMillis)) },
+                            )
+                            com.travelmate.app.ui.ConciergeScreen(memberName, isMember, ctx)
+                        }
+                        "DriverCard" -> {
+                            val me by db.groups().profile().collectAsState(initial = null)
+                            com.travelmate.app.ui.DriverCardScreen(memberName ?: me?.name)
+                        }
                         "PlanJourney" -> com.travelmate.app.ui.PlanJourneyScreen(journeyDest, memberName)
                         "Consult" -> com.travelmate.app.ui.ConsultationScreen(memberName)
                         "Services" -> com.travelmate.app.ui.ServicesScreen { title -> journeyDest = title; open("More", "PlanJourney") }

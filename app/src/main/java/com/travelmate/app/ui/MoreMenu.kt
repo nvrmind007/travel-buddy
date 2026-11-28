@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Info
@@ -38,6 +39,7 @@ object MoreMenuData {
             MoreItem("Sanctuaries", "Sanctuaries", "XPLORE's handpicked destinations around the world", Icons.Filled.TravelExplore),
             MoreItem("Seasons", "Where to go this month", "The best places for every month", Icons.Filled.EventAvailable),
             MoreItem("Concierge", "Talk to your concierge", "WhatsApp, call or email the XPLORE founders", Icons.Filled.SupportAgent),
+            MoreItem("DriverCard", "Driver name card", "A big card to hold up at the airport", Icons.Filled.Badge),
             MoreItem("PlanJourney", "Plan your journey", "Tell XPLORE your dream trip, we design it for you", Icons.Filled.TravelExplore),
             MoreItem("Consult", "Book a consultation", "A private hour with the founders", Icons.Filled.EventAvailable),
             MoreItem("Services", "Atelier services", "Villas, flights, visas, safaris and more", Icons.Filled.Diamond),
