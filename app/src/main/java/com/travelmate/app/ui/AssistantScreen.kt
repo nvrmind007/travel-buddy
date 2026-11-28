@@ -105,7 +105,7 @@ fun AssistantScreen(db: AppDb, rates: RateStore, country: String?, onOpen: (Stri
             Target.ESSENTIALS -> onOpen("Trip", "Essentials")
             Target.TIME -> onOpen("Trip", "Time")
             Target.SETTINGS -> onOpen("More", "Settings")
-            Target.PLANNER -> onOpen("AI", "Guide")
+            Target.PLANNER -> onOpen("AI", "Planner")
             Target.CALL_EMERGENCY -> a.arg?.let { note = Launch.dial(ctx, it) ?: "" }
             Target.CLIENTS -> onOpen("Trip", "Clients")
             Target.MEETINGS -> onOpen("Trip", "Meetings")

@@ -35,6 +35,8 @@ object MoreMenuData {
         ),
         "Papers and travel info" to listOf(
             MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
+            MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", PageIcons.Chat),
+            MoreItem("Languages", "Language packs", "Download languages so translation works offline", PageIcons.Languages),
             MoreItem("Essentials", "Country essentials", "Plugs, driving side, tipping, dialling", PageIcons.Essentials),
             MoreItem("Time", "Time and calls", "Home time, other cities, jet lag", PageIcons.Time),
             MoreItem("Intel", "Destination facts", "Holidays and local facts, with their source", PageIcons.Intel),

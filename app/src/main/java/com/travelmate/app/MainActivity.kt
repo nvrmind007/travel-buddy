@@ -258,8 +258,8 @@ class MainActivity : FragmentActivity() {
             ) else listOf(
                 Group("Home", Icons.Filled.Home, listOf("Home")),
                 // Phrases now live inside Chat, the taxi card inside Back, Search is the icon on the dashboard, and More is a menu page.
-                Group("Translate", Icons.Filled.Translate, listOf("Speak", "Talk", "Chat", "Camera", "Languages")),
-                Group("AI", Icons.Filled.Psychology, listOf("Assistant", "Guide")),
+                Group("Translate", Icons.Filled.Translate, listOf("Speak", "Talk", "Chat", "Camera")),
+                Group("AI", Icons.Filled.Psychology, listOf("Assistant", "Guide", "Planner")),
                 Group("Trip", Icons.Filled.Explore, listOf("Maps", "Nearby", "Back", "Plan", "Meetings", "Clients", "Ready", "Packing")),
                 Group("More", Icons.Filled.MoreHoriz, listOf("Menu")),
             )
@@ -403,6 +403,8 @@ class MainActivity : FragmentActivity() {
                         "Languages" -> TranslateScreen(lang)
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)
                         "Guide" -> GuideScreen(aiSettings, gateway, country, db.events()) { open("More", "Settings") }
+                        "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
+                        "Notes" -> com.travelmate.app.ui.NotesScreen()
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
                         "Back" -> com.travelmate.app.ui.TakeMeBackScreen(db, lang, country, ::open)
