@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Chat
@@ -243,8 +245,19 @@ fun HomeScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         val me by db.groups().profile().collectAsState(initial = null)
                         val first = com.travelmate.app.ui.Welcome.firstName(me?.name)
-                        Text(if (decoy) "Your trip" else if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White,
-                            modifier = if (decoy) Modifier else Modifier.androidx_clickable { onOpen("More", "MyDetails") })
+                        Row(Modifier.weight(1f).then(if (decoy) Modifier else Modifier.androidx_clickable { onOpen("More", "MyDetails") }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (!decoy) androidx.compose.foundation.layout.Box(
+                                Modifier.size(46.dp).androidx_clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0x55FFFFFF), androidx.compose.ui.graphics.Color(0x22FFFFFF)))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (first.isNotEmpty()) Text(first.take(1).uppercase(), color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.titleLarge)
+                                else Icon(Icons.Filled.Person, null, tint = androidx.compose.ui.graphics.Color.White)
+                            }
+                            Column {
+                                Text(if (decoy) "Your trip" else if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White)
+                                if (!decoy) Text(java.time.ZonedDateTime.ofInstant(nowI, here).format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")), style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF))
+                            }
+                        }
                         if (!decoy) androidx.compose.material3.IconButton(onClick = { onOpen("Home", "Search") }) {
                             Icon(Icons.Filled.Search, "Search everything on this phone", tint = androidx.compose.ui.graphics.Color.White)
                         }
@@ -347,11 +360,20 @@ fun HomeScreen(
                 Text("${mode.label} trip", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
                 mode.tiles.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { t -> QuickAction(t.label, tileIcon(t.key), Modifier.weight(1f)) { onOpen(t.group, t.sub) } }
+                        row.forEach { t -> QuickAction(t.label, tileIcon(t.key), Modifier.weight(1f), tileColor(t.key)) { onOpen(t.group, t.sub) } }
                     }
                 }
-                FilledTonalButton(onClick = { onOpen("AI", "Assistant") }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    Icon(Icons.Filled.Psychology, null); Text("  Ask TravelMate anything")
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp).androidx_clip(MaterialTheme.shapes.large)
+                        .androidx_background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF6366F1), androidx.compose.ui.graphics.Color(0xFF8B5CF6))))
+                        .androidx_clickable { onOpen("AI", "Assistant") }.padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(Icons.Filled.Psychology, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(30.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Ask TravelMate anything", style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
+                        Text("Say it or type it: it works with no internet", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xDDFFFFFF))
+                    }
                 }
             } else QuickAction("Add expense", Icons.Filled.Mic, Modifier.fillMaxWidth()) { onOpen("Money", "Expenses") }
         }
@@ -446,12 +468,28 @@ private fun tileIcon(key: String): androidx.compose.ui.graphics.vector.ImageVect
     else -> Icons.Filled.Map
 }
 
+private fun tileColor(key: String): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(when (key) {
+    "chat" -> 0xFF3B82F6; "camera" -> 0xFFF59E0B; "maps" -> 0xFF10B981; "nearby" -> 0xFFEF4444
+    "expenses" -> 0xFF8B5CF6; "docs" -> 0xFF0EA5E9; "back" -> 0xFF0B7A75; "sos" -> 0xFFDC2626
+    "ask" -> 0xFF6366F1; "meet" -> 0xFFEC4899; "clients" -> 0xFF14B8A6
+    "plan" -> 0xFFF97316; "phrases" -> 0xFF06B6D4; "currency" -> 0xFF84CC16
+    else -> 0xFF0B7A75
+})
+
+/** A tile on the dashboard: a round coloured icon above the name, on a soft card, so each action is easy to spot. */
 @Composable
-private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 8.dp)) {
-            Icon(icon, null)
-            Text(label, style = MaterialTheme.typography.labelLarge)
+private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary, onClick: () -> Unit) {
+    androidx.compose.material3.Card(
+        onClick = onClick, modifier = modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(46.dp).clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0.10f)))),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp)) }
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 }
