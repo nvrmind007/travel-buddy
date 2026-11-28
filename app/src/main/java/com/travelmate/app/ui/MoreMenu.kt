@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Luggage
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -36,6 +37,7 @@ data class MoreItem(val sub: String, val title: String, val hint: String, val ic
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
         "XPLORE" to listOf(
+            MoreItem("Itinerary", "My XPLORE trip", "Your day-by-day trip from XPLORE, with drivers and bookings", Icons.Filled.Luggage),
             MoreItem("Sanctuaries", "Sanctuaries", "XPLORE's handpicked destinations around the world", Icons.Filled.TravelExplore),
             MoreItem("Seasons", "Where to go this month", "The best places for every month", Icons.Filled.EventAvailable),
             MoreItem("Concierge", "Talk to your concierge", "WhatsApp, call or email the XPLORE founders", Icons.Filled.SupportAgent),

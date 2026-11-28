@@ -84,8 +84,8 @@ class ItineraryTest {
 
     @Test fun tamperedSignatureFails() {
         val s = sign(json())
-        val last = s.last()
-        val bad = s.dropLast(1) + (if (last == 'A') 'B' else 'A')
+        val dot = s.lastIndexOf('.'); val i = dot + 6; val c = s[i]            // a letter in the middle of the signature (the very last letter can be unused padding bits)
+        val bad = s.substring(0, i) + (if (c == 'A') 'B' else 'A') + s.substring(i + 1)
         assertFalse(verify(bad) is TripCheck.Verified)
     }
 
@@ -309,7 +309,8 @@ class ItineraryTest {
         assertEquals(TripCheck.BadSignature, Itinerary.verify(code, LocalDate.of(2027, 2, 1), pubB64))
         // The signed text is exactly the json file in docs.
         val payload = Base64.getUrlDecoder().decode(code.trim().removePrefix("XPT1-").substringBefore('.'))
-        assertEquals(File(docsDir(), "itinerary-example.json").readText(), String(payload, Charsets.UTF_8))
+        fun lf(s: String) = s.replace("\r\n", "\n")        // Windows may store the json file with CRLF line ends; the signed bytes are what matter
+        assertEquals(lf(File(docsDir(), "itinerary-example.json").readText()), lf(String(payload, Charsets.UTF_8)))
     }
 
     @Test fun iosVectors() {

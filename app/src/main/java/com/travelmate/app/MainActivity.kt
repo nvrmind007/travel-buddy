@@ -257,6 +257,7 @@ class MainActivity : FragmentActivity() {
         val memberName = if (isMember) entitlements.memberName() else null
         var journeyDest by remember { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
         var sanctuaryId by remember { mutableStateOf<String?>(null) }           // a destination to open straight away in Sanctuaries
+        var driverInfo by remember { mutableStateOf<Pair<String?, String?>>(null to null) }   // the driver from the imported trip, for the airport name card
         var plannerIso by remember { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
         if (!decoy) com.travelmate.app.ui.ActivationLinkDialog(entitlements) { tier = entitlements.tier() }
 
@@ -406,6 +407,22 @@ class MainActivity : FragmentActivity() {
                     com.travelmate.app.ui.SearchScreen(db, ::open)
                 } else {
                     if (inMore && moreDetail != null) TextButton(onClick = { moreDetail = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  More") }
+                    // A trip link from XPLORE (travelbuddy://trip?code=...) is imported for Members and the result is shown plainly.
+                    var tripNote by remember { mutableStateOf<String?>(null) }
+                    val tripLink = com.travelmate.app.ui.DeepLink.pending
+                    if (!decoy && tripLink?.kind == com.travelmate.app.ui.DeepLink.Kind.TRIP) {
+                        LaunchedEffect(tripLink) {
+                            tripNote = com.travelmate.app.ui.importTripText(this@MainActivity, db, tripLink.code, isMember)
+                            com.travelmate.app.ui.DeepLink.pending = null
+                            open("More", "Itinerary")
+                        }
+                    }
+                    tripNote?.let { msg ->
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { tripNote = null }, title = { Text("Your XPLORE trip") }, text = { Text(msg) },
+                            confirmButton = { TextButton(onClick = { tripNote = null }) { Text("OK") } },
+                        )
+                    }
                     androidx.compose.runtime.LaunchedEffect(page) { if (page != "Sanctuaries") sanctuaryId = null; if (page != "Planner") plannerIso = null; if (page != "PlanJourney") journeyDest = null }
                     // Member-only pages show a friendly "member benefit" card to Explorers, never a dead end. Safety pages are never gated.
                     val gated: @Composable (com.travelmate.app.logic.Feature, @Composable () -> Unit) -> Unit = { f, c ->
@@ -463,9 +480,10 @@ class MainActivity : FragmentActivity() {
                             )
                             com.travelmate.app.ui.ConciergeScreen(memberName, isMember, ctx)
                         }
+                        "Itinerary" -> com.travelmate.app.ui.ItineraryScreen(db, isMember, { open("More", "Membership") }, { open("More", "Concierge") }) { name, phone -> driverInfo = name to phone; open("More", "DriverCard") }
                         "DriverCard" -> {
                             val me by db.groups().profile().collectAsState(initial = null)
-                            com.travelmate.app.ui.DriverCardScreen(memberName ?: me?.name)
+                            com.travelmate.app.ui.DriverCardScreen(memberName ?: me?.name, driverInfo.first, driverInfo.second)
                         }
                         "PlanJourney" -> com.travelmate.app.ui.PlanJourneyScreen(journeyDest, memberName)
                         "Consult" -> com.travelmate.app.ui.ConsultationScreen(memberName)
