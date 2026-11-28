@@ -13,7 +13,7 @@ object Gpx {
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
     /** A single track with all points in time order, plus an optional start waypoint (e.g. the hotel). Needs at least one point. */
-    fun build(crumbs: List<Crumb>, name: String = "TravelMate walk", waypoint: Pair<String, LatLon>? = null): String? {
+    fun build(crumbs: List<Crumb>, name: String = "Travel Buddy walk", waypoint: Pair<String, LatLon>? = null): String? {
         val pts = crumbs.filter { it.lat in -90.0..90.0 && it.lon in -180.0..180.0 }.sortedBy { it.timeMillis }
         if (pts.isEmpty()) return null
         return buildString {

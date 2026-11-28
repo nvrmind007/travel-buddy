@@ -19,7 +19,7 @@ object LanExchange {
         var got = 0
         try {
             while (got < 4) { val n = input.read(head, got, 4 - got); if (n < 0) { if (got == 0) return null; throw EOFException() }; got += n }
-            if (GroupLan.parse(head, 4) is GroupLan.Parsed.Bad) throw LanException("That was not a TravelMate Wi-Fi message.")
+            if (GroupLan.parse(head, 4) is GroupLan.Parsed.Bad) throw LanException("That was not a Travel Buddy Wi-Fi message.")
             while (got < GroupLan.HEADER) { val n = input.read(head, got, GroupLan.HEADER - got); if (n < 0) throw EOFException(); got += n }
             val p = GroupLan.parse(head, GroupLan.HEADER)
             if (p is GroupLan.Parsed.Bad) throw LanException("That message had a bad size.")

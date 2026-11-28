@@ -372,7 +372,7 @@
     {
       "context": "empty",
       "text": "sample for THEFT",
-      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour TravelMate data is encrypted, and a backup file can restore it on a new phone.",
+      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
       "intent": "THEFT",
       "actions": [
         {
@@ -784,7 +784,7 @@
     {
       "context": "in Vietnam with a saved hotel",
       "text": "sample for THEFT",
-      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour TravelMate data is encrypted, and a backup file can restore it on a new phone.",
+      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
       "intent": "THEFT",
       "actions": [
         {
@@ -1217,7 +1217,7 @@
     {
       "context": "online but nothing prepared",
       "text": "sample for THEFT",
-      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour TravelMate data is encrypted, and a backup file can restore it on a new phone.",
+      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
       "intent": "THEFT",
       "actions": [
         {

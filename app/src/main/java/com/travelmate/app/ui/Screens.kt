@@ -342,17 +342,17 @@ fun ExpensesScreen(
                                 val f = java.io.File(java.io.File(ctx.cacheDir, "reports").apply { mkdirs() }, "travelmate-expense-report.pdf")
                                 val secs = com.travelmate.app.logic.ExpenseReport.sections(rep, period.label, businessOnly)
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TripPdf.write(f, "Expense report", secs) }
-                                ShareFile.file(ctx, f, "application/pdf", "TravelMate expense report") ?: ""
+                                ShareFile.file(ctx, f, "application/pdf", "Travel Buddy expense report") ?: ""
                             }.getOrElse { "Could not make the report: ${it.message ?: it.javaClass.simpleName}" }
                         }
                     }) { Text("Save / share PDF") }
                     androidx.compose.material3.FilledTonalButton(enabled = rep.lines.isNotEmpty(), onClick = {
-                        reportMsg = ShareFile.text(ctx, "travelmate-expenses.csv", "text/csv", com.travelmate.app.logic.ExpenseReport.csv(rep, withHeading = true), "TravelMate expenses") ?: ""
+                        reportMsg = ShareFile.text(ctx, "travelmate-expenses.csv", "text/csv", com.travelmate.app.logic.ExpenseReport.csv(rep, withHeading = true), "Travel Buddy expenses") ?: ""
                     }) { Text("Save / share CSV") }
                 }
                 if (reportMsg.isNotEmpty()) Text(reportMsg, style = MaterialTheme.typography.bodySmall)
                 com.travelmate.app.ui.theme.HintText("Saving opens your phone's share sheet: pick Files, Drive or an email app to keep the file.")
-                com.travelmate.app.ui.theme.HintText("Receipt photos are not kept by TravelMate, so keep the paper receipts.")
+                com.travelmate.app.ui.theme.HintText("Receipt photos are not kept by Travel Buddy, so keep the paper receipts.")
             }
         }
         if (mode == "Add") item {

@@ -36,7 +36,7 @@ object GroupCrypto {
     }
 
     fun decrypt(blob: ByteArray, key: ByteArray): ByteArray {
-        val gid = peekGroup(blob) ?: throw GroupException("This is not a TravelMate group file.")
+        val gid = peekGroup(blob) ?: throw GroupException("This is not a Travel Buddy group file.")
         val head = MAGIC.length + ID_LEN
         try {
             val c = Cipher.getInstance("AES/GCM/NoPadding")

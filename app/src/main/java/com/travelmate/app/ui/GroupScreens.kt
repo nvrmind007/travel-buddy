@@ -142,7 +142,7 @@ fun MyDetailsScreen(db: AppDb) {
                 AppCard(title = "Your unique ID") {
                     Text(p.userId, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
                     HintText("This ID was made on your phone and never changes, even if you change your name. Groups use it, not your name, so two people with the same name are never mixed up. It comes back with your backup if you change phone.")
-                    TextButton(onClick = { copyText(ctx, "TravelMate ID", p.userId); msg = "ID copied." }) { Text("Copy my ID") }
+                    TextButton(onClick = { copyText(ctx, "Travel Buddy ID", p.userId); msg = "ID copied." }) { Text("Copy my ID") }
                 }
             }
         }
@@ -305,7 +305,7 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 Row {
                     TextButton(onClick = { copyText(ctx, "Invitation", invite); msg = "Invitation copied." }) { Text("Copy") }
                     TextButton(onClick = {
-                        Launch.start(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Join my group \"${g.name}\" on TravelMate:\n$invite"), "Send the invitation"), "No app can send this.")
+                        Launch.start(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Join my group \"${g.name}\" on Travel Buddy:\n$invite"), "Send the invitation"), "No app can send this.")
                     }) { Text("Share") }
                 }
             },
@@ -348,7 +348,7 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                             msg = try {
                                 val f = File(File(ctx.cacheDir, "reports").apply { mkdirs() }, "travelmate-" + g.name.replace(Regex("""[^A-Za-z0-9]+"""), "-").trim('-').take(30).ifEmpty { "group" } + ".tmgroup")
                                 f.writeBytes(repo.export(g.groupId))
-                                ShareFile.file(ctx, f, "application/octet-stream", "TravelMate group update") ?: "Update ready. Send it to the group."
+                                ShareFile.file(ctx, f, "application/octet-stream", "Travel Buddy group update") ?: "Update ready. Send it to the group."
                             } catch (e: Exception) { explain(e) }
                         }
                     }) { Text("Send my update") }

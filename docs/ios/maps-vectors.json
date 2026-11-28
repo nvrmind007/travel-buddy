@@ -356,7 +356,7 @@
         "timeMillis": 1800000120000
       }
     ],
-    "plain": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"TravelMate\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk><name>TravelMate walk<\/name><trkseg>\n    <trkpt lat=\"21.029000\" lon=\"105.855000\"><time>2027-01-15T08:00:00Z<\/time><\/trkpt>\n    <trkpt lat=\"21.028500\" lon=\"105.854200\"><time>2027-01-15T08:01:00Z<\/time><\/trkpt>\n    <trkpt lat=\"21.030000\" lon=\"105.856000\"><time>2027-01-15T08:02:00Z<\/time><\/trkpt>\n  <\/trkseg><\/trk>\n<\/gpx>\n",
+    "plain": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"TravelMate\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <trk><name>Travel Buddy walk<\/name><trkseg>\n    <trkpt lat=\"21.029000\" lon=\"105.855000\"><time>2027-01-15T08:00:00Z<\/time><\/trkpt>\n    <trkpt lat=\"21.028500\" lon=\"105.854200\"><time>2027-01-15T08:01:00Z<\/time><\/trkpt>\n    <trkpt lat=\"21.030000\" lon=\"105.856000\"><time>2027-01-15T08:02:00Z<\/time><\/trkpt>\n  <\/trkseg><\/trk>\n<\/gpx>\n",
     "withWaypoint": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"TravelMate\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <wpt lat=\"21.028500\" lon=\"105.854200\"><name>Hotel &amp; spa<\/name><\/wpt>\n  <trk><name>Walk &lt;1&gt; &amp; &quot;co&quot;<\/name><trkseg>\n    <trkpt lat=\"21.029000\" lon=\"105.855000\"><time>2027-01-15T08:00:00Z<\/time><\/trkpt>\n    <trkpt lat=\"21.028500\" lon=\"105.854200\"><time>2027-01-15T08:01:00Z<\/time><\/trkpt>\n    <trkpt lat=\"21.030000\" lon=\"105.856000\"><time>2027-01-15T08:02:00Z<\/time><\/trkpt>\n  <\/trkseg><\/trk>\n<\/gpx>\n"
   },
   "geo": [

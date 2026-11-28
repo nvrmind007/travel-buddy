@@ -77,7 +77,7 @@ object BackupCrypto {
 
     fun decrypt(blob: ByteArray, pass: CharArray): ByteArray {
         if (blob.size < MAGIC.size + SALT + IV + 16 || !blob.copyOfRange(0, MAGIC.size).contentEquals(MAGIC))
-            throw BackupException("This is not a TravelMate backup file.")
+            throw BackupException("This is not a Travel Buddy backup file.")
         val salt = blob.copyOfRange(MAGIC.size, MAGIC.size + SALT)
         val iv = blob.copyOfRange(MAGIC.size + SALT, MAGIC.size + SALT + IV)
         val body = blob.copyOfRange(MAGIC.size + SALT + IV, blob.size)

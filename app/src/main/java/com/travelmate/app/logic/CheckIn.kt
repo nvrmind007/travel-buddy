@@ -50,7 +50,7 @@ object CheckInLogic {
             val old = if (ageMinutes >= 5) " (position from $ageMinutes minutes ago)" else ""
             " My last known location: https://www.openstreetmap.org/?mlat=$la&mlon=$lo#map=17/$la/$lo ($la, $lo$acc)$old."
         }
-        return "I set a safety check-in for $timeText and have not confirmed that I am okay.$who$where Please try to call me. Sent from TravelMate."
+        return "I set a safety check-in for $timeText and have not confirmed that I am okay.$who$where Please try to call me. Sent from Travel Buddy."
     }
 
     /** What to do if the phone itself is lost or stolen, in the order that matters. Written to work from any other phone or computer. */
@@ -61,15 +61,15 @@ object CheckInLogic {
         "Call your bank or card company to freeze the cards that were on the phone or in its wallet app.",
         "Report it to the local police and keep the written report. Your insurance will ask for it.",
         "Tell your hotel and your trusted contact, and tell your employer if it holds work data.",
-        "On a new phone, install TravelMate and restore your encrypted backup (More > Backup and security). The data on the lost phone is encrypted and your PIN protects it.",
+        "On a new phone, install Travel Buddy and restore your encrypted backup (More > Backup and security). The data on the lost phone is encrypted and your PIN protects it.",
     )
 
     /** Things to do BEFORE the trip, so a lost phone is an inconvenience and not a disaster. */
     val prepSteps = listOf(
         "Find My Device is switched on (phone Settings > Google > Find My Device).",
-        "A screen lock is set, and TravelMate has its own PIN.",
+        "A screen lock is set, and Travel Buddy has its own PIN.",
         "My phone's IMEI number is written down somewhere safe (dial *#06# to see it).",
         "My bank's and cards' emergency phone numbers are saved outside the phone (on paper or with a friend).",
-        "I have made a recent encrypted backup in TravelMate.",
+        "I have made a recent encrypted backup in Travel Buddy.",
     )
 }

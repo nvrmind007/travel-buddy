@@ -58,7 +58,7 @@ class SafetyTest {
 
     @Test fun notABackupFileIsRejected() {
         try { BackupCrypto.decrypt("hello world, this is just text, not a backup at all".toByteArray(), "whatever1".toCharArray()); fail() }
-        catch (e: BackupException) { assertTrue(e.message!!.contains("not a TravelMate backup")) }
+        catch (e: BackupException) { assertTrue(e.message!!.contains("not a Travel Buddy backup")) }
     }
 
     @Test fun eachBackupIsDifferent() {   // fresh salt and IV every time

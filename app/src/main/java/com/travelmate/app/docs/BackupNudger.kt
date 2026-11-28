@@ -17,7 +17,7 @@ import java.time.LocalDate
 /**
  * Posts the gentle "make a backup" reminder when [BackupNudge.due] says so. Runs once a day from the same background job as the document
  * reminders. It can be switched off in More > Backup and security. The notification says nothing about what is stored, and on the lock
- * screen it only says "TravelMate".
+ * screen it only says "Travel Buddy".
  */
 object BackupNudger {
     private const val CHANNEL = "backup"
@@ -45,7 +45,7 @@ object BackupNudger {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("TravelMate").build()
+        val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Travel Buddy").build()
         nm.notify(
             NOTIF_ID,
             NotificationCompat.Builder(app, CHANNEL)

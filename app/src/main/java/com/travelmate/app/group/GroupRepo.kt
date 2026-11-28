@@ -85,7 +85,7 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
 
     suspend fun join(inviteText: String): JoinOutcome {
         val me = dao.profileNow() ?: return JoinOutcome.Failed("Please save your details first (your name is needed).")
-        val inv = GroupInvite.decode(inviteText) ?: return JoinOutcome.Failed("That does not look like a TravelMate group invitation.")
+        val inv = GroupInvite.decode(inviteText) ?: return JoinOutcome.Failed("That does not look like a Travel Buddy group invitation.")
         dao.group(inv.groupId)?.let { return JoinOutcome.AlreadyIn(it) }
         val now = clock()
         val g = TravelGroup(inv.groupId, inv.name, inv.key, inv.leaderId, inv.maxMembers, now, 1L, false, 0L, 0L)
@@ -216,7 +216,7 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
 
     /** Opens a friend's update file: finds which of my groups it belongs to, decrypts it, merges it, and saves what changed. */
     suspend fun import(blob: ByteArray): ImportOutcome {
-        val gid = GroupCrypto.peekGroup(blob) ?: throw GroupException("This is not a TravelMate group file.")
+        val gid = GroupCrypto.peekGroup(blob) ?: throw GroupException("This is not a Travel Buddy group file.")
         val g = dao.group(gid) ?: throw GroupException("This file is for a group you have not joined yet. Ask the group leader for the invitation first.")
         val key = GroupIds.keyBytes(g.keyB64) ?: throw GroupException("This group's key is damaged.")
         val packet = GroupPacket.decode(GroupCrypto.decrypt(blob, key))

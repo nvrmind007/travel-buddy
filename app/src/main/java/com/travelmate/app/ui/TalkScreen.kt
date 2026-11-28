@@ -433,7 +433,7 @@ fun ConversationScreen(
                 TextButton(onClick = {
                     message = ShareFile.text(ctx, "conversation.txt", "text/plain",
                         com.travelmate.app.logic.ChatLog.export(items.map { com.travelmate.app.logic.ChatLog.Line(it.mine, it.big, it.small, it.time) }, java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM), java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)),
-                        "TravelMate conversation") ?: ""
+                        "Travel Buddy conversation") ?: ""
                 }) { Text("Export") }
             }
             val todayDate = remember { java.time.LocalDate.now() }

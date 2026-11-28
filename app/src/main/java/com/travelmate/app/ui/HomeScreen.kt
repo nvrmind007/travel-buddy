@@ -233,7 +233,7 @@ fun HomeScreen(
             val hour = java.time.ZonedDateTime.ofInstant(nowI, here).hour
             val greeting = when { hour < 5 -> "Good night"; hour < 12 -> "Good morning"; hour < 18 -> "Good afternoon"; else -> "Good evening" }
             val brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                listOf(androidx.compose.ui.graphics.Color(0xFF12A39C), androidx.compose.ui.graphics.Color(0xFF0B6B66), androidx.compose.ui.graphics.Color(0xFF053F3C)),
+                com.travelmate.app.ui.theme.Brand.HeroGradient,
                 start = androidx.compose.ui.geometry.Offset(0f, 0f),
                 end = androidx.compose.ui.geometry.Offset(500f + (if (lowPower) 0.5f else shift) * 900f, 350f + (if (lowPower) 0.5f else shift) * 300f),
             )
@@ -365,14 +365,14 @@ fun HomeScreen(
                 }
                 androidx.compose.foundation.layout.Row(
                     Modifier.fillMaxWidth().padding(top = 10.dp).androidx_clip(MaterialTheme.shapes.large)
-                        .androidx_background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF6366F1), androidx.compose.ui.graphics.Color(0xFF8B5CF6))))
+                        .androidx_background(androidx.compose.ui.graphics.Brush.horizontalGradient(com.travelmate.app.ui.theme.Brand.GoldGradient))
                         .androidx_clickable { onOpen("AI", "Assistant") }.padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Icon(Icons.Filled.Psychology, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Filled.Psychology, null, tint = androidx.compose.ui.graphics.Color(0xFF1A1405), modifier = Modifier.size(30.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Ask TravelMate anything", style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
-                        Text("Say it or type it: it works with no internet", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xDDFFFFFF))
+                        Text("Ask Travel Buddy anything", style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color(0xFF1A1405))
+                        Text("Say it or type it: it works with no internet", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCC2B2108))
                     }
                 }
             } else QuickAction("Add expense", Icons.Filled.Mic, Modifier.fillMaxWidth()) { onOpen("Money", "Expenses") }
@@ -457,6 +457,7 @@ fun HomeScreen(
                 TextButton(onClick = { onOpen("More", "Safety") }) { Text("More numbers and help card") }
             }
         }
+        item { com.travelmate.app.ui.theme.BrandFooter() }
     }
 }
 
@@ -468,7 +469,7 @@ private fun tileIcon(key: String): androidx.compose.ui.graphics.vector.ImageVect
     else -> Icons.Filled.Map
 }
 
-private fun tileColor(@Suppress("UNUSED_PARAMETER") key: String): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF0B7A75)      // one brand colour for every tile, so the dashboard stays calm
+private fun tileColor(@Suppress("UNUSED_PARAMETER") key: String): androidx.compose.ui.graphics.Color = com.travelmate.app.ui.theme.Brand.Gold      // one brand colour for every tile, so the dashboard stays calm
 
 /** A tile on the dashboard: a round coloured icon above the name, on a soft card, so each action is easy to spot. */
 @Composable
@@ -480,7 +481,7 @@ private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector
     ) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             androidx.compose.foundation.layout.Box(
-                Modifier.size(46.dp).clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f), androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f)))),
+                Modifier.size(46.dp).clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0.08f)))),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp)) }
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 1)

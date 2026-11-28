@@ -139,8 +139,8 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
                                 EmergencyData.forCountry(code), System.currentTimeMillis(),
                             )
                             val f = java.io.File(java.io.File(ctx.cacheDir, "reports").apply { mkdirs() }, "travelmate-trip-sheet.pdf")
-                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TripPdf.write(f, "TravelMate trip sheet", sections) }
-                            ShareFile.file(ctx, f, "application/pdf", "TravelMate trip sheet") ?: ""
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TripPdf.write(f, "Travel Buddy trip sheet", sections) }
+                            ShareFile.file(ctx, f, "application/pdf", "Travel Buddy trip sheet") ?: ""
                         }.getOrElse { "Could not make the PDF: ${it.message ?: it.javaClass.simpleName}" }
                     }
                 }) { Text("Make trip sheet") }

@@ -76,7 +76,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
             runCatching { com.travelmate.app.security.LockGrace.expectExternal(); ctx.startActivity(
                 Intent.createChooser(
                     Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri)
-                        .putExtra(Intent.EXTRA_SUBJECT, "TravelMate expenses").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                        .putExtra(Intent.EXTRA_SUBJECT, "Travel Buddy expenses").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                     "Share report",
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ) }

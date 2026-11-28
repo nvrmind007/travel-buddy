@@ -198,7 +198,7 @@ fun PlanScreen(dao: EventDao, remind: Boolean, onOpen: (String, String) -> Unit 
         if (events.isNotEmpty()) item {
             var exportMsg by remember { mutableStateOf("") }
             TextButton(onClick = {
-                exportMsg = ShareFile.text(ctx, "travelmate-plan.ics", "text/calendar", com.travelmate.app.logic.Ics.build(events.filter { it.timeMillis >= now - 86_400_000L }), "TravelMate plan") ?: ""
+                exportMsg = ShareFile.text(ctx, "travelmate-plan.ics", "text/calendar", com.travelmate.app.logic.Ics.build(events.filter { it.timeMillis >= now - 86_400_000L }), "Travel Buddy plan") ?: ""
             }) { Text("Export to calendar (.ics)") }
             if (exportMsg.isNotEmpty()) Text(exportMsg, style = MaterialTheme.typography.bodySmall)
         }

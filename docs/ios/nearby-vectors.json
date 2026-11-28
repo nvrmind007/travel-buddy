@@ -78,12 +78,12 @@
     {
       "checks": [
         {
-          "fix": "Allow notifications for TravelMate in the phone settings, or no reminder can show.",
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
           "title": "Notifications allowed",
           "ok": false
         },
         {
-          "fix": "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\".",
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
           "title": "Not limited by battery saver",
           "ok": false
         }
@@ -94,12 +94,12 @@
     {
       "checks": [
         {
-          "fix": "Allow notifications for TravelMate in the phone settings, or no reminder can show.",
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
           "title": "Notifications allowed",
           "ok": false
         },
         {
-          "fix": "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\".",
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
           "title": "Not limited by battery saver",
           "ok": true
         }
@@ -110,12 +110,12 @@
     {
       "checks": [
         {
-          "fix": "Allow notifications for TravelMate in the phone settings, or no reminder can show.",
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
           "title": "Notifications allowed",
           "ok": true
         },
         {
-          "fix": "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\".",
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
           "title": "Not limited by battery saver",
           "ok": false
         }
@@ -126,12 +126,12 @@
     {
       "checks": [
         {
-          "fix": "Allow notifications for TravelMate in the phone settings, or no reminder can show.",
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
           "title": "Notifications allowed",
           "ok": true
         },
         {
-          "fix": "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\".",
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
           "title": "Not limited by battery saver",
           "ok": true
         }

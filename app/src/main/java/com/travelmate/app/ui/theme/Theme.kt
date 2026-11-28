@@ -1,12 +1,14 @@
 package com.travelmate.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,38 +29,53 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Teal = Color(0xFF0B7A75)
-private val TealLight = Color(0xFF5FD3C8)
+/** The XPLORE palette, taken from xplorejbl.com: obsidian black, champagne gold, ivory text. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+object Brand {
+    val Obsidian = Color(0xFF08080A)
+    val Gold = Color(0xFFD8B768)
+    val GoldDeep = Color(0xFFC59F37)
+    val GoldBright = Color(0xFFFAECC8)
+    val Ivory = Color(0xFFF4F2EC)
+    val Card = Color(0xFF121217)
+    /** Hero panels: a warm dark bronze fading to obsidian. */
+    val HeroGradient: List<Color> get() = listOf(Color(0xFF3A2F14), Color(0xFF1B160C), Color(0xFF0B0B0E))
+    /** Gold surfaces (the main button, the AI card). */
+    val GoldGradient: List<Color> get() = listOf(Color(0xFFE8CC88), Color(0xFFD8B768), Color(0xFFB88A2E))
+    /** Serif display face used on xplorejbl.com (Cormorant Garamond). */
+    val Display: androidx.compose.ui.text.font.FontFamily get() = androidx.compose.ui.text.font.FontFamily(
+        androidx.compose.ui.text.font.Font(com.travelmate.app.R.font.cormorant_garamond, FontWeight.Medium,
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(500))),
+        androidx.compose.ui.text.font.Font(com.travelmate.app.R.font.cormorant_garamond, FontWeight.SemiBold,
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(600))),
+        androidx.compose.ui.text.font.Font(com.travelmate.app.R.font.cormorant_garamond, FontWeight.Bold,
+            variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(700))),
+    )
+}
 
-private val LightColors = lightColorScheme(
-    primary = Teal, onPrimary = Color.White,
-    primaryContainer = Color(0xFFCDEFEA), onPrimaryContainer = Color(0xFF00201E),
-    secondary = Color(0xFF4A6360), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD3E8E3), onSecondaryContainer = Color(0xFF0B1F1D),
-    background = Color(0xFFF6F8F9), onBackground = Color(0xFF16201F),
-    surface = Color.White, onSurface = Color(0xFF16201F),
-    surfaceVariant = Color(0xFFE6EEEC), onSurfaceVariant = Color(0xFF4A5856),
-    error = Color(0xFFC62828), outline = Color(0xFFB7C4C1),
+private val BrandColors = darkColorScheme(
+    primary = Brand.Gold, onPrimary = Color(0xFF1A1405),
+    primaryContainer = Color(0xFF3A2F12), onPrimaryContainer = Brand.GoldBright,
+    secondary = Color(0xFFC9B27A), onSecondary = Color(0xFF1A1405),
+    secondaryContainer = Color(0xFF26211A), onSecondaryContainer = Color(0xFFEFE6D0),
+    tertiary = Color(0xFFE6C77A), onTertiary = Color(0xFF1A1405),
+    background = Brand.Obsidian, onBackground = Brand.Ivory,
+    surface = Brand.Card, onSurface = Brand.Ivory,
+    surfaceVariant = Color(0xFF1D1D25), onSurfaceVariant = Color(0xFFC9C3B3),
+    surfaceContainer = Color(0xFF16161C), surfaceContainerHigh = Color(0xFF1D1D25),
+    error = Color(0xFFFF8A80), onError = Color(0xFF2B0A07), outline = Color(0xFF4F4A3C), outlineVariant = Color(0xFF34312A),
 )
 
-private val DarkColors = darkColorScheme(
-    primary = TealLight, onPrimary = Color(0xFF00201E),
-    primaryContainer = Color(0xFF0F4F4B), onPrimaryContainer = Color(0xFFCDEFEA),
-    secondary = Color(0xFF9CCFC8), onSecondary = Color(0xFF0B1F1D),
-    secondaryContainer = Color(0xFF2B4440), onSecondaryContainer = Color(0xFFCDE8E4),
-    background = Color(0xFF0F1415), onBackground = Color(0xFFE3EAE9),
-    surface = Color(0xFF182022), onSurface = Color(0xFFE3EAE9),
-    surfaceVariant = Color(0xFF26312F), onSurfaceVariant = Color(0xFFB4C2BF),
-    error = Color(0xFFFF8A80), outline = Color(0xFF4A5856),
-)
-
-private val AppTypography = Typography(
-    headlineMedium = TextStyleDefaults.big(30),
-    headlineSmall = TextStyleDefaults.big(24),
-    titleLarge = TextStyleDefaults.big(20),
-    titleMedium = TextStyleDefaults.mid(17),
-    titleSmall = TextStyleDefaults.mid(15),
-)
+private fun appTypography(): Typography {
+    val d = Brand.Display
+    return Typography(
+        headlineMedium = TextStyleDefaults.big(32).copy(fontFamily = d),
+        headlineSmall = TextStyleDefaults.big(26).copy(fontFamily = d),
+        titleLarge = TextStyleDefaults.big(22).copy(fontFamily = d),
+        titleMedium = TextStyleDefaults.mid(17),
+        titleSmall = TextStyleDefaults.mid(15),
+    )
+}
 
 private object TextStyleDefaults {
     fun big(size: Int) = androidx.compose.ui.text.TextStyle(fontSize = size.sp, lineHeight = (size + 6).sp, fontWeight = FontWeight.Bold)
@@ -71,15 +88,32 @@ private val AppShapes = Shapes(
     large = RoundedCornerShape(24.dp),
 )
 
-/** Follows the phone's light or dark setting. */
+/** Always the XPLORE look (dark with gold), the same as the company website, whatever the phone's own setting is. */
 @Composable
 fun TravelTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
-        typography = AppTypography,
+        colorScheme = BrandColors,
+        typography = remember { appTypography() },
         shapes = AppShapes,
         content = content,
     )
+}
+
+/** "Made with love from India", with the XPLORE line, shown at the bottom of the main pages. */
+@Composable
+fun BrandFooter(modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_xplore_mark), null, Modifier.size(34.dp),
+        )
+        Text("Journey Beyond Limits", fontFamily = Brand.Display, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Brand.Gold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("Made with", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Favorite, null, tint = Color(0xFFE5484D), modifier = Modifier.size(14.dp))
+            Text("from India", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text("Travel Buddy by XPLORE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+    }
 }
 
 /** A rounded card with a title, used for every block of content so screens feel consistent. */
@@ -93,6 +127,7 @@ fun AppCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.16f)),
         colors = CardDefaults.cardColors(containerColor = accent ?: MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
@@ -116,12 +151,12 @@ fun ScreenHeader(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val brush = androidx.compose.ui.graphics.Brush.linearGradient(
-        listOf(Color(0xFF12A39C), Color(0xFF0B6B66), Color(0xFF053F3C)),
+        Brand.HeroGradient,
         start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 320f),
     )
     Row(
         modifier.fillMaxWidth().padding(top = 2.dp, bottom = 6.dp)
-            .clip(MaterialTheme.shapes.large).background(brush).padding(horizontal = 16.dp, vertical = 14.dp),
+            .clip(MaterialTheme.shapes.large).background(brush).androidx_border().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -159,3 +194,7 @@ fun Pill(text: String, modifier: Modifier = Modifier, color: Color = MaterialThe
         }
     }
 }
+
+/** A thin champagne-gold hairline, the XPLORE signature on cards and panels. */
+@Composable
+internal fun Modifier.androidx_border(): Modifier = this.then(Modifier.border(1.dp, Brand.Gold.copy(alpha = 0.35f), MaterialTheme.shapes.large))

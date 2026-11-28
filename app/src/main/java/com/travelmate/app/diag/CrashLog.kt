@@ -27,7 +27,7 @@ object CrashLog {
 
     internal fun format(version: String, thread: String, error: Throwable, nowMillis: Long = System.currentTimeMillis()): String {
         val whenText = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(nowMillis))
-        val head = "TravelMate crash report\nTime: $whenText\nApp: $version\nPhone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\nThread: $thread\n\n"
+        val head = "Travel Buddy crash report\nTime: $whenText\nApp: $version\nPhone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\nThread: $thread\n\n"
         val trace = java.io.StringWriter().also { error.printStackTrace(java.io.PrintWriter(it)) }.toString()
         return (head + trace).take(MAX_CHARS)
     }

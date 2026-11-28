@@ -242,7 +242,7 @@
       "tips": [
         "Text is larger in this mode.",
         "Fill in the medical card so a doctor can read it for you.",
-        "Ask TravelMate in plain words, for example \"take me to my hotel\"."
+        "Ask Travel Buddy in plain words, for example \"take me to my hotel\"."
       ]
     }
   ],
@@ -3796,7 +3796,7 @@
         "acc": 12.699999809265137,
         "name": "Asha",
         "lon": 105.8542,
-        "text": "I need help. This is Asha. My location: https://www.openstreetmap.org/?mlat=21.02850&mlon=105.85420#map=17/21.02850/105.85420 (21.02850, 105.85420, accurate to about 12 m). Sent from TravelMate.",
+        "text": "I need help. This is Asha. My location: https://www.openstreetmap.org/?mlat=21.02850&mlon=105.85420#map=17/21.02850/105.85420 (21.02850, 105.85420, accurate to about 12 m). Sent from Travel Buddy.",
         "lat": 21.0285,
         "age": 3
       },
@@ -3804,7 +3804,7 @@
         "acc": null,
         "name": "Asha",
         "lon": 105.8542,
-        "text": "I need help. This is Asha. My location: https://www.openstreetmap.org/?mlat=21.02850&mlon=105.85420#map=17/21.02850/105.85420 (21.02850, 105.85420) (position from 47 minutes ago). Sent from TravelMate.",
+        "text": "I need help. This is Asha. My location: https://www.openstreetmap.org/?mlat=21.02850&mlon=105.85420#map=17/21.02850/105.85420 (21.02850, 105.85420) (position from 47 minutes ago). Sent from Travel Buddy.",
         "lat": 21.0285,
         "age": 47
       },
@@ -3812,7 +3812,7 @@
         "acc": 12.699999809265137,
         "name": "",
         "lon": 151.2093,
-        "text": "I need help. My location: https://www.openstreetmap.org/?mlat=-33.86880&mlon=151.20930#map=17/-33.86880/151.20930 (-33.86880, 151.20930, accurate to about 12 m). Sent from TravelMate.",
+        "text": "I need help. My location: https://www.openstreetmap.org/?mlat=-33.86880&mlon=151.20930#map=17/-33.86880/151.20930 (-33.86880, 151.20930, accurate to about 12 m). Sent from Travel Buddy.",
         "lat": -33.8688,
         "age": 3
       },
@@ -3820,7 +3820,7 @@
         "acc": null,
         "name": "",
         "lon": 151.2093,
-        "text": "I need help. My location: https://www.openstreetmap.org/?mlat=-33.86880&mlon=151.20930#map=17/-33.86880/151.20930 (-33.86880, 151.20930) (position from 47 minutes ago). Sent from TravelMate.",
+        "text": "I need help. My location: https://www.openstreetmap.org/?mlat=-33.86880&mlon=151.20930#map=17/-33.86880/151.20930 (-33.86880, 151.20930) (position from 47 minutes ago). Sent from Travel Buddy.",
         "lat": -33.8688,
         "age": 47
       }

@@ -41,7 +41,7 @@ object GroupNearby {
     fun explain(statusCode: Int): String = when (statusCode) {
         8007 -> "Bluetooth is off or not working. Turn on Bluetooth and Wi-Fi and try again."
         8013 -> "Wi-Fi is off or not working. Turn on Wi-Fi and Bluetooth and try again."
-        8034, 8035, 8036, 8037, 8038 -> "A permission is missing. Allow Nearby devices for TravelMate and try again."
+        8034, 8035, 8036, 8037, 8038 -> "A permission is missing. Allow Nearby devices for Travel Buddy and try again."
         else -> "Nearby sync could not start (code $statusCode). Check that Bluetooth, Wi-Fi and location are on, then try again."
     }
 }

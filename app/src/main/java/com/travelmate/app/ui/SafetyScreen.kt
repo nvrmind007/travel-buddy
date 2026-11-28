@@ -274,7 +274,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             item {
               com.travelmate.app.ui.theme.AppCard(title = "App PIN and duress PIN") {
                 com.travelmate.app.ui.theme.HintText(
-                    "With an app PIN, TravelMate opens only with that PIN (fingerprint is switched off, because it can be forced). " +
+                    "With an app PIN, Travel Buddy opens only with that PIN (fingerprint is switched off, because it can be forced). " +
                         "A second, duress PIN opens a harmless decoy version of the app instead, with none of your real data, " +
                         "and nothing on screen shows that it is a decoy.",
                 )

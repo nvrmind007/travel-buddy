@@ -73,7 +73,7 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader("AI settings", "Optional. Your own key, your own account", com.travelmate.app.ui.theme.PageIcons.Settings)
-            com.travelmate.app.ui.theme.HintText("Pick the AI service you already use and paste your own key. You pay that service directly; TravelMate has no account or server. Everything else in the app stays on the phone.")
+            com.travelmate.app.ui.theme.HintText("Pick the AI service you already use and paste your own key. You pay that service directly; Travel Buddy has no account or server. Everything else in the app stays on the phone.")
         }
 
         item {

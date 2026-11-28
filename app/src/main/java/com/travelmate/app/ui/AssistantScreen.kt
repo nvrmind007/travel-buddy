@@ -127,7 +127,7 @@ fun AssistantScreen(db: AppDb, rates: RateStore, country: String?, onOpen: (Stri
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            com.travelmate.app.ui.theme.ScreenHeader("Ask TravelMate", "Instant, private and free: answers come from your phone", com.travelmate.app.ui.theme.PageIcons.Assistant)
+            com.travelmate.app.ui.theme.ScreenHeader("Ask Travel Buddy", "Instant, private and free: answers come from your phone", com.travelmate.app.ui.theme.PageIcons.Assistant)
             com.travelmate.app.ui.theme.HintText("Type or use your keyboard's microphone. It works offline.")
         }
         item {

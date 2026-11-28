@@ -197,8 +197,8 @@ fun ClientsScreen(db: AppDb) {
                     items(tagList) { t -> androidx.compose.material3.FilterChip(selected = tagFilter.equals(t, true), onClick = { tagFilter = if (tagFilter.equals(t, true)) null else t }, label = { Text(t) }) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { msg = ShareFile.text(ctx, "clients.vcf", "text/x-vcard", com.travelmate.app.logic.ClientTools.vCard(shown), "TravelMate clients") ?: "" }) { Text("Export contacts (vCard)") }
-                    TextButton(onClick = { msg = ShareFile.text(ctx, "clients.csv", "text/csv", com.travelmate.app.logic.ClientTools.csv(shown), "TravelMate clients") ?: "" }) { Text("Export CSV") }
+                    TextButton(onClick = { msg = ShareFile.text(ctx, "clients.vcf", "text/x-vcard", com.travelmate.app.logic.ClientTools.vCard(shown), "Travel Buddy clients") ?: "" }) { Text("Export contacts (vCard)") }
+                    TextButton(onClick = { msg = ShareFile.text(ctx, "clients.csv", "text/csv", com.travelmate.app.logic.ClientTools.csv(shown), "Travel Buddy clients") ?: "" }) { Text("Export CSV") }
                 }
             }
         }

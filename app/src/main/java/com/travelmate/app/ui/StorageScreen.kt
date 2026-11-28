@@ -108,7 +108,7 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
         }
 
         item {
-            AppCard(title = "Storage used by TravelMate") {
+            AppCard(title = "Storage used by Travel Buddy") {
                 val s = sizes
                 if (s == null) Text("Measuring…", style = MaterialTheme.typography.bodyMedium)
                 else {

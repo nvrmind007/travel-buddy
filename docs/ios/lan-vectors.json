@@ -32,7 +32,7 @@
     },
     {
       "reason": "permission",
-      "text": "Allow TravelMate to find devices on the local network, then try again."
+      "text": "Allow Travel Buddy to find devices on the local network, then try again."
     },
     {
       "reason": "other",
@@ -373,7 +373,7 @@
     },
     {
       "consumed": null,
-      "reason": "not a TravelMate Wi-Fi message",
+      "reason": "not a Travel Buddy Wi-Fi message",
       "payload": null,
       "kind": "bad",
       "name": "wrong start",
@@ -382,7 +382,7 @@
     },
     {
       "consumed": null,
-      "reason": "not a TravelMate Wi-Fi message",
+      "reason": "not a Travel Buddy Wi-Fi message",
       "payload": null,
       "kind": "bad",
       "name": "wrong second letter",

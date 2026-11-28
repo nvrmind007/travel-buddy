@@ -79,5 +79,6 @@ fun MoreMenuScreen(onOpen: (String, String) -> Unit) {
                 }
             }
         }
+        item { com.travelmate.app.ui.theme.BrandFooter() }
     }
 }

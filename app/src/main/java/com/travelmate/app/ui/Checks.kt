@@ -73,7 +73,7 @@ fun ReminderCheckCard(db: AppDb) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = {
                 runCatching { com.travelmate.app.security.LockGrace.expectExternal(); ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.also { }
-                    .onFailure { Launch.start(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")), "Open Settings > Apps > TravelMate yourself.") }
+                    .onFailure { Launch.start(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")), "Open Settings > Apps > Travel Buddy yourself.") }
             }) { Text("Battery settings") }
             TextButton(onClick = {
                 runCatching { com.travelmate.app.security.LockGrace.expectExternal(); ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -106,7 +106,7 @@ fun CrashReportCard(onCleared: () -> Unit = {}) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(text)); msg = "Copied the full report." }) { Text("Copy") }
             TextButton(onClick = {
-                msg = Launch.start(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, "TravelMate crash report"), "Share crash report"), "No app to share with. Use Copy.") ?: ""
+                msg = Launch.start(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, "Travel Buddy crash report"), "Share crash report"), "No app to share with. Use Copy.") ?: ""
             }) { Text("Share") }
             TextButton(onClick = { com.travelmate.app.diag.CrashLog.clear(ctx); com.travelmate.app.diag.ExitReasons.dismiss(ctx); report = null; onCleared() }) { Text("Delete") }
         }

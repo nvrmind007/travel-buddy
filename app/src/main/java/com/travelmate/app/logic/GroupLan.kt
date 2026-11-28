@@ -45,7 +45,7 @@ object GroupLan {
 
     /** Looks at the start of what has been received so far. A wrong beginning or a size that is zero or too big is bad at once, before waiting for more. */
     fun parse(buf: ByteArray, length: Int = buf.size): Parsed {
-        for (i in 0 until minOf(length, 4)) if (buf[i] != MAGIC[i]) return Parsed.Bad("not a TravelMate Wi-Fi message")
+        for (i in 0 until minOf(length, 4)) if (buf[i] != MAGIC[i]) return Parsed.Bad("not a Travel Buddy Wi-Fi message")
         if (length < HEADER) return Parsed.NeedMore(null)
         val n = ((buf[4].toInt() and 0xFF) shl 24) or ((buf[5].toInt() and 0xFF) shl 16) or ((buf[6].toInt() and 0xFF) shl 8) or (buf[7].toInt() and 0xFF)
         if (n <= 0 || n > MAX_FRAME) return Parsed.Bad("bad size")
@@ -79,7 +79,7 @@ object GroupLan {
     fun explain(reason: String): String = when (reason) {
         "no-wifi" -> "This phone is not on Wi-Fi. Join the same Wi-Fi as your friends, or ask one of them to switch on a hotspot and join it."
         "isolated" -> "No friends were found. Some hotel and airport Wi-Fi stops phones from seeing each other. Ask one friend to share a hotspot and join it."
-        "permission" -> "Allow TravelMate to find devices on the local network, then try again."
+        "permission" -> "Allow Travel Buddy to find devices on the local network, then try again."
         else -> "Sync on Wi-Fi could not start. Check that Wi-Fi is on, then try again."
     }
 }

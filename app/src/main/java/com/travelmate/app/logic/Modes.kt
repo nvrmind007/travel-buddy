@@ -46,7 +46,7 @@ enum class TravelMode(val label: String, val blurb: String, val tiles: List<Tile
             Tile("back", "Take me back", "Trip", "Back"), Tile("sos", "SOS", "More", "SOS"), Tile("chat", "Translate", "Translate", "Speak"),
             Tile("ask", "Ask for help", "AI", "Assistant"), Tile("docs", "Documents", "Trip", "Docs"), Tile("nearby", "Nearby", "Trip", "Nearby"),
         ),
-        listOf("Text is larger in this mode.", "Fill in the medical card so a doctor can read it for you.", "Ask TravelMate in plain words, for example \"take me to my hotel\"."),
+        listOf("Text is larger in this mode.", "Fill in the medical card so a doctor can read it for you.", "Ask Travel Buddy in plain words, for example \"take me to my hotel\"."),
         textScale = 1.3f,
     );
 
@@ -91,7 +91,7 @@ object SosLogic {
         val who = if (name.isBlank()) "" else " This is $name."
         val acc = accuracyM?.let { ", accurate to about ${it.toInt()} m" } ?: ""
         val old = if (ageMinutes >= 5) " (position from $ageMinutes minutes ago)" else ""
-        return "I need help.$who My location: https://www.openstreetmap.org/?mlat=$l&mlon=$o#map=17/$l/$o ($l, $o$acc)$old. Sent from TravelMate."
+        return "I need help.$who My location: https://www.openstreetmap.org/?mlat=$l&mlon=$o#map=17/$l/$o ($l, $o$acc)$old. Sent from Travel Buddy."
     }
 
     fun smsTarget(phone: String): String = "smsto:" + phone.filter { it.isDigit() || it == '+' }
@@ -118,7 +118,7 @@ object Reliability {
 
     /** What can stop a reminder from appearing on time. [fix] says what to change when [ok] is false. */
     fun evaluate(notificationsOn: Boolean, ignoringBatteryOptimisation: Boolean): List<Check> = listOf(
-        Check("Notifications allowed", notificationsOn, "Allow notifications for TravelMate in the phone settings, or no reminder can show."),
-        Check("Not limited by battery saver", ignoringBatteryOptimisation, "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\"."),
+        Check("Notifications allowed", notificationsOn, "Allow notifications for Travel Buddy in the phone settings, or no reminder can show."),
+        Check("Not limited by battery saver", ignoringBatteryOptimisation, "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\"."),
     )
 }

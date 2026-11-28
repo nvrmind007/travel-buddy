@@ -26,7 +26,7 @@ object ExitReasons {
         if (exits.isEmpty()) return ""
         val fmt = SimpleDateFormat("EEE d MMM HH:mm", Locale.US)
         return buildString {
-            append("Android's record of why TravelMate stopped:\n")
+            append("Android's record of why Travel Buddy stopped:\n")
             exits.forEach { e ->
                 append("• ").append(fmt.format(Date(e.whenMillis))).append(": ").append(explain(e.reason))
                 if (e.memoryMb > 0) append(" (using ").append(e.memoryMb).append(" MB)")

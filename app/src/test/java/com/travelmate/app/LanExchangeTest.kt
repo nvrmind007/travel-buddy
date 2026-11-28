@@ -91,7 +91,7 @@ class LanExchangeTest {
         val s = ServerSocket(0, 1, InetAddress.getLoopbackAddress()); val port = s.localPort; s.close()
         try { LanExchange.ask("127.0.0.1", port, ByteArray(10)); fail("should not connect") } catch (e: LanException) { assertTrue(e.message!!.contains("could not be reached")) }
         val bad = ServerSocket(0, 1, InetAddress.getLoopbackAddress()); val t = thread { bad.accept().use { c -> c.getInputStream().read(ByteArray(64)); c.getOutputStream().write("junk junk junk".toByteArray()); c.getOutputStream().flush(); Thread.sleep(200) } }
-        try { LanExchange.ask("127.0.0.1", bad.localPort, ByteArray(10), readMs = 1000); fail("should refuse junk") } catch (e: LanException) { assertTrue(e.message!!.contains("not a TravelMate")) }
+        try { LanExchange.ask("127.0.0.1", bad.localPort, ByteArray(10), readMs = 1000); fail("should refuse junk") } catch (e: LanException) { assertTrue(e.message!!.contains("not a Travel Buddy")) }
         t.join(3000); bad.close()
     }
 

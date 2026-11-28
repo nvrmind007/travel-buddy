@@ -99,7 +99,7 @@ object ExpenseReport {
             "${day(e, zone)}  ${e.title}  [${Insights.categoryOf(e).label}${if (e.payment.isNotBlank()) ", ${e.payment}" else ""}]  ${money(e.amountMinor)} ${e.currency.uppercase()}" +
                 (l.homeMinor?.takeIf { !e.currency.equals(r.homeCurrency, true) }?.let { " = ${money(it)} ${r.homeCurrency}" } ?: "")
         })
-        out += TripSheet.Section("Note", listOf("Amounts in ${r.homeCurrency} use the exchange rate of the day each expense was entered.", "TravelMate does not keep receipt photos. Keep the paper or original receipts for your records."))
+        out += TripSheet.Section("Note", listOf("Amounts in ${r.homeCurrency} use the exchange rate of the day each expense was entered.", "Travel Buddy does not keep receipt photos. Keep the paper or original receipts for your records."))
         return out
     }
 }

@@ -158,7 +158,7 @@ class MainActivity : FragmentActivity() {
             })
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Unlock TravelMate")
+                .setTitle("Unlock Travel Buddy")
                 .setAllowedAuthenticators(allowed)
                 .build()
         )
@@ -192,7 +192,7 @@ class MainActivity : FragmentActivity() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 16.dp))
-            Text("TravelMate", style = MaterialTheme.typography.headlineMedium)
+            Text("Travel Buddy", style = MaterialTheme.typography.headlineMedium)
             Text("Locked", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (pins.hasMain()) {
                 OutlinedTextField(

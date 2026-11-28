@@ -135,7 +135,7 @@ object Assistant {
                 "2. Block stolen cards at once. Use your bank's emergency line.\n" +
                 "3. If your phone is gone, lock or erase it from another device.\n" +
                 "4. Tell your embassy if your passport was taken.\n" +
-                "Your TravelMate data is encrypted, and a backup file can restore it on a new phone.",
+                "Your Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
             listOf(Action("Emergency numbers", Target.SOS), Action("Find police nearby", Target.NEARBY, "POLICE"), Action("Safety", Target.SAFETY)),
         )
 

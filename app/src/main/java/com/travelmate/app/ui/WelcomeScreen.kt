@@ -68,7 +68,7 @@ object Welcome {
 }
 
 private val HeroBrush get() = Brush.linearGradient(
-    listOf(Color(0xFF14B3AA), Color(0xFF0B6B66), Color(0xFF053F3C)),
+    com.travelmate.app.ui.theme.Brand.HeroGradient,
     start = Offset(0f, 0f), end = Offset(900f, 1400f),
 )
 
@@ -94,11 +94,11 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
                 drawCircle(Color(0x0DFFFFFF), radius = size.width * 0.40f, center = Offset(size.width * 0.05f, size.height * 0.95f))
             }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Explore, null, tint = Color.White, modifier = Modifier.size(38.dp))
-                }
-                Text("Welcome to TravelMate", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
-                Text("Your travel helper that works with no signal.", color = Color(0xE6FFFFFF), fontSize = 16.sp)
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_xplore_mark), null, Modifier.size(84.dp))
+                Text("XPLORE", color = com.travelmate.app.ui.theme.Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 4.sp)
+                Text("Welcome to Travel Buddy", color = com.travelmate.app.ui.theme.Brand.Ivory, fontFamily = com.travelmate.app.ui.theme.Brand.Display, fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp)
+                Text("Journey Beyond Limits", color = com.travelmate.app.ui.theme.Brand.Gold, fontFamily = com.travelmate.app.ui.theme.Brand.Display, fontSize = 20.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontWeight = FontWeight.Medium)
+                Text("Your travel helper that works with no signal.", color = Color(0xCCF4F2EC), fontSize = 15.sp)
                 Spacer(Modifier.height(4.dp))
                 Perk(Icons.Filled.WifiOff, "Works offline", "Maps, phrases and your papers, with no internet")
                 Perk(Icons.Filled.Translate, "Talk to anyone", "Speak, scan menus and signs, and translate")
@@ -123,8 +123,9 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
                 if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 Button(
-                    modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(27.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0B7A75)),
+                    modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Brush.horizontalGradient(com.travelmate.app.ui.theme.Brand.GoldGradient)),
+                    shape = RoundedCornerShape(27.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color(0xFF1A1405)),
                     onClick = {
                         scope.launch {
                             try { repo.saveProfile(name, phone, email); Welcome.markDone(ctx); onDone() }
@@ -139,18 +140,18 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        com.travelmate.app.ui.theme.BrandFooter(Modifier.offset(y = (-24).dp))
     }
 }
 
 @Composable
 private fun Perk(icon: ImageVector, title: String, line: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x26FFFFFF)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x26D8B768)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = com.travelmate.app.ui.theme.Brand.Gold, modifier = Modifier.size(22.dp))
         }
         Column {
-            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(title, color = com.travelmate.app.ui.theme.Brand.Ivory, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Text(line, color = Color(0xCCFFFFFF), fontSize = 13.sp)
         }
     }

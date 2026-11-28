@@ -298,7 +298,7 @@ private fun PlaceSheet(
                 if (info.website.startsWith("http")) androidx.compose.material3.OutlinedButton(onClick = { open(info.website, "No browser is installed.") }) { Text("Website") }
             }
             androidx.compose.material3.OutlinedButton(onClick = { open(Nearby.googleMapsUrl(p.name, p.lat, p.lon), "No browser or maps app is installed.") }) { Text("See reviews on Google Maps") }
-            Text("TravelMate has no Google reviews of its own and sends nothing to Google. This button opens Google Maps in your browser or Maps app, and only then Google sees the place name and spot.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Travel Buddy has no Google reviews of its own and sends nothing to Google. This button opens Google Maps in your browser or Maps app, and only then Google sees the place name and spot.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.material3.OutlinedButton(enabled = !pinned, onClick = { onSavePin(); pinned = true }) { Text(if (pinned) "Saved in My places" else "Save to my places") }
             androidx.compose.material3.TextButton(onClick = { open(com.travelmate.app.nearby.Wiki.transitUrl(p.lat, p.lon), "No app can open public transport directions.") }) { Text("Public transport there") }
             if (fail.isNotEmpty()) Text(fail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
