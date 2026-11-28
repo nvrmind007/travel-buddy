@@ -1,5 +1,6 @@
 package com.travelmate.app
 
+import com.travelmate.app.logic.TripContext
 import com.travelmate.app.logic.Xplore
 import com.travelmate.app.logic.XploreContact
 import org.json.JSONArray
@@ -35,6 +36,92 @@ class XploreTest {
         assertFalse(m.contains("Special Preferences"))
         assertFalse(m.contains("Experience Mood"))
         assertTrue(m.contains("Party: 1 guest\n"))
+    }
+
+    private val fullTrip = TripContext("Italy", "Amalfi", "Hotel Caruso", "Boat tour", "Tomorrow 10:00")
+
+    @Test fun journeyNewFieldsOnlyWhenChosen() {
+        val m = Xplore.journeyMessage(journey.copy(budget = "Premium", occasion = "Honeymoon", departureCity = "Mumbai"))
+        assertEquals(
+            "Hello Krishna,\n\nI would like to plan a bespoke journey with XPLORE.\n\n" +
+                "Name: Asha Rao\nPhone: +91 98200 11223\nDestination: Maldives\nDeparture City: Mumbai\nTravel Season: December\nParty: 2 guests\n" +
+                "Occasion: Honeymoon\nBudget Level: Premium\nExperience Mood: The Romance\nSpecial Preferences: Water villa\n\n" +
+                "Please share tailored itinerary options and next steps.\n\nSent from the Travel Buddy app",
+            m,
+        )
+        val plain = Xplore.journeyMessage(journey.copy(departureCity = "  "))
+        assertFalse(plain.contains("Departure City") || plain.contains("Occasion") || plain.contains("Budget"))
+        assertEquals(4, Xplore.budgetLevels.size)
+        assertEquals(7, Xplore.occasions.size)
+    }
+
+    @Test fun destinationsParseJoinToggle() {
+        assertEquals(listOf("Bali", "Japan"), Xplore.parseDestinations(" Bali ,, Japan, BALI"))
+        assertEquals(emptyList<String>(), Xplore.parseDestinations(null))
+        assertEquals("Bali, Japan", Xplore.joinDestinations(listOf("Bali", "Japan", "bali")))
+        assertEquals("Bali, Goa", Xplore.toggleDestination("Bali", "Goa"))
+        assertEquals("Goa", Xplore.toggleDestination("Bali, Goa", "bali"))
+        assertEquals("", Xplore.toggleDestination("Goa", "Goa"))
+        assertTrue(Xplore.journeyMessage(journey.copy(destination = "Bali, Japan")).contains("Destination: Bali, Japan\n"))
+    }
+
+    @Test fun whatsappLengthIsCapped() {
+        val long = "Water villa with a private pool and a very quiet beach. ".repeat(200)
+        val m = Xplore.journeyMessage(journey.copy(wishes = long), memberName = "Asha", maxEncoded = Xplore.WA_MAX_ENCODED)
+        assertTrue(Xplore.urlEncode(m).length <= Xplore.WA_MAX_ENCODED)
+        assertTrue(m.contains("Special Preferences: Water villa"))
+        assertTrue(m.contains("...\n\nPlease share tailored"))
+        assertTrue(m.endsWith("Sent from the Travel Buddy app (member: Asha)"))
+        // many non-ASCII letters take 9 encoded characters each
+        val hindi = Xplore.journeyMessage(journey.copy(wishes = "यात्रा ".repeat(300)), maxEncoded = Xplore.WA_MAX_ENCODED)
+        assertTrue(Xplore.urlEncode(hindi).length <= Xplore.WA_MAX_ENCODED)
+        // short messages are not touched, and no cap means no cut
+        assertEquals(Xplore.journeyMessage(journey), Xplore.journeyMessage(journey, maxEncoded = Xplore.WA_MAX_ENCODED))
+        assertTrue(Xplore.journeyMessage(journey.copy(wishes = long)).contains(long.trim()))
+    }
+
+    @Test fun tripContextLines() {
+        assertEquals(listOf("Country: Italy", "Place: Amalfi", "Hotel: Hotel Caruso", "Next plan: Boat tour (Tomorrow 10:00)"), Xplore.tripContextLines(fullTrip))
+        assertEquals(listOf("Country: Italy", "Next plan: Boat tour"), Xplore.tripContextLines(TripContext("Italy", " ", null, "Boat tour", null)))
+        assertEquals(emptyList<String>(), Xplore.tripContextLines(TripContext(null, "", "  ", null, "Tomorrow")))
+        assertEquals(emptyList<String>(), Xplore.tripContextLines(null))
+    }
+
+    @Test fun quickRequestsExact() {
+        assertEquals(6, Xplore.QuickRequest.values().size)
+        assertEquals(
+            "Hello Vaibhav,\n\nI need a car and driver. Please arrange it for me.\n\nCountry: Italy\nPlace: Amalfi\nHotel: Hotel Caruso\n" +
+                "Next plan: Boat tour (Tomorrow 10:00)\n\nSent from the Travel Buddy app (member: Asha)",
+            Xplore.quickRequestMessage(Xplore.QuickRequest.CAR, fullTrip, "Asha"),
+        )
+        assertEquals(
+            "Hello Krishna,\n\nI would like to plan a surprise. Please help me design something special.\n\nSent from the Travel Buddy app",
+            Xplore.quickRequestMessage(Xplore.QuickRequest.SURPRISE),
+        )
+        assertEquals(XploreContact.KRISHNA_WA, Xplore.quickRequestWa(Xplore.QuickRequest.SURPRISE))
+        Xplore.QuickRequest.values().filter { it != Xplore.QuickRequest.SURPRISE }.forEach {
+            assertEquals(XploreContact.VAIBHAV_WA, Xplore.quickRequestWa(it))
+            assertTrue(Xplore.quickRequestMessage(it, fullTrip).startsWith("Hello Vaibhav,"))
+        }
+        Xplore.QuickRequest.values().forEach {
+            val url = Xplore.whatsappUrl(Xplore.quickRequestWa(it), Xplore.quickRequestMessage(it, fullTrip, "Asha"))
+            assertTrue(url.length < 1800)
+        }
+    }
+
+    @Test fun driverCardHelpers() {
+        assertEquals("Welcome Asha Rao", Xplore.driverCardTitle(" Asha Rao "))
+        assertEquals("Welcome", Xplore.driverCardTitle(null))
+        assertEquals("Welcome", Xplore.driverCardTitle("  "))
+        assertEquals(64, Xplore.driverCardNameSizeSp("Asha"))
+        assertTrue(Xplore.driverCardNameSizeSp("Mr and Mrs Alexander Rao-Menon") < Xplore.driverCardNameSizeSp("Asha Rao Menon"))
+        assertEquals(28, Xplore.driverCardNameSizeSp("x".repeat(80)))
+        assertEquals("Your driver: Paolo", Xplore.driverLine(" Paolo "))
+        assertEquals(null, Xplore.driverLine(" "))
+        assertEquals("tel:+393331234567", Xplore.telUri("+39 333 123-4567"))
+        assertEquals("tel:9930207836", Xplore.telUri("99302 07836"))
+        assertEquals(null, Xplore.telUri("abc"))
+        assertEquals("tel:+919930207836", Xplore.telUri(XploreContact.VAIBHAV_PHONE))
     }
 
     @Test fun consultationMessageExact() {
@@ -118,6 +205,11 @@ class XploreTest {
         msgs.put(JSONObject().put("kind", "journeyNoMember").put("expected", Xplore.journeyMessage(journey)))
         msgs.put(JSONObject().put("kind", "consultation").put("expected",
             Xplore.consultationMessage(Xplore.ConsultationRequest("Asha Rao", "9820011223", "Bali", "Flexible"))))
+        msgs.put(JSONObject().put("kind", "journeyExtras").put("expected",
+            Xplore.journeyMessage(journey.copy(budget = "Premium", occasion = "Honeymoon", departureCity = "Mumbai"), memberName = "Asha")))
+        val trip = TripContext("Italy", "Amalfi", "Hotel Caruso", "Boat tour", "Tomorrow 10:00")
+        msgs.put(JSONObject().put("kind", "quickCar").put("expected", Xplore.quickRequestMessage(Xplore.QuickRequest.CAR, trip, "Asha")))
+        msgs.put(JSONObject().put("kind", "quickSurpriseNoTrip").put("expected", Xplore.quickRequestMessage(Xplore.QuickRequest.SURPRISE)))
         msgs.put(JSONObject().put("kind", "generic").put("expected", Xplore.genericMessage(null)))
         val urls = JSONArray()
         listOf("Hello X\nHi & bye", "100% = ?#", "café 100").forEach {
