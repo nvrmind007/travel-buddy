@@ -1,0 +1,63 @@
+{
+  "urls": [
+    {
+      "number": "+91 91521-11077",
+      "text": "Hello X\nHi & bye",
+      "url": "https://wa.me/919152111077?text=Hello%20X%0AHi%20%26%20bye"
+    },
+    {
+      "number": "+91 91521-11077",
+      "text": "100% = ?#",
+      "url": "https://wa.me/919152111077?text=100%25%20%3D%20%3F%23"
+    },
+    {
+      "number": "+91 91521-11077",
+      "text": "café 100",
+      "url": "https://wa.me/919152111077?text=caf%C3%A9%20100"
+    }
+  ],
+  "hours": [
+    {
+      "time": "2026-11-23T09:59:00+05:30",
+      "open": false
+    },
+    {
+      "time": "2026-11-23T10:00:00+05:30",
+      "open": true
+    },
+    {
+      "time": "2026-11-28T17:59:00+05:30",
+      "open": true
+    },
+    {
+      "time": "2026-11-28T18:00:00+05:30",
+      "open": false
+    },
+    {
+      "time": "2026-11-29T12:00:00+05:30",
+      "open": false
+    },
+    {
+      "time": "2026-11-23T04:30:00Z",
+      "open": true
+    }
+  ],
+  "messages": [
+    {
+      "kind": "journey",
+      "expected": "Hello Krishna,\n\nI would like to plan a bespoke journey with XPLORE.\n\nName: Asha Rao\nPhone: +91 98200 11223\nDestination: Maldives\nTravel Season: December\nParty: 2 guests\nExperience Mood: The Romance\nSpecial Preferences: Water villa\n\nPlease share tailored itinerary options and next steps.\n\nSent from the Travel Buddy app (member: Asha)"
+    },
+    {
+      "kind": "journeyNoMember",
+      "expected": "Hello Krishna,\n\nI would like to plan a bespoke journey with XPLORE.\n\nName: Asha Rao\nPhone: +91 98200 11223\nDestination: Maldives\nTravel Season: December\nParty: 2 guests\nExperience Mood: The Romance\nSpecial Preferences: Water villa\n\nPlease share tailored itinerary options and next steps.\n\nSent from the Travel Buddy app"
+    },
+    {
+      "kind": "consultation",
+      "expected": "Hello XPLORE, I would like to book a complimentary travel consultation.\n\nName: Asha Rao\nPhone: 9820011223\nDesired Destination: Bali\nTravel Dates or Season: Flexible\n\nPlease suggest a time between Mon-Sat, 10 AM - 6 PM IST.\n\nSent from the Travel Buddy app"
+    },
+    {
+      "kind": "generic",
+      "expected": "Hello XPLORE, I would like to plan a personalized journey. Please help me explore the right options.\n\nSent from the Travel Buddy app"
+    }
+  ]
+}
