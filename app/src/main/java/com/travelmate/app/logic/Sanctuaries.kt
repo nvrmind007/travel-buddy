@@ -20,7 +20,12 @@ data class Sanctuary(
     val months: List<Int>,
     /** Original photo address on the XPLORE site. The app uses the bundled copy, see [Sanctuaries.imageAsset]. */
     val image: String,
+    /** Travel mood ids from the XPLORE site ("travelStyles" there), in the site's mood order. See [Sanctuaries.MOODS_ASSET]. */
+    val moods: List<String> = emptyList(),
 )
+
+/** One XPLORE "travel mood" such as The Romance. [description] is one plain line for the caption. */
+data class SanctuaryMood(val id: String, val label: String, val description: String)
 
 /** Browsing and inspiration data for the Sanctuaries screen and the seasonal guide. Pure logic, no Android. */
 object Sanctuaries {
@@ -61,6 +66,7 @@ object Sanctuaries {
                 tagline = o.optString("tagline").trim(), description = o.optString("description").trim(),
                 longDescription = o.optString("longDescription").trim(), bestSeason = o.optString("bestSeason").trim(),
                 months = months, image = o.optString("image").trim(),
+                moods = o.optJSONArray("moods")?.let { a -> (0 until a.length()).map { a.optString(it).trim() }.filter { it.isNotEmpty() }.distinct() } ?: emptyList(),
             )
         }
         return ordered(out)
@@ -110,6 +116,50 @@ object Sanctuaries {
         Filter.INTERNATIONAL -> list.filter { !it.isIndia }
         Filter.THIS_MONTH -> bestIn(list, month)
     }
+
+    // ------------------------------------------------------------------ moods and wishlist
+    /**
+     * The seven moods come from the XPLORE site (its "experience moods" list), and each place's moods are the site's own
+     * per-place "travelStyles", joined with the site's featured list for each mood. Nothing here is guessed.
+     */
+    const val MOODS_ASSET = "xplore/moods.json"
+
+    /** Reads moods.json. Entries without an id or label are skipped. Never throws. */
+    fun parseMoods(json: String): List<SanctuaryMood> {
+        val arr = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
+        val out = ArrayList<SanctuaryMood>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val id = o.optString("id").trim(); val label = o.optString("label").trim()
+            if (id.isEmpty() || label.isEmpty() || out.any { it.id == id }) continue
+            out += SanctuaryMood(id, label, o.optString("description").trim())
+        }
+        return out
+    }
+
+    fun byMood(list: List<Sanctuary>, moodId: String): List<Sanctuary> = list.filter { moodId in it.moods }
+
+    /**
+     * Every browsing filter in one go: the quick filter, the area, the mood (empty means any), the words typed,
+     * and "only these ids" for the wishlist (null means not limited). Order of [list] is kept.
+     */
+    fun browse(
+        list: List<Sanctuary>, filter: Filter, month: Int, area: String = "", mood: String = "", query: String = "", onlyIds: Collection<String>? = null,
+    ): List<Sanctuary> {
+        var l = filter(list, filter, month)
+        if (area.isNotEmpty()) l = inContinent(l, area)
+        if (mood.isNotEmpty()) l = byMood(l, mood)
+        if (onlyIds != null) { val keep = onlyIds.toSet(); l = l.filter { it.id in keep } }
+        return search(l, query)
+    }
+
+    /** Plain text for sharing the wishlist. Empty list gives an empty text. */
+    fun wishlistShareText(names: List<String>): String =
+        if (names.isEmpty()) "" else buildString {
+            appendLine("My XPLORE wishlist:")
+            names.forEach { appendLine("- $it") }
+            append("From XPLORE: xplorejbl.com")
+        }
 
     /** Short text such as "Dec to Apr" or "Apr, Jun to Aug". "All year" when every month is listed. */
     fun bestLabel(s: Sanctuary): String {
