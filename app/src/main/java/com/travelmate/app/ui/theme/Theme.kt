@@ -104,9 +104,8 @@ fun TravelTheme(content: @Composable () -> Unit) {
 fun BrandFooter(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_xplore_mark), null, Modifier.size(34.dp),
+            androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.xplore_wordmark), "XPLORE, Journey Beyond Limits", Modifier.size(176.dp, 55.dp),
         )
-        Text("Journey Beyond Limits", fontFamily = Brand.Display, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Brand.Gold)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text("Made with", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Favorite, null, tint = Color(0xFFE5484D), modifier = Modifier.size(14.dp))
