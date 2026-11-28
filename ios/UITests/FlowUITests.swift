@@ -28,7 +28,9 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(cell.exists, "no row \(name)", file: file, line: line); cell.tap()
     }
     private func type(_ field: String, _ text: String) {
-        let f = app.textFields[field]; XCTAssertTrue(f.waitForExistence(timeout: 5), "no field \(field)"); f.tap(); f.typeText(text)
+        let f = app.textFields[field]; XCTAssertTrue(f.waitForExistence(timeout: 5), "no field \(field)"); f.tap()
+        if let old = f.value as? String, old != field, !old.isEmpty { f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
+        f.typeText(text)
     }
     private func has(_ text: String, timeout: TimeInterval = 5) -> Bool {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch.waitForExistence(timeout: timeout)
