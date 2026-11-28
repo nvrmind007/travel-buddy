@@ -102,6 +102,21 @@
             </intent-filter>
         </receiver>
 
+        <!-- XPLORE Cloud push. Firebase starts by hand only when assets/xplore_cloud.json exists and the user agreed, so its automatic start-up is removed. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <service
+            android:name=".cloud.XploreMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".talk.ConversationService"
             android:exported="false"

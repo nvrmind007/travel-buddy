@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "projectId": "your-firebase-project-id",
+  "apiKey": "AIza...web-api-key-from-project-settings",
+  "appId": "1:1234567890:android:abcdef123456",
+  "senderId": "1234567890",
+  "authDomain": "your-firebase-project-id.firebaseapp.com",
+  "workerUrl": "https://xplore-worker.example.workers.dev",
+  "requireAccount": false,
+  "emulatorHost": ""
+}
