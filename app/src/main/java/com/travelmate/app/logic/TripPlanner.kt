@@ -205,6 +205,83 @@ object TripPlanner {
             d("To Porto", "Train to Porto (about 3 hours).", "Ribeira district and Dom Luis bridge.", "Francesinha sandwich dinner.", 10.0, 35.0)
             d("Porto classics", "Livraria Lello and Clerigos Tower.", "Port wine cellar tour across the river.", "Sunset by the river.", 28.0)
         },
+        plan("ch", "Switzerland: Lucerne, Interlaken and Zermatt", "Mountains, lakes, scenic trains", Base(190.0, 60.0, 30.0), listOf(
+            "A Swiss Travel Pass can save money if you ride many trains and boats. Check the maths first.", "Tap water is safe and tasty. Carry a bottle.", "Mountain trains and cable cars are costly. Pick one or two top views, not all.",
+        )) {
+            d("Lucerne", "Chapel Bridge and the old town.", "Lake Lucerne boat ride.", "Fondue dinner in the old town.", 25.0)
+            d("Mount Pilatus or Rigi", "Train or cable car up Mount Rigi or Pilatus (clear day is best).", "Walk at the top, then come down.", "Quiet dinner by the lake.", 85.0, 15.0)
+            d("To Interlaken", "Scenic train to Interlaken (about 2 hours).", "Walk by Lake Thun or Lake Brienz.", "Swiss dinner in town.", 10.0, 25.0)
+            d("Jungfrau region", "Train into the Lauterbrunnen valley and Staubbach falls.", "Mountain train to Grindelwald or Wengen.", "Back to Interlaken.", 70.0, 20.0)
+            d("To Zermatt", "Train to Zermatt, a car-free village.", "Walk in the village and see the Matterhorn.", "Early dinner and rest.", 15.0, 45.0)
+            d("Matterhorn views", "Gornergrat train for the big view.", "Easy walk on a mountain path.", "Last Swiss chocolate and dinner.", 90.0, 10.0)
+        },
+        plan("lk", "Sri Lanka: Kandy, Sigiriya and the south coast", "Temples, tea hills, beaches, good value", Base(45.0, 14.0, 22.0), listOf(
+            "Hire a car with a driver for the whole trip. It is cheap and handy.", "Cover shoulders and knees, and take off shoes, at temples.", "Roads are slow and winding. A 100 km trip can take 3 to 4 hours.",
+        )) {
+            d("Kandy", "Arrive in Kandy. Walk around Kandy Lake.", "Temple of the Tooth (Sri Dalada Maligawa).", "Cultural dance show.", 12.0)
+            d("Tea and gardens", "Royal Botanic Gardens in Peradeniya.", "Visit a tea factory near Kandy.", "Rest and a local rice and curry dinner.", 14.0, 10.0)
+            d("Sigiriya", "Drive to Sigiriya (about 3 hours).", "Climb Sigiriya Rock early or late, to avoid the heat.", "Quiet evening.", 35.0, 15.0)
+            d("Dambulla and Ella train", "Dambulla cave temples.", "Drive to Nuwara Eliya or Ella.", "Early night in the hills.", 12.0, 20.0)
+            d("Train and waterfalls", "Scenic train ride from Ella (book a seat early).", "Walk to Little Adam's Peak or Nine Arch Bridge.", "Dinner in Ella.", 8.0, 8.0)
+            d("South coast", "Drive to the south coast beaches.", "Galle Fort walk.", "Seafood by the sea.", 8.0, 20.0)
+        },
+        plan("mv", "Maldives: a relaxed island stay", "Beach, snorkelling, rest", Base(170.0, 45.0, 25.0), listOf(
+            "Resort islands cost far more than local islands. Check which you are booking.", "Transfers by speedboat or seaplane are often a big part of the cost. Ask what is included.", "Local islands have rules about dress and alcohol. Ask your host.",
+        )) {
+            d("Arrive and settle", "Land at Male and take your transfer to the island.", "Swim and rest.", "Dinner by the beach.", 5.0, 70.0)
+            d("Snorkel the reef", "Snorkelling at the house reef.", "Free time on the beach.", "Sunset walk.", 20.0)
+            d("Boat day", "Dolphin cruise or a sandbank trip.", "Snorkel with fish or turtles.", "Barbecue dinner.", 55.0, 5.0)
+            d("Slow day", "Late breakfast and a spa or massage.", "Read, swim, kayak.", "Dinner with a sea view.", 30.0)
+            d("Dive or fish", "Beginner dive, or a sunset fishing trip.", "Rest on the beach.", "Fresh fish dinner.", 60.0)
+        },
+        plan("au", "Australia: Sydney and the Whitsundays", "Harbour city, reef and beaches", Base(160.0, 50.0, 18.0), listOf(
+            "Wear sunscreen and a hat. The sun is strong.", "Swim only between the red and yellow flags on patrolled beaches.", "Distances are huge. Fly between Sydney and Queensland.",
+        )) {
+            d("Sydney harbour", "Sydney Opera House tour or a walk around it.", "Royal Botanic Garden and Mrs Macquarie's Chair.", "Dinner at Circular Quay.", 30.0)
+            d("Bridge and The Rocks", "The Rocks market and old streets.", "Harbour Bridge walk (outside) or the pylon lookout.", "Harbour ferry at dusk.", 25.0, 6.0)
+            d("Bondi", "Ferry to Manly or bus to Bondi.", "Bondi to Coogee coastal walk.", "Fish and chips on the beach.", 10.0, 8.0)
+            d("Fly north", "Fly to Hamilton Island or Airlie Beach.", "Settle in and swim.", "Sunset by the water.", 5.0, 150.0)
+            d("Whitehaven Beach", "Boat trip to Whitehaven Beach.", "Hill Inlet lookout and swimming.", "Seafood dinner.", 130.0, 10.0)
+            d("Reef day", "Boat to the Great Barrier Reef.", "Snorkel or dive.", "Rest and an early night.", 160.0)
+        },
+        plan("nz", "New Zealand: Queenstown and Milford Sound", "Mountains, lakes, outdoor days", Base(140.0, 45.0, 30.0), listOf(
+            "The weather changes fast. Pack layers and a rain jacket.", "Book the Milford Sound cruise and any bungy or jet boat early in busy months.", "Driving is on the left. Mountain roads need time and care.",
+        )) {
+            d("Queenstown", "Walk the lake front and the town.", "Skyline gondola for the view.", "Burgers or lamb dinner by the lake.", 40.0)
+            d("Lake and wine", "Lake Wakatipu cruise or the TSS Earnslaw steamship.", "Taste wines in Gibbston valley.", "Dinner in town.", 55.0, 10.0)
+            d("Adventure day", "Jet boat or a bungy jump (optional).", "Easy walk at Arrowtown.", "Rest.", 90.0, 8.0)
+            d("Milford Sound", "Early bus or drive to Milford Sound (about 4 hours each way).", "Cruise among the cliffs and waterfalls.", "Late return to Queenstown.", 85.0, 55.0)
+            d("Glenorchy", "Drive to Glenorchy for lake and mountain views.", "Short walk in the valley.", "Last dinner in Queenstown.", 15.0, 15.0)
+        },
+        plan("at", "Austria: Vienna, Salzburg and Hallstatt", "Palaces, music, lake villages", Base(125.0, 40.0, 14.0), listOf(
+            "Trains between Vienna, Salzburg and Hallstatt area are comfortable. Book early for lower fares.", "Hallstatt is small and busy at midday. Go early or stay the night.", "Many places are closed on Sunday, shops especially.",
+        )) {
+            d("Vienna palaces", "Schonbrunn Palace.", "Walk the Ringstrasse and the opera house.", "Coffee house and apple strudel.", 28.0)
+            d("Vienna old town", "St Stephen's Cathedral and the old town.", "Belvedere gallery.", "Classical concert or a Heuriger wine tavern.", 35.0, 5.0)
+            d("To Salzburg", "Train to Salzburg (about 2h30).", "Old town and Mozart's birthplace.", "Dinner under the fortress.", 15.0, 40.0)
+            d("Salzburg views", "Hohensalzburg Fortress.", "Mirabell Gardens.", "Evening walk by the river.", 18.0)
+            d("Hallstatt", "Train and ferry to Hallstatt (about 2 hours).", "Walk the village and the lake.", "Dinner by the lake.", 15.0, 35.0)
+            d("Lake and salt mine", "Salt mine funicular and tour.", "Lake boat ride.", "Return to Salzburg or stay.", 40.0, 15.0)
+        },
+        plan("cz", "Czechia: Prague and Cesky Krumlov", "Old towns, castles, beer, good value", Base(75.0, 25.0, 8.0), listOf(
+            "Beer is often cheaper than water. Enjoy it, but pace yourself.", "Watch your bag near the Astronomical Clock and in trams.", "Use a ride app or the metro. Avoid taxis hailed on the street.",
+        )) {
+            d("Old Town", "Old Town Square and the Astronomical Clock.", "Charles Bridge walk.", "Czech dinner: goulash and dumplings.", 12.0)
+            d("Prague Castle", "Prague Castle and St Vitus Cathedral.", "Lesser Town and the Lennon Wall.", "Sunset from Petrin Hill.", 22.0)
+            d("Jewish Quarter", "Jewish Quarter and its synagogues.", "Wenceslas Square.", "Beer hall dinner.", 20.0)
+            d("To Cesky Krumlov", "Bus to Cesky Krumlov (about 3 hours).", "Castle and old town.", "Dinner by the river.", 15.0, 20.0)
+            d("Krumlov and back", "River walk, or a paddle boat ride.", "Bus back to Prague.", "Last Czech beer.", 18.0, 20.0)
+        },
+        plan("gr", "Greece: Athens and Santorini", "Ancient sites, islands, sunsets", Base(115.0, 35.0, 14.0), listOf(
+            "Go to the Acropolis early or late. Midday sun is hard.", "Ferries can be slow. Flights between Athens and the islands are quick.", "Book your Santorini stay early for a view. Prices are high in summer.",
+        )) {
+            d("Acropolis", "Acropolis and the Parthenon (book a time).", "Acropolis Museum.", "Dinner in Plaka.", 35.0)
+            d("Athens old and new", "Ancient Agora and Temple of Hephaestus.", "Monastiraki flea market.", "Rooftop dinner with a view.", 18.0)
+            d("Fly to Santorini", "Flight or ferry to Santorini.", "Settle in and walk in Fira.", "First sunset.", 5.0, 80.0)
+            d("Oia", "Walk Fira to Oia on the cliff path.", "Explore Oia.", "Sunset in Oia (arrive early).", 8.0, 5.0)
+            d("Sea and wine", "Boat trip to the volcano and hot springs.", "Taste wine at a vineyard.", "Seafood dinner.", 60.0, 5.0)
+            d("Beach day", "Red Beach or Perissa black sand beach.", "Swim and rest.", "Last dinner by the sea.", 10.0, 10.0)
+        },
     )
 
     private val things: Map<String, List<Thing>> = mapOf(
@@ -242,6 +319,22 @@ object TripPlanner {
             t("N Seoul Tower", Category.SIGHTS, 12.0, "Night view"), t("Gamcheon Culture Village", Category.SIGHTS, 0.0, "Busan, free to walk")),
         "pt" to listOf(t("Pena Palace, Sintra", Category.SIGHTS, 17.0, "Book ahead"), t("Belem Tower", Category.SIGHTS, 8.0, "Small"), t("Fado dinner", Category.CULTURE, 40.0, "Music with food"),
             t("Pasteis de nata", Category.FOOD, 1.5, "Per tart"), t("Port wine cellar tour", Category.FOOD, 15.0, "Porto")),
+        "ch" to listOf(t("Lake Lucerne boat ride", Category.NATURE, 30.0, "Cheaper with a rail pass"), t("Gornergrat train, Zermatt", Category.SIGHTS, 90.0, "Matterhorn views, pick a clear day"), t("Jungfrau region trains", Category.NATURE, 70.0, "Costly, one trip is enough"),
+            t("Fondue evening", Category.FOOD, 35.0, "Per person"), t("Swiss chocolate tasting", Category.FOOD, 10.0, "Shops or a small tour")),
+        "lk" to listOf(t("Temple of the Tooth, Kandy", Category.CULTURE, 12.0, "Modest dress"), t("Sigiriya Rock", Category.SIGHTS, 30.0, "Foreigner ticket, climb early"), t("Ella scenic train", Category.FUN, 5.0, "Book a seat ahead"),
+            t("Rice and curry", Category.FOOD, 4.0, "Local meal"), t("Galle Fort walk", Category.SIGHTS, 0.0, "Free to walk")),
+        "mv" to listOf(t("House reef snorkelling", Category.NATURE, 0.0, "Often free at the resort"), t("Dolphin cruise", Category.FUN, 55.0, "Sunset boat"), t("Sandbank picnic trip", Category.FUN, 80.0, "Half day"),
+            t("Beginner dive", Category.NATURE, 90.0, "With instructor"), t("Spa treatment", Category.FUN, 70.0, "Resort prices")),
+        "au" to listOf(t("Sydney Opera House tour", Category.CULTURE, 30.0, "Book ahead"), t("Bondi to Coogee walk", Category.NATURE, 0.0, "Free coastal walk"), t("Whitehaven Beach trip", Category.NATURE, 130.0, "Boat day"),
+            t("Great Barrier Reef day", Category.NATURE, 160.0, "Snorkel or dive"), t("Meat pie and flat white", Category.FOOD, 9.0, "Cheap local lunch")),
+        "nz" to listOf(t("Milford Sound cruise", Category.NATURE, 85.0, "Book ahead"), t("Skyline gondola, Queenstown", Category.SIGHTS, 40.0, "City and lake view"), t("Jet boat ride", Category.FUN, 90.0, "Optional thrill"),
+            t("Gibbston wine tasting", Category.FOOD, 15.0, "Per tasting"), t("Arrowtown walk", Category.CULTURE, 0.0, "Free old gold-rush town")),
+        "at" to listOf(t("Schonbrunn Palace", Category.SIGHTS, 28.0, "Book a time slot"), t("Vienna classical concert", Category.CULTURE, 45.0, "Small venues cost less"), t("Hohensalzburg Fortress", Category.SIGHTS, 18.0, "Includes funicular"),
+            t("Hallstatt salt mine", Category.CULTURE, 35.0, "With funicular"), t("Coffee house and strudel", Category.FOOD, 9.0, "Sit and relax")),
+        "cz" to listOf(t("Prague Castle", Category.SIGHTS, 18.0, "Choose a ticket circuit"), t("Charles Bridge", Category.SIGHTS, 0.0, "Free, go early"), t("Jewish Quarter", Category.CULTURE, 22.0, "Combined ticket"),
+            t("Goulash and dumplings", Category.FOOD, 10.0, "Hearty meal"), t("Cesky Krumlov castle", Category.SIGHTS, 12.0, "Day trip")),
+        "gr" to listOf(t("Acropolis", Category.SIGHTS, 25.0, "Book a time slot"), t("Acropolis Museum", Category.CULTURE, 17.0, "Quiet after midday"), t("Santorini volcano boat trip", Category.NATURE, 60.0, "Includes hot springs stop"),
+            t("Greek salad and souvlaki", Category.FOOD, 12.0, "Tavernas"), t("Oia sunset", Category.SIGHTS, 0.0, "Free, arrive early")),
     )
 
     // ---------------------------------------------------------------- queries
