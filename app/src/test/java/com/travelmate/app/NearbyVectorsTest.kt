@@ -36,6 +36,12 @@ class NearbyVectorsTest {
       {"type":"node","lat":21.04,"lon":105.86,"tags":{"amenity":"cafe"}},
       {"type":"node","id":15,"lat":21.04,"lon":105.86},
       {"type":"node","id":16,"lat":21.05,"lon":105.87,"tags":{"amenity":"cafe","name":"${"x".repeat(100)}","diet:vegan":"only"}},
+      {"type":"node","id":17,"lat":21.051,"lon":105.871,"tags":{"amenity":"nightclub","name":"Club 22","opening_hours":"Fr,Sa 22:00-04:00","phone":"+84 24 1234 5678","website":"https://club22.example","addr:housenumber":"12","addr:street":"Hang Bac","addr:city":"Hanoi"}},
+      {"type":"way","id":18,"center":{"lat":21.052,"lon":105.872},"tags":{"amenity":"bar","name":"Rooftop","wheelchair":"yes","outdoor_seating":"yes"}},
+      {"type":"node","id":19,"lat":21.053,"lon":105.873,"tags":{"amenity":"pub"}},
+      {"type":"node","id":20,"lat":21.054,"lon":105.874,"tags":{"amenity":"restaurant","name":"Quan Chay","cuisine":"vietnamese;vegetarian","wikipedia":"en:Hoan Kiem Lake"}},
+      {"type":"node","id":21,"lat":21.055,"lon":105.875,"tags":{"amenity":"restaurant","name":"Steak","diet:vegetarian":"no"}},
+      {"type":"node","id":22,"lat":21.056,"lon":105.876,"tags":{"amenity":"restaurant","name":"Curry","cuisine":"indian"}},
       "junk"]}"""
     private val wiki = """{"query":{"pages":[
       {"pageid":10,"title":"Hoan Kiem Lake","extract":"A lake in the centre of Hanoi. It is popular.","coordinates":[{"lat":21.0285,"lon":105.8522}]},
@@ -54,6 +60,17 @@ class NearbyVectorsTest {
         o.put("query", arr(listOf(Nearby.query(21.0285, 105.8542), Nearby.query(-33.8688, 151.2093, 500), Nearby.query(0.0, 0.0, 2000))))
         val places = Nearby.parse(overpass, 1_800_000_000_000L)
         o.put("overpass", obj("json" to overpass, "places" to JSONArray().also { a -> places.forEach { a.put(obj("id" to it.id, "name" to it.name, "category" to it.category, "lat" to it.lat, "lon" to it.lon, "extra" to it.extra)) } }))
+        val vv = Nearby.vegetarianView(places)
+        o.put("vegView", obj("marked" to arr(vv.first.map { it.id }), "unknown" to arr(vv.second.map { it.id })))
+        o.put("details", JSONArray().also { a -> places.forEach { p -> val i = Nearby.info(p.extra); a.put(obj("id" to p.id, "veg" to i.veg.name, "vegLabel" to i.veg.label, "describe" to Nearby.describe(p.name, p.category, i))) } })
+        o.put("openNow", JSONArray().also { a ->
+            fun add(h: String, t: java.time.LocalDateTime) = a.put(obj("hours" to h, "year" to t.year, "month" to t.monthValue, "day" to t.dayOfMonth, "hour" to t.hour, "minute" to t.minute, "open" to Nearby.openNow(h, t)?.toString()))
+            val fri = java.time.LocalDateTime.of(2026, 11, 27, 23, 30)       // a Friday
+            listOf("Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off", "Fr,Sa 22:00-04:00", "24/7", "", "Mo-Fr sunrise-sunset", "Mo-Fr 09:00-18:00; PH off", "Sa 22:00-04:00", "Fr 18:00-24:00").forEach { add(it, fri) }
+            add("Fr,Sa 22:00-04:00", java.time.LocalDateTime.of(2026, 11, 28, 2, 0)) })
+        o.put("walkMinutes", arr(listOf(0.0, 50.0, 1000.0, 2500.0).map { obj("metres" to it, "minutes" to Nearby.walkMinutes(it)) }))
+        o.put("googleUrl", arr(listOf(Nearby.googleMapsUrl("Quan Chay & Co", 21.0286, 105.8543), Nearby.googleMapsUrl("Phở 24", -33.8688, 151.2093))))
+        o.put("wikipediaRef", arr(listOf("en:Hoan Kiem Lake", "Hoan Kiem Lake", "fr:Tour Eiffel", "").map { obj("tag" to it, "lang" to Nearby.wikipediaRef(it)?.first, "title" to Nearby.wikipediaRef(it)?.second) }))
         o.put("overpassErrors", arr(listOf("not json", "{}", """{"elements":[]}""").map { j -> try { Nearby.parse(j).size.toString() } catch (e: NearbyException) { "error: " + e.message } }))
         o.put("wikiUrl", JSONArray().also { a -> listOf(listOf(21.0285, 105.8542, 1500, 12, "en"), listOf(-33.8688, 151.2093, 50, 0, "fr"), listOf(0.0, 0.0, 99999, 99, "en")).forEach { p ->
             a.put(obj("lat" to p[0], "lon" to p[1], "radius" to p[2], "limit" to p[3], "lang" to p[4], "url" to Wiki.url(p[0] as Double, p[1] as Double, p[2] as Int, p[3] as Int, p[4] as String))) } })
@@ -82,8 +99,8 @@ class NearbyVectorsTest {
     @Test fun theExamplesReallyExercisethem() {
         val j = generate()
         val cats = j.getJSONObject("overpass").getJSONArray("places").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("category") }.toSet() }
-        assertTrue("every category appears: $cats", cats.containsAll(listOf("FOOD", "HOSPITAL", "PHARMACY", "ATM", "TRANSPORT", "POLICE")))
-        assertTrue(j.getJSONObject("overpass").getJSONArray("places").length() in 10..14)
+        assertTrue("every category appears: $cats", cats.containsAll(listOf("FOOD", "HOSPITAL", "PHARMACY", "ATM", "TRANSPORT", "POLICE", "CLUB", "BAR")))
+        assertTrue(j.getJSONObject("overpass").getJSONArray("places").length() in 15..20)
         assertTrue(j.getJSONObject("wiki").getJSONArray("places").length() == 2)
     }
 }

@@ -56,7 +56,7 @@ class NearbyNetworkTest {
         val p = fetch()
         assertEquals(2, p.size)
         assertEquals(listOf("PHARMACY", "FOOD"), p.map { it.category })
-        assertEquals("veg", p[1].extra)
+        assertEquals(Nearby.Veg.OPTIONS, Nearby.info(p[1].extra).veg)
     }
 
     @Test fun busyServerFallsBackToTheNext() {

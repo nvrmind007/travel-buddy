@@ -5,6 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Atm
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.LocalBar
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.LocalPharmacy
+import androidx.compose.material.icons.filled.LocalPolice
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -59,13 +72,25 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     // measure from where you are; if the phone has no position, from the hotel
     val ref: LatLon? = fix?.point ?: hotel?.let { LatLon(it.lat, it.lon) }
     val refName = if (fix != null) "you" else hotel?.name ?: ""
-    val shown = places.filter { it.category == category }
-        .map { it to (ref?.let { r -> Nav.distanceM(r, LatLon(it.lat, it.lon)) } ?: 0.0) }
-        .sortedBy { it.second }.take(30)
+    fun byDistance(l: List<com.travelmate.app.data.Place>) = l.map { it to (ref?.let { r -> Nav.distanceM(r, LatLon(it.lat, it.lon)) } ?: 0.0) }.sortedBy { it.second }.take(30)
+    // "Vegetarian" is a view of the food places: those the map marks first, then those with nothing marked (shown honestly as unknown)
+    val vegView = if (category == Nearby.VEG) Nearby.vegetarianView(places) else null
+    val shown = if (vegView != null) byDistance(vegView.first) else byDistance(places.filter { it.category == category })
+    val unknownVeg = if (vegView != null) byDistance(vegView.second) else emptyList()
+    val notesStore = remember { com.travelmate.app.nearby.PlaceNotesStore(ctx) }
+    var notes by remember { mutableStateOf(notesStore.load()) }
+    var selected by remember { mutableStateOf<com.travelmate.app.data.Place?>(null) }
+    selected?.let { sel ->
+        PlaceSheet(sel, ref?.let { Nav.distanceM(it, LatLon(sel.lat, sel.lon)) }, refName, notes[sel.id], pins.any { it.name == sel.name && Nav.distanceM(LatLon(it.lat, it.lon), LatLon(sel.lat, sel.lon)) < 30 },
+            onClose = { selected = null }, onDirections = { RouteBus.request = RouteRequest(sel.name, sel.lat, sel.lon); selected = null; onOpen("Trip", "Maps") },
+            onSaveNote = { stars, text -> notes = notesStore.save(sel.id, sel.name, stars, text) },
+            onSavePin = { scope.launch { db.pins().insert(com.travelmate.app.data.Pin(name = sel.name, lat = sel.lat, lon = sel.lon, note = Nearby.describe(sel.name, sel.category, Nearby.info(sel.extra)))) } },
+            onMessage = { message = it })
+    }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            com.travelmate.app.ui.theme.ScreenHeader("Nearby", "Food, hospitals, ATMs, transport and police", com.travelmate.app.ui.theme.PageIcons.Nearby)
+            com.travelmate.app.ui.theme.ScreenHeader("Nearby", "Food, clubs, bars, hospitals, ATMs, transport and police", com.travelmate.app.ui.theme.PageIcons.Nearby)
             com.travelmate.app.ui.theme.HintText("From OpenStreetMap. Only your coordinates are sent when you press update; the list is then saved for offline use.")
         }
         item {
@@ -159,24 +184,132 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Nearby.labels.entries.toList()) { (k, v) -> FilterChip(selected = category == k, onClick = { category = k }, label = { Text(v) }) }
-            }
-        }
-        if (shown.isEmpty()) item {
-            AppCard(title = "Nothing saved") { Text("Press update while online to save places in this category.", style = MaterialTheme.typography.bodyMedium) }
-        }
-        items(shown, key = { it.first.id }) { (p, d) ->
-            AppCard(title = p.name) {
-                Row(Modifier.fillMaxWidth().clickable { RouteBus.request = RouteRequest(p.name, p.lat, p.lon); onOpen("Trip", "Maps") }.padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(listOfNotNull(p.extra.takeIf { it.isNotBlank() }, if (ref != null) "${if (d < 1000) "${d.toInt()} m" else Geo.format(d / 1000)} from $refName" else null).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                    }
-                    Text("Directions", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                items(Nearby.labels.entries.toList()) { (k, v) ->
+                    FilterChip(selected = category == k, onClick = { category = k }, label = { Text(v) },
+                        leadingIcon = { androidx.compose.material3.Icon(categoryIcon(k), contentDescription = null, Modifier.size(18.dp)) })
                 }
-                androidx.compose.material3.TextButton(onClick = {
-                    message = Launch.start(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(com.travelmate.app.nearby.Wiki.transitUrl(p.lat, p.lon))), "No app can open public transport directions.") ?: ""
-                }) { Text("Public transport there") }
             }
+        }
+        if (category == Nearby.VEG) item {
+            Text("This shows only what people have written on the OpenStreetMap map (diet tags or a vegetarian/vegan cuisine). A place with nothing written may still serve vegetarian food: it is listed lower down as not marked. Always check with the staff.", style = MaterialTheme.typography.bodySmall)
+        }
+        if (shown.isEmpty() && unknownVeg.isEmpty()) item {
+            AppCard(title = "Nothing saved") { Text(if (places.isEmpty()) "Press update while online to save places in this category." else if (category == Nearby.VEG) "No food place nearby is marked vegetarian or vegan on the map, and no other food places are saved. Try a wider distance." else "No place of this kind in the saved list. Try a wider distance.", style = MaterialTheme.typography.bodyMedium) }
+        } else if (shown.isEmpty() && category == Nearby.VEG) item {
+            AppCard(title = "None marked vegetarian") { Text("No food place nearby is marked vegetarian or vegan on the map. The places below have nothing marked; ask the staff.", style = MaterialTheme.typography.bodyMedium) }
+        }
+        items(shown, key = { it.first.id }) { (p, d) -> PlaceRow(p, d, if (ref != null) refName else null, notes[p.id]) { selected = p } }
+        if (unknownVeg.isNotEmpty()) {
+            item { Text("Food places with nothing marked about vegetarian food", style = MaterialTheme.typography.titleSmall) }
+            items(unknownVeg, key = { "u" + it.first.id }) { (p, d) -> PlaceRow(p, d, if (ref != null) refName else null, notes[p.id]) { selected = p } }
+        }
+    }
+}
+
+private fun categoryIcon(key: String) = when (key) {
+    Nearby.FOOD -> Icons.Filled.Restaurant
+    Nearby.VEG -> Icons.Filled.Eco
+    Nearby.CLUB -> Icons.Filled.Celebration
+    Nearby.BAR -> Icons.Filled.LocalBar
+    Nearby.HOSPITAL -> Icons.Filled.LocalHospital
+    Nearby.PHARMACY -> Icons.Filled.LocalPharmacy
+    Nearby.ATM -> Icons.Filled.Atm
+    Nearby.TRANSPORT -> Icons.Filled.DirectionsBus
+    else -> Icons.Filled.LocalPolice
+}
+
+private fun distanceText(d: Double) = if (d < 1000) "${d.toInt()} m" else Geo.format(d / 1000)
+
+/** One short row: name, distance, what the map says about diet, open now, and the user's own stars. Tap for details. */
+@Composable
+private fun PlaceRow(p: com.travelmate.app.data.Place, d: Double, from: String?, note: com.travelmate.app.nearby.PlaceNote?, onClick: () -> Unit) {
+    val info = remember(p.extra) { Nearby.info(p.extra) }
+    val open = remember(info.openingHours) { Nearby.openNow(info.openingHours, java.time.LocalDateTime.now()) }
+    AppCard(title = p.name) {
+        Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 2.dp)) {
+            val line = listOfNotNull(
+                if (from != null) "${distanceText(d)} · ${Nearby.walkMinutes(d)} min walk" else null,
+                info.cuisine.takeIf { it.isNotBlank() && p.category == Nearby.FOOD },
+                info.veg.takeIf { p.category == Nearby.FOOD && it.marked }?.label,
+                when (open) { true -> "Open now (by phone clock)"; false -> "Closed now (by phone clock)"; null -> null },
+                if (p.category == Nearby.ATM) (if (info.kind == "bank") "bank" else "cash machine") else null,
+                if (p.category == Nearby.HOSPITAL && info.kind == "emergency") "emergency" else null,
+            ).joinToString(" · ")
+            if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodySmall)
+            if (p.category == Nearby.FOOD && info.veg == Nearby.Veg.UNKNOWN) Text(Nearby.Veg.UNKNOWN.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (info.veg == Nearby.Veg.NO) Text(Nearby.Veg.NO.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) Text(listOfNotNull(if (note.stars > 0) "My rating " + com.travelmate.app.nearby.PlaceNotes.stars(note.stars) else null, note.note.takeIf { it.isNotBlank() }?.let { "“${it.take(60)}${if (it.length > 60) "…" else ""}”" }).joinToString("  "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            Text("Details, call, website, reviews", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** The details of one place: everything free that OpenStreetMap says, buttons, and the user's own private stars and note. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun PlaceSheet(
+    p: com.travelmate.app.data.Place, distance: Double?, refName: String, note: com.travelmate.app.nearby.PlaceNote?, alreadyPinned: Boolean,
+    onClose: () -> Unit, onDirections: () -> Unit, onSaveNote: (Int, String) -> Unit, onSavePin: () -> Unit, onMessage: (String) -> Unit,
+) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val info = remember(p.extra) { Nearby.info(p.extra) }
+    val open = Nearby.openNow(info.openingHours, java.time.LocalDateTime.now())
+    var stars by remember(p.id) { mutableStateOf(note?.stars ?: 0) }
+    var text by remember(p.id) { mutableStateOf(note?.note ?: "") }
+    var saved by remember(p.id) { mutableStateOf(false) }
+    var pinned by remember(p.id) { mutableStateOf(alreadyPinned) }
+    var wikiText by remember(p.id) { mutableStateOf<String?>(null) }
+    var wikiBusy by remember(p.id) { mutableStateOf(false) }
+    var wikiMsg by remember(p.id) { mutableStateOf("") }
+    var fail by remember(p.id) { mutableStateOf("") }
+    fun open(url: String, missing: String) { fail = Launch.start(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)), missing) ?: "" }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(p.name, style = MaterialTheme.typography.titleLarge)
+            Text(Nearby.describe(p.name, p.category, info), style = MaterialTheme.typography.bodyMedium)
+            if (distance != null) Text("${distanceText(distance)} from $refName, about ${Nearby.walkMinutes(distance)} min on foot", style = MaterialTheme.typography.bodyMedium)
+            if (p.category == Nearby.FOOD) Text(info.veg.label, style = MaterialTheme.typography.bodyMedium)
+            if (info.openingHours.isNotBlank()) Text("Opening hours: ${info.openingHours}" + when (open) { true -> "\nOpen now by your phone's clock."; false -> "\nClosed now by your phone's clock."; null -> "\nCould not work out if it is open now." }, style = MaterialTheme.typography.bodyMedium)
+            else Text("Opening hours: not on the map.", style = MaterialTheme.typography.bodyMedium)
+            if (info.address.isNotBlank()) Text("Address: ${info.address}", style = MaterialTheme.typography.bodyMedium)
+            if (info.phone.isNotBlank()) Text("Phone: ${info.phone}", style = MaterialTheme.typography.bodyMedium)
+            if (info.website.isNotBlank()) Text("Website: ${info.website}", style = MaterialTheme.typography.bodyMedium)
+            Text("Facts come from OpenStreetMap, written by volunteers, so they can be out of date or missing.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            val ref = Nearby.wikipediaRef(info.wikipedia)
+            if (ref != null) {
+                if (wikiText != null) Text(wikiText!!, style = MaterialTheme.typography.bodyMedium)
+                else androidx.compose.material3.TextButton(enabled = !wikiBusy, onClick = {
+                    wikiBusy = true; wikiMsg = ""
+                    scope.launch {
+                        try { wikiText = com.travelmate.app.nearby.Wiki.fetchSummary(ref.first, ref.second); if (wikiText == null) wikiMsg = "No Wikipedia text found." }
+                        catch (e: NearbyException) { wikiMsg = e.message ?: "Could not load." }
+                        wikiBusy = false
+                    }
+                }) { Text(if (wikiBusy) "Loading…" else "Read the Wikipedia summary") }
+                if (wikiMsg.isNotEmpty()) Text(wikiMsg, style = MaterialTheme.typography.bodySmall)
+                if (wikiText != null) Text("Source: Wikipedia (CC BY-SA).", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onDirections) { Text("Directions") }
+                if (info.phone.isNotBlank()) androidx.compose.material3.OutlinedButton(onClick = { fail = Launch.dial(ctx, info.phone) ?: "" }) { Text("Call") }
+                if (info.website.startsWith("http")) androidx.compose.material3.OutlinedButton(onClick = { open(info.website, "No browser is installed.") }) { Text("Website") }
+            }
+            androidx.compose.material3.OutlinedButton(onClick = { open(Nearby.googleMapsUrl(p.name, p.lat, p.lon), "No browser or maps app is installed.") }) { Text("See reviews on Google Maps") }
+            Text("TravelMate has no Google reviews of its own and sends nothing to Google. This button opens Google Maps in your browser or Maps app, and only then Google sees the place name and spot.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            androidx.compose.material3.OutlinedButton(enabled = !pinned, onClick = { onSavePin(); pinned = true }) { Text(if (pinned) "Saved in My places" else "Save to my places") }
+            androidx.compose.material3.TextButton(onClick = { open(com.travelmate.app.nearby.Wiki.transitUrl(p.lat, p.lon), "No app can open public transport directions.") }) { Text("Public transport there") }
+            if (fail.isNotEmpty()) Text(fail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+
+            Text("My rating and note", style = MaterialTheme.typography.titleMedium)
+            Text("Only on this phone. Use it to remember how the place was.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row {
+                for (n in 1..5) androidx.compose.material3.TextButton(onClick = { stars = if (stars == n) 0 else n; saved = false }) { Text(if (n <= stars) "★" else "☆", style = MaterialTheme.typography.titleLarge) }
+            }
+            androidx.compose.material3.OutlinedTextField(value = text, onValueChange = { text = it.take(com.travelmate.app.nearby.PlaceNotes.MAX_NOTE); saved = false }, label = { Text("My note") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Button(onClick = { onSaveNote(stars, text); saved = true }) { Text(if (saved) "Saved" else "Save my note") }
         }
     }
 }
