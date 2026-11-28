@@ -103,6 +103,7 @@ class MainActivity : FragmentActivity() {
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("tm_skip_lock", false) == true) mode = Mode.REAL
         com.travelmate.app.ui.SharedIn.take(intent)
         com.travelmate.app.ui.OpenRequest.take(intent)
+        com.travelmate.app.ui.DeepLink.take(intent)
 
         setContent {
             TravelTheme {
@@ -118,6 +119,7 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         com.travelmate.app.ui.SharedIn.take(intent)
         com.travelmate.app.ui.OpenRequest.take(intent)
+        com.travelmate.app.ui.DeepLink.take(intent)
     }
 
     /** Lock again whenever the app leaves the screen, and forget what you said in the conversation. */
@@ -255,6 +257,7 @@ class MainActivity : FragmentActivity() {
         var journeyDest by remember { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
         var sanctuaryId by remember { mutableStateOf<String?>(null) }           // a destination to open straight away in Sanctuaries
         var plannerIso by remember { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
+        if (!decoy) com.travelmate.app.ui.ActivationLinkDialog(entitlements) { tier = entitlements.tier() }
 
         // The decoy offers only features that cannot touch real data.
         val groups = remember(decoy) {

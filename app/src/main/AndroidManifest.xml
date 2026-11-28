@@ -63,6 +63,13 @@
             android:exported="true"
             android:theme="@style/Theme.TravelMate.Starting"
             android:windowSoftInputMode="adjustResize">
+            <!-- One-tap links from XPLORE: travelbuddy://activate?code=... and travelbuddy://trip?code=... (asks before doing anything). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="travelbuddy" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
