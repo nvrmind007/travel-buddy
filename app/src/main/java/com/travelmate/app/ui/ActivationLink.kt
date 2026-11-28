@@ -21,6 +21,9 @@ object DeepLink {
 
     var pending by mutableStateOf<Pending?>(null)
 
+    /** The plain-English result of a trip link, shown once in a dialog. */
+    var tripNote by mutableStateOf<String?>(null)
+
     /** Reads a `travelbuddy://` link from an intent, if there is one. */
     fun take(intent: Intent?) {
         val uri = intent?.data ?: return

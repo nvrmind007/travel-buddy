@@ -92,7 +92,7 @@ suspend fun importTripText(ctx: Context, db: AppDb, text: String, isMember: Bool
     if (!isMember) return "Trip delivery is for XPLORE Members."
     return when (val r = handleIncomingTripText(text)) {
         is TripCheck.Verified -> try {
-            withContext(Dispatchers.IO) { ItineraryImporter.import(ctx, db, r.trip) }.sentence()
+            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { ItineraryImporter.import(ctx, db, r.trip) }.sentence()
         } catch (e: Exception) { "Sorry, the trip could not be saved. Please try again." }
         else -> r.message
     }
@@ -331,7 +331,7 @@ private fun ItemRow(trip: XpTrip, item: XpItem, ctx: Context) {
                     }
                 }
                 if (c != null && c.phone.isNotEmpty()) {
-                    OutlinedButton(onClick = { dial(ctx, c.phone) }) { Icon(Icons.Filled.Call, null); Text("  Call ${c.name.ifEmpty { c.role }}") }
+                    OutlinedButton(onClick = { dial(ctx, c.phone) }) { Icon(Icons.Filled.Call, null); Text("  Call ${c.name.ifEmpty { c.role }.substringBefore(' ')}", maxLines = 1) }
                 }
             }
         }

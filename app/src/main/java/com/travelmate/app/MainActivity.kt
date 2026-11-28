@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -255,10 +256,10 @@ class MainActivity : FragmentActivity() {
         var tier by remember { mutableStateOf(entitlements.tier()) }
         val isMember = tier == com.travelmate.app.logic.Tier.MEMBER
         val memberName = if (isMember) entitlements.memberName() else null
-        var journeyDest by remember { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
-        var sanctuaryId by remember { mutableStateOf<String?>(null) }           // a destination to open straight away in Sanctuaries
-        var driverInfo by remember { mutableStateOf<Pair<String?, String?>>(null to null) }   // the driver from the imported trip, for the airport name card
-        var plannerIso by remember { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
+        var journeyDest by rememberSaveable { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
+        var sanctuaryId by rememberSaveable { mutableStateOf<String?>(null) }           // a destination to open straight away in Sanctuaries
+        var driverInfo by rememberSaveable { mutableStateOf<Pair<String?, String?>>(null to null) }   // the driver from the imported trip, for the airport name card
+        var plannerIso by rememberSaveable { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
         if (!decoy) com.travelmate.app.ui.ActivationLinkDialog(entitlements) { tier = entitlements.tier() }
 
         // The decoy offers only features that cannot touch real data.
@@ -282,14 +283,14 @@ class MainActivity : FragmentActivity() {
         val tripMode = modeNow ?: com.travelmate.app.ui.TripState(this).mode
         // Meetings and Clients are business tools: they only show as tabs in Business mode (other buttons can still open them)
         // a hidden business page that something asked for (search, a widget) is shown as a tab until another page is opened
-        var forcedTab by remember(decoy) { mutableStateOf<String?>(null) }
+        var forcedTab by rememberSaveable(decoy) { mutableStateOf<String?>(null) }
         fun shownOf(gr: Group): List<String> =
             if (!decoy && gr.name == "Trip" && tripMode != com.travelmate.app.logic.TravelMode.BUSINESS) gr.subs.filter { (it != "Meetings" && it != "Clients") || it == forcedTab } else gr.subs
-        var g by remember(decoy) { mutableIntStateOf(0) }
-        var s by remember(decoy) { mutableIntStateOf(0) }
+        var g by rememberSaveable(decoy) { mutableIntStateOf(0) }
+        var s by rememberSaveable(decoy) { mutableIntStateOf(0) }
         // the page open under More (null = the menu) and whether the search page is showing over everything
-        var moreDetail by remember(decoy) { mutableStateOf<String?>(null) }
-        var searchOpen by remember(decoy) { mutableStateOf(false) }
+        var moreDetail by rememberSaveable(decoy) { mutableStateOf<String?>(null) }
+        var searchOpen by rememberSaveable(decoy) { mutableStateOf(false) }
         fun open(requested: String, sub: String) {
             searchOpen = false
             if (sub == "Search" && !decoy) { searchOpen = true; return }
@@ -408,19 +409,25 @@ class MainActivity : FragmentActivity() {
                 } else {
                     if (inMore && moreDetail != null) TextButton(onClick = { moreDetail = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  More") }
                     // A trip link from XPLORE (travelbuddy://trip?code=...) is imported for Members and the result is shown plainly.
-                    var tripNote by remember { mutableStateOf<String?>(null) }
+                    // The import is claimed once and runs on the activity's scope, so a re-composition (lock check, rotation) cannot cancel it half way.
                     val tripLink = com.travelmate.app.ui.DeepLink.pending
                     if (!decoy && tripLink?.kind == com.travelmate.app.ui.DeepLink.Kind.TRIP) {
                         LaunchedEffect(tripLink) {
-                            tripNote = com.travelmate.app.ui.importTripText(this@MainActivity, db, tripLink.code, isMember)
+                            val link = com.travelmate.app.ui.DeepLink.pending ?: return@LaunchedEffect
                             com.travelmate.app.ui.DeepLink.pending = null
-                            open("More", "Itinerary")
+                            tier = entitlements.tier()                       // read the saved code now, never a stale value
+                            val member = tier == com.travelmate.app.logic.Tier.MEMBER
+                            lifecycleScope.launch {
+                                com.travelmate.app.ui.DeepLink.tripNote = com.travelmate.app.ui.importTripText(this@MainActivity, db, link.code, member)
+                            }
                         }
                     }
+                    val tripNote = com.travelmate.app.ui.DeepLink.tripNote
+                    if (tripNote != null) LaunchedEffect(tripNote) { open("More", "Itinerary") }
                     tripNote?.let { msg ->
                         androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { tripNote = null }, title = { Text("Your XPLORE trip") }, text = { Text(msg) },
-                            confirmButton = { TextButton(onClick = { tripNote = null }) { Text("OK") } },
+                            onDismissRequest = { com.travelmate.app.ui.DeepLink.tripNote = null }, title = { Text("Your XPLORE trip") }, text = { Text(msg) },
+                            confirmButton = { TextButton(onClick = { com.travelmate.app.ui.DeepLink.tripNote = null }) { Text("OK") } },
                         )
                     }
                     androidx.compose.runtime.LaunchedEffect(page) { if (page != "Sanctuaries") sanctuaryId = null; if (page != "Planner") plannerIso = null; if (page != "PlanJourney") journeyDest = null }

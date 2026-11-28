@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -259,9 +262,9 @@ private fun QuickRequests(memberName: String?, trip: TripContext?) {
     Text("One tap opens WhatsApp with the message ready. You press Send.", color = XMuted, fontSize = 13.sp)
     val all = Xplore.QuickRequest.values().toList()
     all.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             pair.forEach { q ->
-                QuickCard(q, Modifier.weight(1f)) {
+                QuickCard(q, Modifier.weight(1f).fillMaxHeight()) {
                     if (q == Xplore.QuickRequest.HELP) helpOpen = true
                     openWhatsApp(ctx, Xplore.quickRequestWa(q), Xplore.quickRequestMessage(q, trip, memberName))
                 }
