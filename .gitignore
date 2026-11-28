@@ -20,3 +20,6 @@ ios/*.xcodeproj/xcuserdata/
 # XPLORE activation-code private keys (never commit)
 xplore-keys/
 private.pk8
+
+# XPLORE Cloud connection values (copy xplore_cloud.example.json to this name at hand-over)
+app/src/main/assets/xplore_cloud.json

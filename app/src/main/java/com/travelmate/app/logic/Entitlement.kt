@@ -26,6 +26,7 @@ object Entitlement {
         object Expired : Result("This code has expired. Please ask XPLORE for a new one.")
         object BadSignature : Result("This code is not genuine. Please check it and try again, or ask XPLORE.")
         object Malformed : Result("That does not look like an XPLORE code. Please paste the whole code.")
+        object Revoked : Result("This membership has been switched off by XPLORE. Please contact XPLORE.")
         object WrongTier : Result("This code is not for membership. Please ask XPLORE.")
     }
 
