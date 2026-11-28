@@ -26,6 +26,8 @@ data class Expense(
     /** The amount in the home currency at the rate of the day it was entered, so later rate changes never alter old totals. null = not known. */
     val homeMinor: Long? = null,
     val homeCurrency: String = "",
+    /** The heading this expense is filed under, like "Business" or "Goa trip". Empty means the default heading, Personal. */
+    val ledger: String = "",
 )
 
 @Entity(tableName = "event")

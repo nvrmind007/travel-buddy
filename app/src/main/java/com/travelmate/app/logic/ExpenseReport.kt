@@ -24,6 +24,10 @@ object ExpenseReport {
         val byCategory: List<Pair<String, Long>>,
         /** Expenses with no known amount in the home currency, summed by their own currency (never added to the total). */
         val notConverted: Map<String, Long>,
+        /** The heading the report is for, or null when it covers every heading. */
+        val ledger: String? = null,
+        /** Of [totalHomeMinor], the part marked as business; the rest is personal. */
+        val businessHomeMinor: Long = 0L,
     )
 
     fun start(period: Period, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long = when (period) {
@@ -40,17 +44,17 @@ object ExpenseReport {
         else -> null
     }
 
-    fun build(expenses: List<Expense>, fromMillis: Long, toMillis: Long, businessOnly: Boolean, home: String): Report {
-        val chosen = expenses.filter { it.category != Insights.SETTLEMENT && it.dateMillis in fromMillis..toMillis && (!businessOnly || it.business) }
+    fun build(expenses: List<Expense>, fromMillis: Long, toMillis: Long, businessOnly: Boolean, home: String, ledger: String? = null): Report {
+        val chosen = expenses.filter { it.category != Insights.SETTLEMENT && it.dateMillis in fromMillis..toMillis && (!businessOnly || it.business) && (ledger == null || Ledgers.of(it).equals(ledger, ignoreCase = true)) }
             .sortedBy { it.dateMillis }
         val lines = chosen.map { Line(it, homeAmount(it, home)) }
-        val byCat = LinkedHashMap<String, Long>(); val loose = LinkedHashMap<String, Long>(); var total = 0L
+        val byCat = LinkedHashMap<String, Long>(); val loose = LinkedHashMap<String, Long>(); var total = 0L; var biz = 0L
         for (l in lines) {
             val h = l.homeMinor
             if (h == null) loose[l.expense.currency.uppercase()] = (loose[l.expense.currency.uppercase()] ?: 0L) + l.expense.amountMinor
-            else { total += h; val c = Insights.categoryOf(l.expense).label; byCat[c] = (byCat[c] ?: 0L) + h }
+            else { total += h; if (l.expense.business) biz += h; val c = Insights.categoryOf(l.expense).label; byCat[c] = (byCat[c] ?: 0L) + h }
         }
-        return Report(lines, home.uppercase(), total, byCat.entries.sortedByDescending { it.value }.map { it.key to it.value }, loose)
+        return Report(lines, home.uppercase(), total, byCat.entries.sortedByDescending { it.value }.map { it.key to it.value }, loose, ledger, biz)
     }
 
     private fun money(minor: Long) = Splitter.format(minor)
@@ -63,22 +67,30 @@ object ExpenseReport {
         return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
     }
 
-    fun csv(r: Report, zone: ZoneId = ZoneId.systemDefault()): String = buildString {
-        append("date,description,category,business,paid with,amount,currency,amount in ${r.homeCurrency}\r\n")
+    /** [withHeading] adds a "heading" column at the end; the default file keeps its original columns. */
+    fun csv(r: Report, zone: ZoneId = ZoneId.systemDefault(), withHeading: Boolean = false): String = buildString {
+        append("date,description,category,business,paid with,amount,currency,amount in ${r.homeCurrency}" + (if (withHeading) ",heading" else "") + "\r\n")
         r.lines.forEach { l ->
             val e = l.expense
             append(listOf(day(e, zone), e.title, Insights.categoryOf(e).label, if (e.business) "yes" else "no", e.payment, money(e.amountMinor), e.currency.uppercase(), l.homeMinor?.let { money(it) } ?: "")
+                .let { if (withHeading) it + Ledgers.of(e) else it }
                 .joinToString(",") { cell(it) }).append("\r\n")
         }
-        append(listOf("TOTAL", "", "", "", "", "", "", money(r.totalHomeMinor)).joinToString(",") { cell(it) }).append("\r\n")
+        append((listOf("TOTAL", "", "", "", "", "", "", money(r.totalHomeMinor)) + if (withHeading) listOf("") else emptyList()).joinToString(",") { cell(it) }).append("\r\n")
     }
 
     fun sections(r: Report, periodText: String, businessOnly: Boolean, zone: ZoneId = ZoneId.systemDefault()): List<TripSheet.Section> {
         val out = ArrayList<TripSheet.Section>()
         val summary = ArrayList<String>()
+        summary += "Heading: ${r.ledger ?: "All headings"}"
         summary += "Period: $periodText" + if (businessOnly) " (business expenses only)" else ""
         summary += "${r.lines.size} expense${if (r.lines.size == 1) "" else "s"}"
         summary += "Total: ${money(r.totalHomeMinor)} ${r.homeCurrency}"
+        if (!businessOnly) {
+            summary += "  Business: ${money(r.businessHomeMinor)} ${r.homeCurrency}"
+            summary += "  Personal: ${money(r.totalHomeMinor - r.businessHomeMinor)} ${r.homeCurrency}"
+        }
+        summary += "By category:"
         r.byCategory.forEach { (c, v) -> summary += "  $c: ${money(v)} ${r.homeCurrency}" }
         if (r.notConverted.isNotEmpty()) summary += "Not included in the total (no ${r.homeCurrency} amount known): " + r.notConverted.entries.joinToString(", ") { "${money(it.value)} ${it.key}" }
         out += TripSheet.Section("Summary", summary)

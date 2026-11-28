@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,9 +45,18 @@ fun ExpensesScreen(
     rates: Map<String, Double> = emptyMap(),
     home: String = "USD",
 ) {
-    val items by dao.all().collectAsState(initial = emptyList())
+    val allItems by dao.all().collectAsState(initial = emptyList())
     var payment by remember { mutableStateOf("") }
     val tripCtx = androidx.compose.ui.platform.LocalContext.current
+    // headings ("ledgers"): which one is shown (null = all), which one a new expense goes under, and the ones created but still empty
+    val ledgerStore = remember { com.travelmate.app.money.LedgerStore(tripCtx) }
+    var created by remember { mutableStateOf(ledgerStore.created) }
+    val headings = remember(allItems, created) { com.travelmate.app.logic.Ledgers.names(allItems, created) }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var formLedger by remember { mutableStateOf(ledgerStore.last) }
+    var newHeading by remember { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("Add") }
+    val items = remember(allItems, selected) { com.travelmate.app.logic.Ledgers.filter(allItems, selected) }
     val tripState = remember { TripState(tripCtx) }
     var allowText by remember { mutableStateOf(tripState.allowance) }
     var showAllow by remember { mutableStateOf(false) }
@@ -115,6 +125,46 @@ fun ExpensesScreen(
             })
         }
         item {
+            val sums = com.travelmate.app.logic.Ledgers.totals(allItems, home, rates, created)
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "led-all") {
+                    androidx.compose.material3.FilterChip(selected = selected == null, onClick = { selected = null }, label = { Text("All (${com.travelmate.app.logic.CurrencyLogic.format(sums.sumOf { it.total }, home)} $home)") })
+                }
+                items(sums, key = { "led-${it.name}" }) { l ->
+                    androidx.compose.material3.FilterChip(selected = selected.equals(l.name, true), onClick = { selected = l.name; formLedger = l.name },
+                        label = { Text("${l.name} (${com.travelmate.app.logic.CurrencyLogic.format(l.total, home)} $home)") })
+                }
+            }
+            if (selected != null) Text("Showing only \"$selected\". Totals, allowance and who pays whom use this heading only.", style = MaterialTheme.typography.bodySmall)
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                items(listOf("Add" to "Add and history", "Summary" to "Summary", "Report" to "Build report"), key = { "mode-${it.first}" }) { (m, label) ->
+                    androidx.compose.material3.FilterChip(selected = mode == m, onClick = { mode = m }, label = { Text(label) })
+                }
+            }
+        }
+        if (mode == "Summary") item {
+            val sm = remember(items, home, rates) { com.travelmate.app.logic.ExpenseSummary.build(items, home, rates) }
+            fun money(v: Double) = com.travelmate.app.logic.CurrencyLogic.format(v, home) + " " + home
+            com.travelmate.app.ui.theme.AppCard(title = "Summary" + (selected?.let { ": $it" } ?: ": all headings")) {
+                com.travelmate.app.ui.theme.HintText("In $home, at the rate saved with each expense (or today's saved rates for older ones). Paying a friend back is not counted.")
+                if (sm.count == 0) Text("Nothing spent yet.")
+                else {
+                    Text("${sm.count} expense${if (sm.count == 1) "" else "s"}, total ${money(sm.total)}", style = MaterialTheme.typography.titleMedium)
+                    if (sm.notConverted.isNotEmpty()) Text("Not added in (no $home rate known): " + sm.notConverted.entries.joinToString(", ") { "${Splitter.format(it.value)} ${it.key}" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Text("Business ${money(sm.business)}  |  Personal ${money(sm.personal)}", style = MaterialTheme.typography.bodyMedium)
+                    Text("By heading", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    sm.byLedger.forEach { (n, v) -> Text("$n: ${money(v)}", style = MaterialTheme.typography.bodySmall) }
+                    Text("By category", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    sm.byCategory.forEach { (n, v) -> Text("$n: ${money(v)}", style = MaterialTheme.typography.bodySmall) }
+                    Text("By payment method", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    sm.byPayment.forEach { (n, v) -> Text("$n: ${money(v)}", style = MaterialTheme.typography.bodySmall) }
+                    Text("By day", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    sm.byDay.take(14).forEach { (d, v) -> Text("${d.dayOfMonth} ${d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())} ${d.year}: ${money(v)}", style = MaterialTheme.typography.bodySmall) }
+                    if (sm.byDay.size > 14) Text("Showing the latest 14 days.", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        if (mode == "Add") item {
           com.travelmate.app.ui.theme.AppCard(title = "Add expense") {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(enabled = !scanning, onClick = {
@@ -132,6 +182,19 @@ fun ExpensesScreen(
             }
             OutlinedTextField(paidBy, { paidBy = it }, label = { Text("Paid by") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(people, { people = it }, label = { Text("Shared by (comma separated)") }, modifier = Modifier.fillMaxWidth())
+            Text("Which heading?", style = MaterialTheme.typography.bodySmall)
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(headings, key = { "form-led-$it" }) { h ->
+                    androidx.compose.material3.FilterChip(selected = formLedger.equals(h, true), onClick = { formLedger = h }, label = { Text(h) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(newHeading, { newHeading = it.take(com.travelmate.app.logic.Ledgers.MAX_LEN) }, label = { Text("New heading, e.g. Group: Goa trip") }, singleLine = true, modifier = Modifier.weight(1f))
+                TextButton(enabled = newHeading.isNotBlank(), onClick = {
+                    ledgerStore.create(newHeading, headings)?.let { n -> created = ledgerStore.created; formLedger = n; selected = n }
+                    newHeading = ""
+                }) { Text("Add heading") }
+            }
             LabeledCheck(business, { business = it }, "Business expense")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Paid with", style = MaterialTheme.typography.bodySmall)
@@ -149,11 +212,17 @@ fun ExpensesScreen(
                     Splitter.names(people).isEmpty() -> error = "Add at least one person"
                     else -> {
                         error = ""
+                        // a typed new heading counts even if "Add heading" was not tapped; the Business heading always means a business expense
+                        val heading = com.travelmate.app.logic.Ledgers.canonical(newHeading.ifBlank { formLedger }, headings) ?: com.travelmate.app.logic.Ledgers.DEFAULT
+                        if (newHeading.isNotBlank()) { ledgerStore.create(heading, headings); created = ledgerStore.created; formLedger = heading; newHeading = "" }
+                        val isBusiness = business || heading.equals(com.travelmate.app.logic.Ledgers.BUSINESS, true)
                         // copy the form now: it is cleared right below, before the saving coroutine runs
                         val saved = Expense(title = title.trim(), amountMinor = minor, currency = currency,
                             category = com.travelmate.app.logic.Insights.categorize(title).label, paidBy = paidBy.trim().ifEmpty { "Me" },
-                            participants = people, dateMillis = System.currentTimeMillis(), business = business, payment = payment,
-                            homeMinor = com.travelmate.app.logic.Insights.freeze(minor, currency, home, rates), homeCurrency = home)
+                            participants = people, dateMillis = System.currentTimeMillis(), business = isBusiness, payment = payment,
+                            homeMinor = com.travelmate.app.logic.Insights.freeze(minor, currency, home, rates), homeCurrency = home,
+                            ledger = com.travelmate.app.logic.Ledgers.stored(heading))
+                        ledgerStore.last = heading
                         scope.launch { dao.insert(saved) }
                         title = ""; amount = ""
                     }
@@ -161,7 +230,7 @@ fun ExpensesScreen(
             }) { Text("Save") }
           }
         }
-        item {
+        if (mode == "Add") item {
             val ins = com.travelmate.app.logic.Insights
             val settings = com.travelmate.app.logic.Allowance.decode(allowText)
             val today = java.time.LocalDate.now()
@@ -204,7 +273,7 @@ fun ExpensesScreen(
             }
           }
         }
-        item {
+        if (mode == "Add") item {
           val transfers = Splitter.settle(items)
           com.travelmate.app.ui.theme.AppCard(title = "Who pays whom") {
             if (transfers.isEmpty()) Text("Everyone is even.")
@@ -216,7 +285,9 @@ fun ExpensesScreen(
                         scope.launch {
                             dao.insert(Expense(title = "${t.from} paid ${t.to} back", amountMinor = t.amountMinor, currency = t.currency,
                                 category = com.travelmate.app.logic.Insights.SETTLEMENT, paidBy = t.from, participants = t.to,
-                                dateMillis = System.currentTimeMillis(), business = false))
+                                dateMillis = System.currentTimeMillis(), business = false,
+                                // the repayment goes under the heading being settled, so it clears that heading's debts and no other
+                                ledger = com.travelmate.app.logic.Ledgers.stored(selected ?: formLedger)))
                         }
                     }) { Text("Mark paid") }
                 }
@@ -224,20 +295,27 @@ fun ExpensesScreen(
           }
         }
         // ---- expense report for whoever reimburses you ----
-        if (items.isNotEmpty()) item {
+        if (mode == "Report") item {
             var period by remember { mutableStateOf(com.travelmate.app.logic.ExpenseReport.Period.MONTH) }
+            var repLedger by remember { mutableStateOf(selected) }
             var businessOnly by remember { mutableStateOf(true) }
             var reportMsg by remember { mutableStateOf("") }
             val nowMs = System.currentTimeMillis()
-            val rep = remember(items, period, businessOnly, home) {
-                com.travelmate.app.logic.ExpenseReport.build(items, com.travelmate.app.logic.ExpenseReport.start(period, nowMs), nowMs + 86_400_000L, businessOnly, home)
+            val rep = remember(allItems, period, businessOnly, home, repLedger) {
+                com.travelmate.app.logic.ExpenseReport.build(allItems, com.travelmate.app.logic.ExpenseReport.start(period, nowMs), nowMs + 86_400_000L, businessOnly, home, repLedger)
             }
             // how many expenses the period holds in all, so an empty "business only" report can say why it is empty
-            val everyKind = remember(items, period, home) {
-                com.travelmate.app.logic.ExpenseReport.build(items, com.travelmate.app.logic.ExpenseReport.start(period, nowMs), nowMs + 86_400_000L, false, home).lines.size
+            val everyKind = remember(allItems, period, home, repLedger) {
+                com.travelmate.app.logic.ExpenseReport.build(allItems, com.travelmate.app.logic.ExpenseReport.start(period, nowMs), nowMs + 86_400_000L, false, home, repLedger).lines.size
             }
-            com.travelmate.app.ui.theme.AppCard(title = "Expense report") {
-                com.travelmate.app.ui.theme.HintText("A tidy list for your employer or accountant, with totals in $home. Share it as a PDF or a spreadsheet file.")
+            com.travelmate.app.ui.theme.AppCard(title = "Build report") {
+                com.travelmate.app.ui.theme.HintText("Choose the heading and the period. The report below updates as you choose. Then save it as a PDF or a spreadsheet file, or send it to your employer or accountant. Totals are in $home.")
+                Text("Heading", style = MaterialTheme.typography.labelMedium)
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item(key = "rl-all") { androidx.compose.material3.FilterChip(selected = repLedger == null, onClick = { repLedger = null }, label = { Text("All headings") }) }
+                    items(headings, key = { "rl-$it" }) { h -> androidx.compose.material3.FilterChip(selected = repLedger.equals(h, true), onClick = { repLedger = h }, label = { Text(h) }) }
+                }
+                Text("Period", style = MaterialTheme.typography.labelMedium)
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(com.travelmate.app.logic.ExpenseReport.Period.entries.toList(), key = { "rp-${it.name}" }) { p ->
                         androidx.compose.material3.FilterChip(selected = period == p, onClick = { period = p }, label = { Text(p.label) })
@@ -249,6 +327,11 @@ fun ExpensesScreen(
                         if (rep.notConverted.isNotEmpty()) " (plus ${rep.notConverted.entries.joinToString(", ") { "${Splitter.format(it.value)} ${it.key}" }} not converted)" else "",
                     style = MaterialTheme.typography.titleSmall,
                 )
+                if (rep.lines.isNotEmpty()) {
+                    if (!businessOnly) Text("Business ${Splitter.format(rep.businessHomeMinor)} $home  |  Personal ${Splitter.format(rep.totalHomeMinor - rep.businessHomeMinor)} $home", style = MaterialTheme.typography.bodyMedium)
+                    Text("By category", style = MaterialTheme.typography.labelMedium)
+                    rep.byCategory.forEach { (c, v) -> Text("$c: ${Splitter.format(v)} $home", style = MaterialTheme.typography.bodySmall) }
+                }
                 if (rep.lines.isEmpty() && businessOnly && everyKind > 0)
                     Text("No expense in this period is marked \"Business expense\". Untick \"Business expenses only\" to include the $everyKind other${if (everyKind == 1) "" else "s"}, or tick \"Business expense\" when you add one.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 else if (rep.lines.isEmpty() && everyKind == 0) Text("Nothing was spent in this period.", style = MaterialTheme.typography.bodySmall)
@@ -262,22 +345,26 @@ fun ExpensesScreen(
                                 ShareFile.file(ctx, f, "application/pdf", "TravelMate expense report") ?: ""
                             }.getOrElse { "Could not make the report: ${it.message ?: it.javaClass.simpleName}" }
                         }
-                    }) { Text("Share PDF") }
+                    }) { Text("Save / share PDF") }
                     androidx.compose.material3.FilledTonalButton(enabled = rep.lines.isNotEmpty(), onClick = {
-                        reportMsg = ShareFile.text(ctx, "travelmate-expenses.csv", "text/csv", com.travelmate.app.logic.ExpenseReport.csv(rep), "TravelMate expenses") ?: ""
-                    }) { Text("Share spreadsheet (CSV)") }
+                        reportMsg = ShareFile.text(ctx, "travelmate-expenses.csv", "text/csv", com.travelmate.app.logic.ExpenseReport.csv(rep, withHeading = true), "TravelMate expenses") ?: ""
+                    }) { Text("Save / share CSV") }
                 }
                 if (reportMsg.isNotEmpty()) Text(reportMsg, style = MaterialTheme.typography.bodySmall)
+                com.travelmate.app.ui.theme.HintText("Saving opens your phone's share sheet: pick Files, Drive or an email app to keep the file.")
                 com.travelmate.app.ui.theme.HintText("Receipt photos are not kept by TravelMate, so keep the paper receipts.")
             }
         }
-        item { com.travelmate.app.ui.theme.SectionTitle("History") }
-        if (items.isEmpty()) item { com.travelmate.app.ui.theme.HintText("Nothing spent yet.") }
-        items(items, key = { it.id }) { e ->
+        if (mode == "Add") item {
+            com.travelmate.app.ui.theme.SectionTitle("History")
+            com.travelmate.app.ui.theme.HintText("Expenses shared with a group in Groups are kept in that group, separate from these headings.")
+        }
+        if (mode == "Add" && items.isEmpty()) item { com.travelmate.app.ui.theme.HintText(if (selected == null) "Nothing spent yet." else "Nothing under \"$selected\" yet.") }
+        if (mode == "Add") items(items, key = { it.id }) { e ->
             com.travelmate.app.ui.theme.AppCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${e.title}${if (e.business) "  [business]" else ""}${if (e.payment.isNotEmpty()) "  [${e.payment.lowercase()}]" else ""}", style = MaterialTheme.typography.titleSmall)
+                        Text("${e.title}${if (e.business) "  [business]" else ""}${if (e.payment.isNotEmpty()) "  [${e.payment.lowercase()}]" else ""}${if (selected == null) "  {${com.travelmate.app.logic.Ledgers.of(e)}}" else ""}", style = MaterialTheme.typography.titleSmall)
                         Text("${Splitter.format(e.amountMinor)} ${e.currency}" +
                             (approx(e.amountMinor, e.currency)?.let { "  (about $it)" } ?: "") + ", paid by ${e.paidBy}",
                             style = MaterialTheme.typography.bodySmall)

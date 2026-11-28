@@ -1,6 +1,16 @@
 package com.travelmate.app.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +32,7 @@ import com.travelmate.app.logic.CurrencyLogic
 import com.travelmate.app.money.RateStore
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CurrencyScreen(store: RateStore, country: String?) {
     val scope = rememberCoroutineScope()
@@ -31,6 +42,9 @@ fun CurrencyScreen(store: RateStore, country: String?) {
     var amount by remember { mutableStateOf("1000") }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var favs by remember { mutableStateOf(store.favourites) }
+    var pairMsg by remember { mutableStateOf("") }
+    val codes = remember(rates) { com.travelmate.app.logic.CurrencyPairs.codes(rates) }
 
     val value = CurrencyLogic.parseAmount(amount)
     val forward = value?.let { CurrencyLogic.convert(it, local, home, rates) }
@@ -59,10 +73,19 @@ fun CurrencyScreen(store: RateStore, country: String?) {
 
         item {
             com.travelmate.app.ui.theme.AppCard(title = "Convert") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(local, { local = it.uppercase().filter(Char::isLetter).take(3) }, label = { Text("Local") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(home, { home = it.uppercase().filter(Char::isLetter).take(3); if (CurrencyLogic.isCode(home)) store.homeCurrency = home },
-                        label = { Text("Home") }, modifier = Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    CurrencyPicker("From", local, codes, listOf(local, home), Modifier.weight(1f)) { local = it }
+                    TextButton(onClick = { val t = local; local = home; home = t }) { Text("Swap") }
+                    CurrencyPicker("To", home, codes, listOf(local, home), Modifier.weight(1f)) { home = it; store.homeCurrency = it }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    val already = com.travelmate.app.logic.RateTrend.Pair(local, home) in favs
+                    Button(enabled = !already, onClick = {
+                        val r = com.travelmate.app.logic.CurrencyPairs.save(favs, local, home)
+                        if (r.saved) { favs = r.list; store.favourites = r.list }
+                        pairMsg = r.message
+                    }) { Text(if (already) "Pair saved" else "Save pair") }
+                    if (pairMsg.isNotEmpty()) Text(pairMsg, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 }
                 OutlinedTextField(amount, { amount = it }, label = { Text("Amount in $local") }, modifier = Modifier.fillMaxWidth())
                 when {
@@ -77,34 +100,35 @@ fun CurrencyScreen(store: RateStore, country: String?) {
             }
         }
 
-        if (rates.isNotEmpty()) item {
-            var favs by remember { mutableStateOf(store.favourites) }
+        item {
             val hist = remember(favs, rates) { store.history() }
-            val pairNow = com.travelmate.app.logic.RateTrend.Pair(local, home)
             com.travelmate.app.ui.theme.AppCard(title = "Saved pairs") {
-                if (CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home) && local != home && pairNow !in favs)
-                    androidx.compose.material3.OutlinedButton(onClick = { favs = com.travelmate.app.logic.RateTrend.add(favs, pairNow); store.favourites = favs }) { Text("Save $local to $home") }
-                if (favs.isEmpty()) Text("Save the pairs you use most to see them here with how they moved.", style = MaterialTheme.typography.bodySmall)
+                if (favs.isEmpty()) Text("No pairs saved yet. Choose From and To above, then tap Save pair.", style = MaterialTheme.typography.bodySmall)
+                else Text("Tap a pair to use it. Press and hold, or tap Remove, to delete it.", style = MaterialTheme.typography.bodySmall)
+                if (favs.isNotEmpty() && rates.isEmpty()) Text("No rates are saved on this phone yet, so there is no rate to show. Tap Update rates once while online.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 favs.forEach { p ->
                     val one = CurrencyLogic.convert(1.0, p.from, p.to, rates)
                     // tiny values (like dong to dollars) are shown for 10, 100, 1,000... units so they stay readable
                     val unit = com.travelmate.app.logic.RateTrend.unitFor(one)
                     val now1 = one?.times(unit)
-                    val change = com.travelmate.app.logic.RateTrend.changePercent(com.travelmate.app.logic.RateTrend.series(hist, p.from, p.to))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    val series = com.travelmate.app.logic.RateTrend.series(hist, p.from, p.to)
+                    val change = com.travelmate.app.logic.RateTrend.changePercent(series)
+                    Row(Modifier.fillMaxWidth().combinedClickable(onClick = { local = p.from; home = p.to }, onLongClick = { favs = favs - p; store.favourites = favs; pairMsg = "Removed ${p.from} to ${p.to}." }),
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                            Text("${CurrencyLogic.format(unit, p.from)} ${p.from} = ${now1?.let { CurrencyLogic.format(it, p.to) } ?: "?"} ${p.to}", style = MaterialTheme.typography.titleSmall)
+                            Text(if (now1 == null) "${p.from} to ${p.to}: no rate yet" else "${CurrencyLogic.format(unit, p.from)} ${p.from} = ${CurrencyLogic.format(now1, p.to)} ${p.to}", style = MaterialTheme.typography.titleSmall)
                             Text(com.travelmate.app.logic.RateTrend.describeChange(change), style = MaterialTheme.typography.bodySmall)
                         }
-                        androidx.compose.material3.TextButton(onClick = { local = p.from; home = p.to }) { Text("Use") }
-                        androidx.compose.material3.TextButton(onClick = { favs = favs - p; store.favourites = favs }) { Text("Remove") }
+                        if (series.size >= 2) Sparkline(series, Modifier.width(56.dp).height(24.dp))
+                        TextButton(onClick = { local = p.from; home = p.to }) { Text("Use") }
+                        TextButton(onClick = { favs = favs - p; store.favourites = favs; pairMsg = "Removed ${p.from} to ${p.to}." }) { Text("Remove") }
                     }
                 }
             }
         }
 
         if (local == home) item {
-            com.travelmate.app.ui.theme.HintText("Both currencies are $home, so nothing is converted. To see prices in your own money, save your home country on the Home screen (tap Set home), or change the Home box above.")
+            com.travelmate.app.ui.theme.HintText("Both currencies are $home, so nothing is converted. To see prices in your own money, save your home country on the Home screen (tap Set home), or change the To box above.")
         }
         if (rates.isNotEmpty() && CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home)) item {
             com.travelmate.app.ui.theme.AppCard(title = "Quick prices ($local to $home)") {
@@ -141,5 +165,51 @@ fun CurrencyScreen(store: RateStore, country: String?) {
             }
         }
         item { com.travelmate.app.ui.theme.HintText(RateStore.CREDIT) }
+    }
+}
+
+/** A small line of the saved rate over the saved days. Just a shape: no axis, the text beside it gives the percentage. */
+@Composable
+private fun Sparkline(values: List<Double>, modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        val lo = values.min(); val hi = values.max(); val span = (hi - lo).takeIf { it > 0 } ?: 1.0
+        val step = size.width / (values.size - 1)
+        val pts = values.mapIndexed { i, v -> Offset(i * step, (size.height - ((v - lo) / span * size.height)).toFloat()) }
+        pts.zipWithNext().forEach { (a, b) -> drawLine(color, a, b, strokeWidth = 3f) }
+    }
+}
+
+/** A box showing the chosen currency; tapping opens a searchable list of codes and names. */
+@Composable
+private fun CurrencyPicker(label: String, code: String, codes: List<String>, prefer: List<String>, modifier: Modifier, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    OutlinedButton(onClick = { open = true }, modifier = modifier) {
+        Column {
+            Text(label, style = MaterialTheme.typography.labelSmall)
+            Text(code, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+    if (open) {
+        var q by remember { mutableStateOf("") }
+        val shown = remember(q, codes) { com.travelmate.app.logic.CurrencyPairs.search(codes, q, prefer) }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
+            title = { Text("Choose $label currency") },
+            text = {
+                Column {
+                    OutlinedTextField(q, { q = it.take(30) }, label = { Text("Search by code or name, e.g. dong") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    if (shown.isEmpty()) Text("No currency matches.", style = MaterialTheme.typography.bodySmall)
+                    LazyColumn(Modifier.height(280.dp)) {
+                        items(shown, key = { it }) { c ->
+                            TextButton(onClick = { onPick(c); open = false }, modifier = Modifier.fillMaxWidth()) {
+                                Text("$c  ${com.travelmate.app.logic.CurrencyPairs.name(c)}", modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            },
+        )
     }
 }

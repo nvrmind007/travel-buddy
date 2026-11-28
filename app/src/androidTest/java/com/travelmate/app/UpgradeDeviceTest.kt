@@ -48,7 +48,7 @@ class UpgradeDeviceTest {
         val raw = ctx.openOrCreateDatabase(old, Context.MODE_PRIVATE, null)
         creates.filterNot { it.first in setOf("packing_item", "stay") }.forEach { (name, sql) ->
             raw.execSQL(when (name) {
-                "expense" -> without(sql, "payment", "homeMinor", "homeCurrency")
+                "expense" -> without(sql, "payment", "homeMinor", "homeCurrency", "ledger")
                 "event" -> without(sql, "clientId", "placeName", "lat", "lon")
                 "document_item" -> without(sql, "deletedAt")
                 "client" -> without(sql, "tags")
@@ -56,6 +56,7 @@ class UpgradeDeviceTest {
             })
         }
         raw.execSQL("INSERT INTO expense (title,amountMinor,currency,category,paidBy,participants,dateMillis,business) VALUES ('Old lunch',1850,'USD','Food','Me','Me',1000,0)")
+        raw.execSQL("INSERT INTO expense (title,amountMinor,currency,category,paidBy,participants,dateMillis,business) VALUES ('Old client dinner',9000,'USD','Food','Me','Me',1100,1)")
         raw.execSQL("INSERT INTO event (title,timeMillis,notes) VALUES ('Old meeting',2000,'keep me')")
         raw.execSQL("INSERT INTO document_item (type,title,number,holder,expiryDay,notes,photoFile) VALUES ('Passport','Old passport','X1','Me',20000,'','')")
         raw.execSQL("INSERT INTO client (name,company,role,phone,email,notes,metMillis) VALUES ('Old client','Co','','','','n',3000)")
@@ -65,8 +66,12 @@ class UpgradeDeviceTest {
         // 3) open it the way the app does
         val db = Room.databaseBuilder(ctx, AppDb::class.java, old).addMigrations(*AppDb.allMigrations).build()
         try {
-            val e = db.expenses().all().first().single()
+            val all = db.expenses().all().first()
+            val e = all.single { it.title == "Old lunch" }
             assertEquals("Old lunch", e.title); assertEquals("", e.payment); assertNull(e.homeMinor); assertEquals("", e.homeCurrency)
+            // headings: a personal expense stays under the default (empty) heading, a business one moves to "Business"
+            assertEquals("", e.ledger)
+            assertEquals("Business", all.single { it.title == "Old client dinner" }.ledger)
             val ev = db.events().all().first().single()
             assertEquals("keep me", ev.notes); assertNull(ev.clientId); assertNull(ev.placeName); assertNull(ev.lat)
             val d = db.documents().all().first().single()

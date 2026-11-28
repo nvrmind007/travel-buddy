@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledTonalButton
@@ -54,7 +55,10 @@ fun catColor(c: Cat): Color = when (c) {
 @Composable
 fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
     val ctx = LocalContext.current
-    val expenses by dao.all().collectAsState(initial = emptyList())
+    val allExpenses by dao.all().collectAsState(initial = emptyList())
+    // one heading at a time (or all): group expenses live in Groups and are never in these numbers
+    var heading by remember { mutableStateOf<String?>(null) }
+    val expenses = remember(allExpenses, heading) { com.travelmate.app.logic.Ledgers.filter(allExpenses, heading) }
     val home = rates.homeCurrency
     val rateMap = remember(expenses) { rates.rates() }
     val s = remember(expenses, rateMap) { Insights.summarize(expenses, home, rateMap) }
@@ -81,6 +85,14 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Spending insights", "Where the money goes, per day and against budget", com.travelmate.app.ui.theme.PageIcons.Insights) }
+
+        val headingNames = com.travelmate.app.logic.Ledgers.names(allExpenses)
+        if (headingNames.size > 1) item {
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "ih-all") { androidx.compose.material3.FilterChip(selected = heading == null, onClick = { heading = null }, label = { Text("All headings") }) }
+                items(headingNames, key = { "ih-$it" }) { h -> androidx.compose.material3.FilterChip(selected = heading.equals(h, true), onClick = { heading = h }, label = { Text(h) }) }
+            }
+        }
 
         if (expenses.isEmpty()) item {
             AppCard { Text("Add a few expenses and this page turns them into charts: where the money goes, how much per day, and how you are doing against your budget.", style = MaterialTheme.typography.bodyMedium) }
