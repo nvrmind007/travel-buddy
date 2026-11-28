@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,8 +126,8 @@ fun LiveListenScreen(
         text = { Text(notice!!, fontSize = 28.sp, lineHeight = 36.sp) },
     )
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ScreenHeader("Speak", "Listens in the background and translates what people say", PageIcons.Speak)
+    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ScreenHeader("Speak","Listens in the background and translates what people say", PageIcons.Speak)
         if (packs.isEmpty()) {
             AppCard {
                 Text("Talk to people in their own language", style = MaterialTheme.typography.titleMedium)
@@ -176,23 +177,22 @@ fun LiveListenScreen(
         }
 
         // the big box: what people said, in English, newest first
+        // (a plain column, not a nested list: the whole Speak page scrolls, so Past conversations are never squeezed into a few lines)
         Card(
-            Modifier.weight(1f).fillMaxWidth(), shape = MaterialTheme.shapes.large,
+            Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
             val lines = remember(saved) { saved.sortedByDescending { it.timeMillis }.take(40) }
-            LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text("This Speak conversation", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                if (lines.isEmpty()) item {
-                    Text(
-                        if (running) "Listening… what people say will appear here in English." else "Press Start listening. Everything people say near you is translated here, even with the screen off.",
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("This Speak conversation", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (lines.isEmpty()) Text(
+                    if (running) "Listening… what people say will appear here in English." else "Press Start listening. Everything people say near you is translated here, even with the screen off.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                lines.forEach { t ->
+                    androidx.compose.runtime.key(t.id) { ConvLineBubble(com.travelmate.app.data.ConvLine(false, t.original, t.english, t.timeMillis), langName) }
                 }
-                items(lines, key = { it.id }) { t ->
-                    ConvLineBubble(com.travelmate.app.data.ConvLine(false, t.original, t.english, t.timeMillis), langName)
-                }
-                item { PastConversationsCard(com.travelmate.app.data.ConvKind.SPEAK, pastRefresh, ai, gateway, onMessage = { message = it }) }
+                PastConversationsCard(com.travelmate.app.data.ConvKind.SPEAK, pastRefresh, ai, gateway, onMessage = { message = it })
             }
         }
     }
