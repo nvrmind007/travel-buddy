@@ -28,7 +28,7 @@ final class ScreenTourUITests: XCTestCase {
         var seen: [String] = []
         for _ in 0..<8 {
             app.tap()                                   // lets permission pop-ups through
-            for i in 0..<min(app.cells.count, 40) { let l = app.cells.element(boundBy: i).label; if !l.isEmpty && !seen.contains(l) { seen.append(l) } }
+            for i in 0..<min(app.cells.count, 40) { let c = app.cells.element(boundBy: i); guard c.exists else { continue }; let l = c.staticTexts.firstMatch.exists ? c.staticTexts.firstMatch.label : ""; if !l.isEmpty && !seen.contains(l) { seen.append(l) } }
             app.swipeUp()
         }
         for _ in 0..<8 { app.swipeDown() }
