@@ -163,7 +163,7 @@ struct TripView: View {
                     NavigationLink("Packing") { PackingView() }
                     NavigationLink("Time") { TimeView() }
                 }
-                Section { Text("Nearby places are not built on iPhone yet.").font(.footnote).foregroundStyle(.secondary) }
+                Section("Around me") { NavigationLink("Nearby places and sights") { NearbyView() }; NavigationLink("Ask for help") { AssistantView() }; NavigationLink("Country guide") { CountryGuideView() } }
             }.navigationTitle("Trip")
         }
     }
