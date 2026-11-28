@@ -60,6 +60,8 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     var results by remember { mutableStateOf(listOf<Found>()) }
     var pendingFile by remember { mutableStateOf<File?>(null) }
     var typed by remember { mutableStateOf("") }
+    var place by remember { mutableStateOf("") }
+    var savedKeys by remember { mutableStateOf(setOf<String>()) }
     // menu mode: prices in the sign's currency are shown in your home currency, using the rates saved on the phone
     val rateMap = remember(rates) { rates?.rates().orEmpty() }
     val localCur = com.travelmate.app.logic.CurrencyLogic.currencyOf(country)
@@ -159,11 +161,22 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     }) { Icon(Icons.Filled.ContentCopy, null); Text("  Copy all in English") }
                 }
             }
+            item {
+                androidx.compose.material3.OutlinedTextField(place, { place = it.take(80) }, label = { Text("Place for notes (optional), e.g. Hotel Sol restaurant") },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true)
+            }
             items(results) { r ->
                 AppCard {
                     Text(r.english, style = MaterialTheme.typography.titleMedium)
                     Text(r.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp))
+                    val key = r.original + "\u0000" + r.english
+                    TextButton(enabled = key !in savedKeys, onClick = {
+                        val whenText = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date())
+                        val (title, body) = com.travelmate.app.logic.ConvSummary.cameraNote(r.original, r.english, LangData.name(active), whenText, place)
+                        com.travelmate.app.data.NotesStore(ctx).add(title, body, com.travelmate.app.data.NoteKind.CAMERA)
+                        savedKeys = savedKeys + key
+                    }) { Text(if (key in savedKeys) "Saved to Notes (More > Notes)" else "Save to Notes") }
                     if (homeCur != null) {
                         val conv = com.travelmate.app.logic.Prices.convertAll(r.original, localCur, homeCur, rateMap)
                             .ifEmpty { com.travelmate.app.logic.Prices.convertAll(r.english, localCur, homeCur, rateMap) }

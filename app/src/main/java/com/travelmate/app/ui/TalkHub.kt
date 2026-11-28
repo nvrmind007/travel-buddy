@@ -25,6 +25,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +68,11 @@ object ChatView { var tab by mutableStateOf(ChatTab.TYPE) }
  * until you stop it. Everything people say is translated into English in the big box, and the original words are kept beside it.
  */
 @Composable
-fun LiveListenScreen(lang: LangManager, dao: TranscriptDao, onNeedPack: () -> Unit) {
+fun LiveListenScreen(
+    lang: LangManager, dao: TranscriptDao,
+    ai: com.travelmate.app.ai.AiSettings? = null, gateway: com.travelmate.app.ai.AiGateway? = null,
+    onNeedPack: () -> Unit,
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved by dao.all().collectAsState(initial = emptyList())
@@ -97,6 +102,23 @@ fun LiveListenScreen(lang: LangManager, dao: TranscriptDao, onNeedPack: () -> Un
     }
     fun stop() { ctx.startService(Intent(ctx, ConversationService::class.java).setAction(ConversationService.ACTION_STOP)) }
 
+    // Speak keeps its own conversation (the saved lines here are only Speak's). "End conversation" stops listening, files the lines
+    // under Past Speak conversations and offers a summary for Notes.
+    val engine by ConvState.engine.collectAsState()
+    var ended by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
+    var pastRefresh by remember { mutableStateOf(0) }
+    fun endConversation() {
+        if (running) stop()
+        val rows = saved.sortedBy { it.timeMillis }
+        val lines = rows.map { com.travelmate.app.data.ConvLine(false, it.original, it.english, it.timeMillis) }
+        val c = com.travelmate.app.data.ConversationStore(ctx).add(com.travelmate.app.data.ConvKind.SPEAK, active, lines)
+        if (c == null) { message = "Nothing was said yet, so there is nothing to save."; return }
+        scope.launch { rows.forEach { dao.delete(it) } }
+        pastRefresh++
+        ended = c
+    }
+    ended?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { ended = null }) }
+
     if (notice != null) AlertDialog(
         onDismissRequest = { notice = null },
         confirmButton = { TextButton(onClick = { notice = null }) { Text("Close") } },
@@ -120,8 +142,12 @@ fun LiveListenScreen(lang: LangManager, dao: TranscriptDao, onNeedPack: () -> Un
             }
             val offline = com.travelmate.app.speech.SpeechPrefs.useOffline(ctx, active)
             com.travelmate.app.ui.theme.HintText(
-                if (offline) "Understanding $langName with the offline model: no internet needed."
-                else "Understanding $langName with the phone's speech service (it may need internet).",
+                when {
+                    running && engine == "on-device" -> "Understanding $langName with the phone's own speech (works without internet)."
+                    running && engine == "system" -> "Understanding $langName with the phone's online speech service (needs internet)."
+                    offline -> "Understanding $langName with the downloaded offline model: no internet needed."
+                    else -> "Understanding $langName with the phone's speech service. It uses its own offline speech if the phone has it, otherwise the online service (needs internet)."
+                },
             )
             Button(
                 onClick = { if (running) stop() else start() },
@@ -137,8 +163,12 @@ fun LiveListenScreen(lang: LangManager, dao: TranscriptDao, onNeedPack: () -> Un
                 if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
             }
             // why listening stopped by itself (for example no speech service on the phone)
-            if (!running && status.isNotEmpty() && !status.startsWith("Listening") && !status.startsWith("Loading"))
+            if (!running && status.isNotEmpty() && !status.startsWith("Listening") && !status.startsWith("Loading")) {
                 Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                if (status.contains("speech service") || status.contains("speech recognition"))
+                    FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it } }) { Text("Open speech settings") }
+            }
+            EndConversationButton(enabled = running || saved.isNotEmpty(), onClick = { endConversation() })
             if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { scope.launch { notice = runCatching { lang.translate(NOTICE_EN, "en", active) }.getOrElse { "Could not translate: ${it.message}" } } }) {
                 Text("Tell them I am using a translator")
@@ -152,7 +182,7 @@ fun LiveListenScreen(lang: LangManager, dao: TranscriptDao, onNeedPack: () -> Un
         ) {
             val lines = remember(saved) { saved.sortedByDescending { it.timeMillis }.take(40) }
             LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text("Translation", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text("This Speak conversation", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (lines.isEmpty()) item {
                     Text(
                         if (running) "Listening… what people say will appear here in English." else "Press Start listening. Everything people say near you is translated here, even with the screen off.",
@@ -160,13 +190,9 @@ fun LiveListenScreen(lang: LangManager, dao: TranscriptDao, onNeedPack: () -> Un
                     )
                 }
                 items(lines, key = { it.id }) { t ->
-                    val latest = t.id == lines.first().id
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(t.english, style = if (latest) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium)
-                        if (t.original.isNotBlank()) Text(t.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(fmt.format(Date(t.timeMillis)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    ConvLineBubble(com.travelmate.app.data.ConvLine(false, t.original, t.english, t.timeMillis), langName)
                 }
+                item { PastConversationsCard(com.travelmate.app.data.ConvKind.SPEAK, pastRefresh, ai, gateway, onMessage = { message = it }) }
             }
         }
     }

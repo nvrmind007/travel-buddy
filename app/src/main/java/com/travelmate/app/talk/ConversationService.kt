@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
+import com.travelmate.app.logic.SpeechPlan
 import com.travelmate.app.logic.TalkFilter
 import com.travelmate.app.logic.TalkIdle
 import android.speech.RecognitionListener
@@ -86,25 +87,47 @@ class ConversationService : Service() {
         // A downloaded offline model works anywhere, with no internet and no dependence on Google's offline pack.
         if (com.travelmate.app.speech.SpeechPrefs.useOffline(this, code)) { startOffline(); return START_NOT_STICKY }
         if (com.travelmate.app.speech.SpeechPrefs.mode(this) == com.travelmate.app.speech.SpeechPrefs.OFFLINE) {
-            shutdown("No offline speech for this language yet. Download it in Translate > Languages > Offline speech.")
+            shutdown("No offline speech for this language yet. Download it in More > Language packs > Offline speech.")
             return START_NOT_STICKY
         }
 
-        val available = if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
-            recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this); true
-        } else if (SpeechRecognizer.isRecognitionAvailable(this)) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this); true
-        } else false
-        if (!available) { shutdown("No speech recognition on this phone. Install Google's offline speech pack."); return START_NOT_STICKY }
+        plan = SpeechPlan.engines(
+            Build.VERSION.SDK_INT,
+            Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this),
+            SpeechRecognizer.isRecognitionAvailable(this),
+        )
+        planIndex = 0
+        if (plan.isEmpty() || !createRecognizer()) { shutdown(SpeechPlan.NO_SERVICE); return START_NOT_STICKY }
 
-        recognizer!!.setRecognitionListener(listener)
         active = true
         ConvState.running.value = true
-        ConvState.engine.value = "system"
         beginIdleWatch()
         ConvState.status.value = "Listening…"
         listen()
         return START_NOT_STICKY
+    }
+
+    private var plan: List<SpeechPlan.Engine> = emptyList()
+    private var planIndex = 0
+
+    /** Creates the recogniser for the current step of the plan (the online service is the fallback), and tells the screen which one. */
+    private fun createRecognizer(): Boolean {
+        runCatching { recognizer?.destroy() }
+        while (planIndex < plan.size) {
+            val e = plan[planIndex]
+            val r = runCatching {
+                if (e == SpeechPlan.Engine.ON_DEVICE) SpeechRecognizer.createOnDeviceSpeechRecognizer(this) else SpeechRecognizer.createSpeechRecognizer(this)
+            }.getOrNull()
+            if (r != null) {
+                r.setRecognitionListener(listener)
+                recognizer = r
+                ConvState.engine.value = if (e == SpeechPlan.Engine.ON_DEVICE) "on-device" else "system"
+                return true
+            }
+            planIndex++
+        }
+        recognizer = null
+        return false
     }
 
     /** Offline listening: loads the model off the main thread, then turns speech into text on the phone. */
@@ -133,7 +156,7 @@ class ConversationService : Service() {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, plan.getOrNull(planIndex) == SpeechPlan.Engine.ON_DEVICE)
         runCatching { recognizer?.startListening(i) }
     }
 
@@ -152,8 +175,11 @@ class ConversationService : Service() {
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> again(1000)
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
                 SpeechRecognizer.ERROR_SERVER -> { ConvState.status.value = "Speech service unavailable, retrying…"; again(3000) }
-                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ->
-                    shutdown("No offline speech for this language yet. Download it in Translate > Languages > Offline speech, or connect to the internet.")
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                    planIndex++
+                    if (planIndex < plan.size && createRecognizer()) again(150)      // try the normal online service next
+                    else shutdown("The phone's speech service could not understand this language, offline or online. Update the Google app, or get offline speech in More > Language packs.")
+                }
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
                     shutdown("Microphone permission was removed.")
                 else -> again(1000)
