@@ -42,6 +42,11 @@ data class XploreStep(val title: String, val detail: String)
 
 data class XploreService(val title: String, val shortTitle: String, val tagline: String, val steps: List<XploreStep>)
 
+/** Where the guest is and what is next. Every field is optional. Empty ones are left out of messages. */
+data class TripContext(
+    val country: String?, val place: String?, val hotelName: String?, val nextPlanTitle: String?, val nextPlanWhen: String?,
+)
+
 object Xplore {
 
     val founders = listOf(
@@ -183,27 +188,145 @@ object Xplore {
 
     private fun guests(n: Int) = "$n ${if (n == 1) "guest" else "guests"}"
 
+    val budgetLevels = listOf("Comfortable", "Premium", "Ultra-luxury", "Let XPLORE advise")
+    val occasions = listOf("Honeymoon", "Anniversary", "Family holiday", "Friends trip", "Solo", "Business and leisure", "Just exploring")
+
+    /** Longest wa.me text allowed after percent-encoding. Longer links can fail to open. */
+    const val WA_MAX_ENCODED = 1800
+
     data class JourneyRequest(
         val destination: String, val timing: String, val partySize: Int, val mood: String,
         val name: String, val phone: String, val wishes: String,
+        val budget: String = "", val occasion: String = "", val departureCity: String = "",
     )
 
-    fun journeyMessage(req: JourneyRequest, recipient: String = XploreContact.KRISHNA_NAME, memberName: String? = null): String {
-        val lines = listOf(
-            req.name.trim().takeIf { it.isNotEmpty() }?.let { "Name: $it" },
-            req.phone.trim().takeIf { it.isNotEmpty() }?.let { "Phone: $it" },
-            req.destination.trim().takeIf { it.isNotEmpty() }?.let { "Destination: $it" },
-            req.timing.trim().takeIf { it.isNotEmpty() }?.let { "Travel Season: $it" },
-            if (req.partySize > 0) "Party: ${guests(req.partySize)}" else null,
-            req.mood.trim().takeIf { it.isNotEmpty() }?.let { "Experience Mood: $it" },
-            req.wishes.trim().takeIf { it.isNotEmpty() }?.let { "Special Preferences: $it" },
-        ).filterNotNull()
-        return buildString {
-            append("Hello $recipient,\n\nI would like to plan a bespoke journey with XPLORE.\n\n")
-            append(lines.joinToString("\n"))
-            append("\n\nPlease share tailored itinerary options and next steps.\n\n")
-            append(attribution(memberName))
+    /** "Bali, Japan" becomes ["Bali", "Japan"]. Blank parts and repeats (any letter case) are dropped. */
+    fun parseDestinations(text: String?): List<String> {
+        val seen = mutableSetOf<String>()
+        return text.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() && seen.add(it.lowercase()) }
+    }
+
+    fun joinDestinations(list: List<String>): String = parseDestinations(list.joinToString(",")).joinToString(", ")
+
+    /** Adds [d] if it is not there, removes it if it is. Used by the destination chips. */
+    fun toggleDestination(current: String, d: String): String {
+        val list = parseDestinations(current)
+        val has = list.any { it.equals(d, ignoreCase = true) }
+        return joinDestinations(if (has) list.filterNot { it.equals(d, ignoreCase = true) } else list + d)
+    }
+
+    /**
+     * Shortens [wishes] with "..." until the whole message, built by [build], fits [maxEncoded] after percent-encoding.
+     * Only the wishes are cut. Everything else in the message stays.
+     */
+    private fun fitWishes(wishes: String, maxEncoded: Int, build: (String) -> String): String {
+        val full = build(wishes)
+        if (urlEncode(full).length <= maxEncoded) return full
+        var lo = 0
+        var hi = wishes.length
+        while (lo < hi) {
+            val mid = (lo + hi + 1) / 2
+            if (urlEncode(build(wishes.take(mid).trimEnd() + "...")).length <= maxEncoded) lo = mid else hi = mid - 1
         }
+        return build(wishes.take(lo).trimEnd() + "...")
+    }
+
+    fun journeyMessage(
+        req: JourneyRequest, recipient: String = XploreContact.KRISHNA_NAME, memberName: String? = null,
+        maxEncoded: Int = Int.MAX_VALUE,
+    ): String {
+        fun build(wishes: String): String {
+            val lines = listOf(
+                req.name.trim().takeIf { it.isNotEmpty() }?.let { "Name: $it" },
+                req.phone.trim().takeIf { it.isNotEmpty() }?.let { "Phone: $it" },
+                req.destination.trim().takeIf { it.isNotEmpty() }?.let { "Destination: $it" },
+                req.departureCity.trim().takeIf { it.isNotEmpty() }?.let { "Departure City: $it" },
+                req.timing.trim().takeIf { it.isNotEmpty() }?.let { "Travel Season: $it" },
+                if (req.partySize > 0) "Party: ${guests(req.partySize)}" else null,
+                req.occasion.trim().takeIf { it.isNotEmpty() }?.let { "Occasion: $it" },
+                req.budget.trim().takeIf { it.isNotEmpty() }?.let { "Budget Level: $it" },
+                req.mood.trim().takeIf { it.isNotEmpty() }?.let { "Experience Mood: $it" },
+                wishes.trim().takeIf { it.isNotEmpty() }?.let { "Special Preferences: $it" },
+            ).filterNotNull()
+            return buildString {
+                append("Hello $recipient,\n\nI would like to plan a bespoke journey with XPLORE.\n\n")
+                append(lines.joinToString("\n"))
+                append("\n\nPlease share tailored itinerary options and next steps.\n\n")
+                append(attribution(memberName))
+            }
+        }
+        return fitWishes(req.wishes, maxEncoded, ::build)
+    }
+
+    // ---- concierge quick requests ----
+
+    /** One line per known fact, e.g. "Country: Italy". Empty list when nothing is known. */
+    fun tripContextLines(trip: TripContext?): List<String> {
+        if (trip == null) return emptyList()
+        fun v(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
+        val title = v(trip.nextPlanTitle)
+        val whenText = v(trip.nextPlanWhen)
+        return listOfNotNull(
+            v(trip.country)?.let { "Country: $it" },
+            v(trip.place)?.let { "Place: $it" },
+            v(trip.hotelName)?.let { "Hotel: $it" },
+            when {
+                title != null && whenText != null -> "Next plan: $title ($whenText)"
+                title != null -> "Next plan: $title"
+                else -> null
+            },
+        )
+    }
+
+    enum class QuickRequest(val title: String, val hint: String, val toKrishna: Boolean, val ask: String) {
+        CAR("I need a car", "A car and driver", false, "I need a car and driver. Please arrange it for me."),
+        TABLE("Table for tonight", "A restaurant booking", false, "I would like a table for tonight. Please suggest and book a good restaurant."),
+        SURPRISE("Plan a surprise", "A gift or a special moment", true, "I would like to plan a surprise. Please help me design something special."),
+        FLIGHT("Change a flight", "Move or fix a booking", false, "I need to change a flight. Please help me with the options."),
+        EXTEND("Extend my stay", "Stay longer", false, "I would like to extend my stay. Please check what is possible."),
+        HELP("I need help now", "Urgent. Opens a call option too", false, "I need help now. Please call me as soon as you can."),
+    }
+
+    fun quickRequestRecipientName(q: QuickRequest): String = if (q.toKrishna) XploreContact.KRISHNA_NAME else XploreContact.VAIBHAV_NAME
+
+    fun quickRequestWa(q: QuickRequest): String = if (q.toKrishna) XploreContact.KRISHNA_WA else XploreContact.VAIBHAV_WA
+
+    fun quickRequestMessage(q: QuickRequest, trip: TripContext? = null, memberName: String? = null): String {
+        val ctx = tripContextLines(trip)
+        return buildString {
+            append("Hello ${quickRequestRecipientName(q)},\n\n${q.ask}")
+            if (ctx.isNotEmpty()) append("\n\n").append(ctx.joinToString("\n"))
+            append("\n\n").append(attribution(memberName))
+        }
+    }
+
+    // ---- driver name card ----
+
+    fun driverCardTitle(guestName: String?): String {
+        val g = guestName?.trim().orEmpty()
+        return if (g.isEmpty()) "Welcome" else "Welcome $g"
+    }
+
+    /** Name size in sp for the big card. Long names get smaller so they still fit in two or three lines. */
+    fun driverCardNameSizeSp(guestName: String?): Int {
+        val n = guestName?.trim().orEmpty().length
+        return when {
+            n <= 10 -> 64
+            n <= 18 -> 52
+            n <= 28 -> 42
+            n <= 40 -> 34
+            else -> 28
+        }
+    }
+
+    fun driverLine(driverName: String?): String? = driverName?.trim()?.takeIf { it.isNotEmpty() }?.let { "Your driver: $it" }
+
+    /** "tel:" link with digits and a leading plus only, or null when there are no digits. */
+    fun telUri(phone: String?): String? {
+        val p = phone?.trim().orEmpty()
+        val digits = p.filter { it.isDigit() }
+        if (digits.isEmpty()) return null
+        return "tel:" + (if (p.startsWith("+")) "+" else "") + digits
     }
 
     data class ConsultationRequest(val name: String, val phone: String, val destination: String, val timing: String)

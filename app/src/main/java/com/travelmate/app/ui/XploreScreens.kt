@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.travelmate.app.logic.Xplore
 import com.travelmate.app.logic.XploreContact
+import com.travelmate.app.logic.TripContext
+import androidx.compose.foundation.border
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -163,6 +165,24 @@ private fun GoldChips(options: List<String>, selected: String, onPick: (String) 
     }
 }
 
+@Composable
+private fun MultiChips(options: List<String>, selected: List<String>, onToggle: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEach { o ->
+            val on = selected.any { it.equals(o, ignoreCase = true) }
+            FilterChip(
+                selected = on, onClick = { onToggle(o) }, label = { Text(o) },
+                colors = FilterChipDefaults.filterChipColors(
+                    labelColor = XIvory, selectedContainerColor = XGold, selectedLabelColor = XDarkText, containerColor = XCard,
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true, selected = on, borderColor = XGold.copy(alpha = 0.4f), selectedBorderColor = XGold,
+                ),
+            )
+        }
+    }
+}
+
 // ---------- opening apps, always guarded ----------
 
 private fun copyToClipboard(ctx: Context, text: String) {
@@ -195,7 +215,7 @@ private const val PRIVACY_NOTE =
 // ---------- Concierge ----------
 
 @Composable
-fun ConciergeScreen(memberName: String?, isMember: Boolean) {
+fun ConciergeScreen(memberName: String?, isMember: Boolean, trip: TripContext? = null) {
     val ctx = LocalContext.current
     Body {
         Hero(
@@ -203,6 +223,7 @@ fun ConciergeScreen(memberName: String?, isMember: Boolean) {
             if (isMember) "Member priority line. Ask the founders anything about your trip." else XploreContact.RESPONSE_PROMISE,
         )
         if (isMember) Text(XploreContact.RESPONSE_PROMISE + ". " + XploreContact.HOURS_TEXT + ".", color = XMuted, fontSize = 13.sp)
+        QuickRequests(memberName, trip)
         ConciergeAction("WhatsApp Krishna", "${XploreContact.KRISHNA_ROLE}. Trip design and itineraries.") {
             openWhatsApp(ctx, XploreContact.KRISHNA_WA, Xplore.genericMessage(memberName))
         }
@@ -231,6 +252,47 @@ fun ConciergeScreen(memberName: String?, isMember: Boolean) {
 }
 
 @Composable
+private fun QuickRequests(memberName: String?, trip: TripContext?) {
+    val ctx = LocalContext.current
+    var helpOpen by rememberSaveable { mutableStateOf(false) }
+    Eyebrow("Quick requests")
+    Text("One tap opens WhatsApp with the message ready. You press Send.", color = XMuted, fontSize = 13.sp)
+    val all = Xplore.QuickRequest.values().toList()
+    all.chunked(2).forEach { pair ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            pair.forEach { q ->
+                QuickCard(q, Modifier.weight(1f)) {
+                    if (q == Xplore.QuickRequest.HELP) helpOpen = true
+                    openWhatsApp(ctx, Xplore.quickRequestWa(q), Xplore.quickRequestMessage(q, trip, memberName))
+                }
+            }
+            if (pair.size == 1) Box(Modifier.weight(1f))
+        }
+    }
+    if (helpOpen) {
+        XCardBox {
+            Text("Need to speak to someone right now? Call ${XploreContact.VAIBHAV_NAME} directly.", color = XIvory, fontSize = 14.sp)
+            EnquireButton("Call ${XploreContact.VAIBHAV_NAME}") {
+                openOrCopy(ctx, Intent.ACTION_DIAL, Xplore.telUri(XploreContact.VAIBHAV_PHONE).orEmpty(), XploreContact.VAIBHAV_PHONE, "the phone dialer")
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickCard(q: Xplore.QuickRequest, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.heightIn(min = 84.dp).clip(RoundedCornerShape(20.dp)).background(XCard)
+            .border(BorderStroke(1.dp, XGold.copy(alpha = 0.35f)), RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(q.title, color = XGoldBright, fontFamily = XSerif, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        Text(q.hint, color = XMuted, fontSize = 12.sp)
+    }
+}
+
+@Composable
 private fun ConciergeAction(title: String, line: String, onClick: () -> Unit) {
     XCardBox {
         Text(line, color = XMuted, fontSize = 13.sp)
@@ -243,11 +305,17 @@ private fun ConciergeAction(title: String, line: String, onClick: () -> Unit) {
 private const val PREFS = "xplore_private"
 
 @Composable
-fun PlanJourneyScreen(initialDestination: String? = null, memberName: String? = null) {
+fun PlanJourneyScreen(initialDestination: String? = null, memberName: String? = null, initialDestinations: List<String> = emptyList()) {
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var rememberMe by rememberSaveable { mutableStateOf(prefs.getBoolean("remember", false)) }
-    var destination by rememberSaveable { mutableStateOf(initialDestination.orEmpty()) }
+    // One text box holds all places, separated by commas. Chips add or remove a place.
+    var destination by rememberSaveable {
+        mutableStateOf(Xplore.joinDestinations(Xplore.parseDestinations(initialDestination) + initialDestinations))
+    }
+    var budget by rememberSaveable { mutableStateOf("") }
+    var occasion by rememberSaveable { mutableStateOf("") }
+    var departure by rememberSaveable { mutableStateOf("") }
     var timing by rememberSaveable { mutableStateOf("") }
     var party by rememberSaveable { mutableStateOf(2) }
     var mood by rememberSaveable { mutableStateOf("") }
@@ -259,7 +327,7 @@ fun PlanJourneyScreen(initialDestination: String? = null, memberName: String? = 
     var tried by rememberSaveable { mutableStateOf(false) }
     val timings = remember { Xplore.timingOptions(LocalDate.now()) }
 
-    fun request() = Xplore.JourneyRequest(destination, timing, party, mood, name, phone, wishes)
+    fun request() = Xplore.JourneyRequest(destination, timing, party, mood, name, phone, wishes, budget, occasion, departure)
     fun valid() = Xplore.isValidName(name) && Xplore.isValidPhone(phone) && Xplore.isValidDestination(destination) && Xplore.isValidPartySize(party)
     fun saveDetails() {
         prefs.edit().putBoolean("remember", rememberMe).apply {
@@ -269,8 +337,9 @@ fun PlanJourneyScreen(initialDestination: String? = null, memberName: String? = 
 
     Body {
         Hero("Bespoke journeys", "Plan your bespoke journey", "Tell us a little. Krishna and Vaibhav shape the rest, by hand.")
-        XField(destination, { destination = it }, "Where would you like to go?", if (tried) Xplore.destinationProblem(destination) else null)
-        GoldChips(Xplore.destinationSuggestions.take(10), destination) { destination = it }
+        XField(destination, { destination = it }, "Where would you like to go? (separate places with commas)", if (tried) Xplore.destinationProblem(destination) else null)
+        MultiChips(Xplore.destinationSuggestions.take(10), Xplore.parseDestinations(destination)) { destination = Xplore.toggleDestination(destination, it) }
+        XField(departure, { departure = it }, "Departure city (optional)")
         Eyebrow("When")
         GoldChips(timings, timing) { timing = it }
         Eyebrow("Party size")
@@ -282,6 +351,10 @@ fun PlanJourneyScreen(initialDestination: String? = null, memberName: String? = 
         if (tried) Xplore.partyProblem(party)?.let { Text(it, color = XError, fontSize = 12.sp) }
         Eyebrow("Travel mood")
         GoldChips(Xplore.moods, mood) { mood = it }
+        Eyebrow("Occasion (optional)")
+        GoldChips(Xplore.occasions, occasion) { occasion = it }
+        Eyebrow("Budget level (optional)")
+        GoldChips(Xplore.budgetLevels, budget) { budget = it }
         XField(name, { name = it }, "Your name", if (tried) Xplore.nameProblem(name) else null)
         XField(phone, { phone = it }, "Phone / WhatsApp", if (tried) Xplore.phoneProblem(phone) else null, KeyboardType.Phone)
         XField(wishes, { wishes = it }, "Special wishes (optional)", singleLine = false)
@@ -293,7 +366,7 @@ fun PlanJourneyScreen(initialDestination: String? = null, memberName: String? = 
             tried = true
             if (valid()) {
                 saveDetails()
-                openWhatsApp(ctx, XploreContact.KRISHNA_WA, Xplore.journeyMessage(request(), XploreContact.KRISHNA_NAME, memberName))
+                openWhatsApp(ctx, XploreContact.KRISHNA_WA, Xplore.journeyMessage(request(), XploreContact.KRISHNA_NAME, memberName, Xplore.WA_MAX_ENCODED))
             }
         }
         OutlineGoldButton("Send by email instead") {
@@ -314,6 +387,81 @@ private fun StepperButton(sign: String, onClick: () -> Unit) {
         Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(XCard).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(sign, color = XGold, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+}
+
+// ---------- Driver name card ----------
+
+private fun Context.findActivity(): android.app.Activity? {
+    var c: Context? = this
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c
+        c = c.baseContext
+    }
+    return null
+}
+
+/** A big card to hold up at the airport. Keeps the screen on and bright while it is open, then puts things back. */
+@Composable
+fun DriverCardScreen(guestName: String?, driverName: String? = null, driverPhone: String? = null) {
+    val ctx = LocalContext.current
+    var guest by rememberSaveable { mutableStateOf(guestName.orEmpty()) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val window = ctx.findActivity()?.window
+        val oldBrightness = window?.attributes?.screenBrightness ?: -1f
+        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window?.attributes = window?.attributes?.also { it.screenBrightness = 1f }
+        onDispose {
+            window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window?.attributes = window?.attributes?.also { it.screenBrightness = oldBrightness }
+        }
+    }
+
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(XObsidian).padding(12.dp)) {
+        val landscape = maxWidth > maxHeight
+        val nameSp = (Xplore.driverCardNameSizeSp(guest) * (if (landscape) 0.6f else 1f)).toInt()
+        val card: @Composable (Modifier) -> Unit = { m ->
+            Column(
+                m.clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(XHeroGradient))
+                    .border(BorderStroke(2.dp, Brush.horizontalGradient(XGoldGradient)), RoundedCornerShape(28.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("XPLORE", color = XGold, fontFamily = XSerif, fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = 8.sp)
+                Text("LUXURY TRAVEL ATELIER", color = XMuted, fontSize = 10.sp, letterSpacing = 3.sp)
+                androidx.compose.foundation.layout.Spacer(Modifier.size(if (landscape) 8.dp else 24.dp))
+                Text(
+                    Xplore.driverCardTitle(guest), color = XGoldBright, fontFamily = XSerif, fontWeight = FontWeight.SemiBold,
+                    fontSize = nameSp.sp, lineHeight = (nameSp * 1.1f).sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                Xplore.driverLine(driverName)?.let {
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
+                    Text(it, color = XIvory, fontSize = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+        val controls: @Composable (Modifier) -> Unit = { m ->
+            Column(m, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (editing) XField(guest, { guest = it }, "Guest name")
+                OutlineGoldButton(if (editing) "Done" else "Edit name") { editing = !editing }
+                val tel = Xplore.telUri(driverPhone)
+                if (tel != null) EnquireButton("Call your driver") { openOrCopy(ctx, Intent.ACTION_DIAL, tel, driverPhone.orEmpty(), "the phone dialer") }
+                Text("Screen stays on and bright while this card is open.", color = XMuted, fontSize = 11.sp)
+            }
+        }
+        if (landscape) {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                card(Modifier.weight(1.6f).fillMaxSize())
+                controls(Modifier.weight(1f))
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                card(Modifier.weight(1f).fillMaxWidth())
+                controls(Modifier.fillMaxWidth())
+            }
+        }
+    }
 }
 
 // ---------- Consultation ----------
