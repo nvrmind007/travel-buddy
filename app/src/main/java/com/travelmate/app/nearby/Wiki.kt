@@ -61,6 +61,28 @@ object Wiki {
         } catch (e: com.travelmate.app.ai.AiException) { throw NearbyException("No internet connection, or Wikipedia could not be reached.") }
     }
 
+    /** One request: the first three sentences of one named article (a place's own "wikipedia" tag). Only the article title is sent, not the user's position. */
+    fun summaryUrl(lang: String, title: String): String =
+        "https://$lang.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3&redirects=1&titles=" +
+            URLEncoder.encode(title, "UTF-8") + "&format=json&formatversion=2"
+
+    /** The text of the article, or null if the article is missing or has no text. */
+    fun parseSummary(json: String): String? {
+        val root = try { JSONObject(json) } catch (e: JSONException) { throw NearbyException("Wikipedia sent a reply the app could not read.") }
+        val p = root.optJSONObject("query")?.optJSONArray("pages")?.optJSONObject(0) ?: return null
+        if (p.optBoolean("missing")) return null
+        return p.optString("extract").trim().takeIf { it.isNotEmpty() }?.take(500)
+    }
+
+    /** Fetches the summary for a place's wikipedia tag such as "en:Hoan Kiem Lake". Same User-Agent as the rest; called only when the user taps. */
+    suspend fun fetchSummary(lang: String, title: String): String? = withContext(Dispatchers.IO) {
+        try {
+            val r = Http.call("GET", summaryUrl(lang, title), mapOf("User-Agent" to "TravelMate/0.7 (Android; offline travel app)", "Accept" to "application/json"), null, 15_000)
+            if (r.status !in 200..299) throw NearbyException("Wikipedia answered ${r.status}. Try again later.")
+            parseSummary(r.body)
+        } catch (e: com.travelmate.app.ai.AiException) { throw NearbyException("No internet connection, or Wikipedia could not be reached.") }
+    }
+
     /** Opens the article in the browser or the Wikipedia app. */
     fun pageUrl(p: WikiPlace, lang: String = "en") = "https://$lang.wikipedia.org/?curid=${p.pageId}"
 
