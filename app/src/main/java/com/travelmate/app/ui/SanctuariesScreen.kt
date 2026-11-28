@@ -73,13 +73,13 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 // The gold and obsidian look of the XPLORE website. These match ui.theme.Brand; they are kept here so this file stands alone.
-private val Obsidian = Color(0xFF0B0B0D)
-private val Gold = Color(0xFFC9A24B)
-private val GoldBright = Color(0xFFE6C677)
-private val Ivory = Color(0xFFF4EEDF)
-private val CardColor = Color(0xFF16161A)
+private val Obsidian = Color(0xFF08080A)
+private val Gold = Color(0xFFD8B768)
+private val GoldBright = Color(0xFFFAECC8)
+private val Ivory = Color(0xFFF4F2EC)
+private val CardColor = Color(0xFF121217)
 private val InkOnGold = Color(0xFF1A1405)
-private val Display = FontFamily.Serif
+private val Display = com.travelmate.app.ui.theme.Brand.Display
 private val GoldGradient = Brush.horizontalGradient(listOf(Gold, GoldBright))
 private val FallbackGradient = Brush.linearGradient(listOf(Color(0xFF3A2E12), Color(0xFF1B1608), Color(0xFF0B0B0D)))
 

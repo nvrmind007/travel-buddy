@@ -66,7 +66,7 @@ private val XMuted = Color(0xFFC9C3B3)
 private val XDarkText = Color(0xFF1A1405)
 private val XGoldGradient = listOf(Color(0xFFE8CC88), Color(0xFFD8B768), Color(0xFFB88A2E))
 private val XHeroGradient = listOf(Color(0xFF3A2F14), Color(0xFF1B160C), Color(0xFF0B0B0E))
-private val XSerif = FontFamily.Serif
+private val XSerif = com.travelmate.app.ui.theme.Brand.Display
 private val XError = Color(0xFFFF8A80)
 
 // ---------- small shared pieces ----------

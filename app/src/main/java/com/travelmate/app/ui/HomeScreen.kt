@@ -395,7 +395,10 @@ fun HomeScreen(
                     Button(onClick = { onOpen("More", "PlanJourney") }, modifier = Modifier.weight(1f)) { Text("Plan my journey") }
                     FilledTonalButton(onClick = { onOpen("More", "Concierge") }, modifier = Modifier.weight(1f)) { Text("Concierge") }
                 }
-                if (!member) TextButton(onClick = { onOpen("More", "Membership") }) { Text("See what Members get") }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { onOpen("More", "Sanctuaries") }) { Text("Explore sanctuaries") }
+                    if (!member) TextButton(onClick = { onOpen("More", "Membership") }) { Text("What Members get") }
+                }
             }
         }
 

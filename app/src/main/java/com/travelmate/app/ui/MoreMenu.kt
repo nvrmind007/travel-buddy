@@ -35,6 +35,8 @@ data class MoreItem(val sub: String, val title: String, val hint: String, val ic
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
         "XPLORE" to listOf(
+            MoreItem("Sanctuaries", "Sanctuaries", "XPLORE's handpicked destinations around the world", Icons.Filled.TravelExplore),
+            MoreItem("Seasons", "Where to go this month", "The best places for every month", Icons.Filled.EventAvailable),
             MoreItem("Concierge", "Talk to your concierge", "WhatsApp, call or email the XPLORE founders", Icons.Filled.SupportAgent),
             MoreItem("PlanJourney", "Plan your journey", "Tell XPLORE your dream trip, we design it for you", Icons.Filled.TravelExplore),
             MoreItem("Consult", "Book a consultation", "A private hour with the founders", Icons.Filled.EventAvailable),

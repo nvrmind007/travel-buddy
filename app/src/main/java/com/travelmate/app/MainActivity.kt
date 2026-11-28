@@ -253,6 +253,8 @@ class MainActivity : FragmentActivity() {
         val isMember = tier == com.travelmate.app.logic.Tier.MEMBER
         val memberName = if (isMember) entitlements.memberName() else null
         var journeyDest by remember { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
+        var sanctuaryId by remember { mutableStateOf<String?>(null) }           // a destination to open straight away in Sanctuaries
+        var plannerIso by remember { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
 
         // The decoy offers only features that cannot touch real data.
         val groups = remember(decoy) {
@@ -400,6 +402,7 @@ class MainActivity : FragmentActivity() {
                     com.travelmate.app.ui.SearchScreen(db, ::open)
                 } else {
                     if (inMore && moreDetail != null) TextButton(onClick = { moreDetail = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  More") }
+                    androidx.compose.runtime.LaunchedEffect(page) { if (page != "Sanctuaries") sanctuaryId = null; if (page != "Planner") plannerIso = null; if (page != "PlanJourney") journeyDest = null }
                     // Member-only pages show a friendly "member benefit" card to Explorers, never a dead end. Safety pages are never gated.
                     val gated: @Composable (com.travelmate.app.logic.Feature, @Composable () -> Unit) -> Unit = { f, c ->
                         com.travelmate.app.ui.MemberGate(f, if (decoy) com.travelmate.app.logic.Tier.MEMBER else tier, { open("More", "Membership") }, c)
@@ -414,7 +417,7 @@ class MainActivity : FragmentActivity() {
                         "Languages" -> TranslateScreen(lang)
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)
                         "Guide" -> GuideScreen(aiSettings, gateway, country, db.events()) { open("More", "Settings") }
-                        "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
+                        "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
                         "Notes" -> gated(com.travelmate.app.logic.Feature.NOTES) { com.travelmate.app.ui.NotesScreen() }
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
@@ -440,6 +443,8 @@ class MainActivity : FragmentActivity() {
                         "Privacy" -> com.travelmate.app.ui.StorageScreen(pins, aiSettings)
                         "Settings" -> SettingsScreen(aiSettings, gateway)
                         "Group" -> gated(com.travelmate.app.logic.Feature.TRAVEL_GROUPS) { com.travelmate.app.ui.GroupScreen(db, ::open) }
+                        "Sanctuaries" -> com.travelmate.app.ui.SanctuariesScreen(onEnquire = { name -> journeyDest = name; open("More", "PlanJourney") }, onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, isMember = isMember, initialId = sanctuaryId)
+                        "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> sanctuaryId = id; open("More", "Sanctuaries") }
                         "Concierge" -> com.travelmate.app.ui.ConciergeScreen(memberName, isMember)
                         "PlanJourney" -> com.travelmate.app.ui.PlanJourneyScreen(journeyDest, memberName)
                         "Consult" -> com.travelmate.app.ui.ConsultationScreen(memberName)

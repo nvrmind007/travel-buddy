@@ -157,7 +157,7 @@ fun MembershipScreen(onContact: () -> Unit, onOpenGuide: () -> Unit = {}, onChan
                 }
                 Text(
                     if (member != null) member.payload.name else "Explorer",
-                    color = GoldBright, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, // parent: swap to Brand.Display once merged
+                    color = GoldBright, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = com.travelmate.app.ui.theme.Brand.Display, // parent: swap to Brand.Display once merged
                 )
                 Text(
                     when {
