@@ -10,7 +10,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
     entities = [Expense::class, Event::class, VaultItem::class, Transcript::class, EmergencyContact::class, DocumentItem::class, Pin::class, AiCacheEntry::class, Place::class, Crumb::class, MedicalCard::class, Client::class, PackingItem::class, Stay::class, Profile::class, TravelGroup::class, GroupMemberRow::class, GroupExpenseRow::class, GroupNoticeRow::class],
-    version = 13,
+    version = 14,
     exportSchema = false,
 )
 abstract class AppDb : RoomDatabase() {
@@ -145,16 +145,24 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Expense headings: one new text column. Existing expenses marked as business go under "Business"; the rest stay empty, which means "Personal". */
+        internal val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `expense` ADD COLUMN `ledger` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("UPDATE `expense` SET `ledger` = 'Business' WHERE `business` = 1")
+            }
+        }
+
         /** Every upgrade step, in one place so the app and the upgrade test use exactly the same list. */
         internal val allMigrations: Array<Migration>
-            get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+            get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
 
         /** The decoy opens with a few ordinary entries so it does not look suspiciously empty. */
         private val seedDecoy = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 val now = System.currentTimeMillis()
-                db.execSQL("INSERT INTO expense (title,amountMinor,currency,category,paidBy,participants,dateMillis,business,payment,homeCurrency) VALUES ('Airport taxi',1200,'USD','General','Me','Me',${now - 86_400_000L},0,'','')")
-                db.execSQL("INSERT INTO expense (title,amountMinor,currency,category,paidBy,participants,dateMillis,business,payment,homeCurrency) VALUES ('Lunch',1850,'USD','General','Me','Me',${now - 7_200_000L},0,'','')")
+                db.execSQL("INSERT INTO expense (title,amountMinor,currency,category,paidBy,participants,dateMillis,business,payment,homeCurrency,ledger) VALUES ('Airport taxi',1200,'USD','General','Me','Me',${now - 86_400_000L},0,'','','')")
+                db.execSQL("INSERT INTO expense (title,amountMinor,currency,category,paidBy,participants,dateMillis,business,payment,homeCurrency,ledger) VALUES ('Lunch',1850,'USD','General','Me','Me',${now - 7_200_000L},0,'','','')")
                 db.execSQL("INSERT INTO event (title,timeMillis,notes) VALUES ('Check out of hotel',${now + 86_400_000L},'')")
                 db.execSQL("INSERT INTO vault_item (title,username,secret,notes) VALUES ('Hotel Wi-Fi','guest','welcome2024','')")
             }
@@ -222,7 +230,7 @@ abstract class AppDb : RoomDatabase() {
             DbKey.forget(app, DocStore.REAL_KEY)
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
             // trip details (country, mode, budget, hotel-related prefs) and saved holiday lists go too
-            listOf("tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
+            listOf("tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
         }
     }
 }

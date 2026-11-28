@@ -112,7 +112,7 @@ object Backup {
                 a.put(JSONObject().put("id", it.id).put("title", it.title).put("amountMinor", it.amountMinor)
                     .put("currency", it.currency).put("category", it.category).put("paidBy", it.paidBy)
                     .put("participants", it.participants).put("dateMillis", it.dateMillis).put("business", it.business)
-                    .put("payment", it.payment).put("homeMinor", it.homeMinor ?: JSONObject.NULL).put("homeCurrency", it.homeCurrency))
+                    .put("payment", it.payment).put("homeMinor", it.homeMinor ?: JSONObject.NULL).put("homeCurrency", it.homeCurrency).put("ledger", it.ledger))
             }
         })
         j.put("events", JSONArray().also { a ->
@@ -196,7 +196,9 @@ object Backup {
             Expense(it.getLong("id"), it.getString("title"), it.getLong("amountMinor"), it.getString("currency"),
                 it.getString("category"), it.getString("paidBy"), it.getString("participants"),
                 it.getLong("dateMillis"), it.getBoolean("business"),
-                it.optString("payment", ""), if (it.isNull("homeMinor")) null else it.getLong("homeMinor"), it.optString("homeCurrency", ""))
+                it.optString("payment", ""), if (it.isNull("homeMinor")) null else it.getLong("homeMinor"), it.optString("homeCurrency", ""),
+                // older backups have no headings: business expenses go under "Business" as the upgrade does, the rest under the default
+                it.optString("ledger", if (it.getBoolean("business")) "Business" else ""))
         }
         val events = j.getJSONArray("events").mapObjects {
             Event(it.getLong("id"), it.getString("title"), it.getLong("timeMillis"), it.getString("notes"), if (it.isNull("clientId")) null else it.getLong("clientId"),
