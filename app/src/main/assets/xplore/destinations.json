@@ -1,6 +1,7 @@
 [
  {
   "id": "paris",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Paris",
   "city": "Paris",
   "region": "Île-de-France",
@@ -23,6 +24,7 @@
  },
  {
   "id": "amalfi-coast",
+  "moods": ["escape", "indulgence", "romance", "culture"],
   "name": "Amalfi Coast",
   "city": "Positano & Ravello",
   "region": "Campania",
@@ -45,6 +47,7 @@
  },
  {
   "id": "swiss-alps",
+  "moods": ["explorer", "escape", "indulgence", "romance", "family"],
   "name": "Swiss Alps",
   "city": "Zermatt & St. Moritz",
   "region": "Valais & Engadin",
@@ -69,6 +72,7 @@
  },
  {
   "id": "spain-barcelona-seville",
+  "moods": ["escape", "indulgence", "romance", "culture"],
   "name": "Barcelona & Royal Seville",
   "city": "Barcelona, Seville & Mallorca",
   "region": "Catalonia, Andalusia & Balearics",
@@ -91,6 +95,7 @@
  },
  {
   "id": "maldives-private-atolls",
+  "moods": ["escape", "indulgence", "romance"],
   "name": "Maldives Private Atolls",
   "city": "Baa Atoll & Noonu Atoll",
   "region": "Indian Ocean Coral Archipelago",
@@ -113,6 +118,7 @@
  },
  {
   "id": "ubud-royal-palace-bali",
+  "moods": ["escape", "indulgence", "romance", "culture"],
   "name": "Ubud Royal Palace, Bali",
   "city": "Ubud, Bali",
   "region": "Gianyar Highlands",
@@ -136,6 +142,7 @@
  },
  {
   "id": "imperial-city-hue",
+  "moods": ["explorer", "romance", "culture"],
   "name": "Imperial City of Hue",
   "city": "Huế",
   "region": "Perfume River Valley, Central Vietnam",
@@ -157,6 +164,7 @@
  },
  {
   "id": "australia-sydney-whitsundays",
+  "moods": ["explorer", "escape", "indulgence", "family"],
   "name": "Sydney & The Whitsundays",
   "city": "Sydney Harbour & Hamilton Island",
   "region": "New South Wales & Great Barrier Reef",
@@ -182,6 +190,7 @@
  },
  {
   "id": "new-zealand-queenstown-fiordland",
+  "moods": ["explorer", "indulgence", "romance", "wild"],
   "name": "Queenstown & Milford Sound",
   "city": "Queenstown, Fiordland & Auckland",
   "region": "Southern Alps & North Island Harbours",
@@ -206,6 +215,7 @@
  },
  {
   "id": "prague",
+  "moods": ["explorer", "romance", "culture"],
   "name": "Prague",
   "city": "Prague",
   "region": "Bohemia",
@@ -228,6 +238,7 @@
  },
  {
   "id": "hallstatt",
+  "moods": ["explorer", "escape", "romance"],
   "name": "Hallstatt",
   "city": "Hallstatt",
   "region": "Salzkammergut",
@@ -252,6 +263,7 @@
  },
  {
   "id": "lake-como",
+  "moods": ["escape", "indulgence", "romance"],
   "name": "Lake Como",
   "city": "Bellagio & Tremezzo",
   "region": "Lombardy",
@@ -275,6 +287,7 @@
  },
  {
   "id": "versailles",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Versailles",
   "city": "Versailles",
   "region": "Île-de-France",
@@ -298,6 +311,7 @@
  },
  {
   "id": "venice",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Venice",
   "city": "Venice",
   "region": "Veneto",
@@ -319,6 +333,7 @@
  },
  {
   "id": "dolomites",
+  "moods": ["explorer", "indulgence", "romance"],
   "name": "Dolomites",
   "city": "Cortina d'Ampezzo",
   "region": "South Tyrol & Trentino",
@@ -343,6 +358,7 @@
  },
  {
   "id": "seychelles",
+  "moods": ["escape", "indulgence", "romance"],
   "name": "Seychelles",
   "city": "Mahé & La Digue",
   "region": "Indian Ocean Archipelago",
@@ -365,6 +381,7 @@
  },
  {
   "id": "kandy-royal-palace",
+  "moods": ["explorer", "indulgence", "culture"],
   "name": "Royal Palace of Kandy",
   "city": "Kandy & Sigiriya",
   "region": "Central Highlands & Cultural Triangle",
@@ -388,6 +405,7 @@
  },
  {
   "id": "grand-palace-bangkok",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "The Grand Palace, Bangkok",
   "city": "Bangkok",
   "region": "Rattanakosin Island, Chao Phraya",
@@ -409,6 +427,7 @@
  },
  {
   "id": "forbidden-city-beijing",
+  "moods": ["explorer", "indulgence", "culture"],
   "name": "The Forbidden City, Beijing",
   "city": "Beijing",
   "region": "Imperial Central Axis, Dongcheng",
@@ -430,6 +449,7 @@
  },
  {
   "id": "kyoto-imperial-palace",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Kyoto Imperial Palace",
   "city": "Kyoto",
   "region": "Kyoto Gyoen, Kamigyo Ward",
@@ -451,6 +471,7 @@
  },
  {
   "id": "national-palace-museum-taipei",
+  "moods": ["explorer", "indulgence", "culture"],
   "name": "National Palace Museum, Taipei",
   "city": "Taipei",
   "region": "Waishuangxi Hills, Shilin",
@@ -474,6 +495,7 @@
  },
  {
   "id": "al-alam-palace-muscat",
+  "moods": ["explorer", "indulgence", "culture"],
   "name": "Al Alam Palace, Muscat",
   "city": "Muscat",
   "region": "Old Muscat Harbour, Gulf of Oman",
@@ -497,6 +519,7 @@
  },
  {
   "id": "bora-bora",
+  "moods": ["escape", "indulgence", "romance"],
   "name": "Bora Bora",
   "city": "Vaitape",
   "region": "Society Islands",
@@ -519,6 +542,7 @@
  },
  {
   "id": "palawan",
+  "moods": ["explorer", "escape", "wild"],
   "name": "Palawan",
   "city": "El Nido & Coron",
   "region": "Mimaropa",
@@ -541,6 +565,7 @@
  },
  {
   "id": "algarve",
+  "moods": ["explorer", "escape", "romance", "family"],
   "name": "Algarve",
   "city": "Lagos & Sagres",
   "region": "Southern Coast",
@@ -564,6 +589,7 @@
  },
  {
   "id": "mauritius",
+  "moods": ["escape", "indulgence", "romance", "family"],
   "name": "Mauritius",
   "city": "Bel Ombre & Grand Baie",
   "region": "Mascarene Islands",
@@ -588,6 +614,7 @@
  },
  {
   "id": "annapurna",
+  "moods": ["explorer", "culture", "wild"],
   "name": "Annapurna",
   "city": "Pokhara",
   "region": "Gandaki Himalayas",
@@ -610,6 +637,7 @@
  },
  {
   "id": "gulmarg",
+  "moods": ["explorer", "romance", "wild"],
   "name": "Gulmarg",
   "city": "Baramulla",
   "region": "Pir Panjal Range, Kashmir",
@@ -634,6 +662,7 @@
  },
  {
   "id": "banff",
+  "moods": ["explorer", "family", "wild"],
   "name": "Banff",
   "city": "Banff & Lake Louise",
   "region": "Alberta Canadian Rockies",
@@ -657,6 +686,7 @@
  },
  {
   "id": "austrian-alps",
+  "moods": ["explorer", "romance", "culture"],
   "name": "Austrian Alps",
   "city": "Kitzbühel & Innsbruck",
   "region": "Tyrol",
@@ -681,6 +711,7 @@
  },
  {
   "id": "udaipur",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Udaipur",
   "city": "Udaipur",
   "region": "Mewar, Rajasthan",
@@ -703,6 +734,7 @@
  },
  {
   "id": "istanbul",
+  "moods": ["explorer", "indulgence", "culture"],
   "name": "Istanbul",
   "city": "Sultanahmet & Bosphorus",
   "region": "Marmara",
@@ -724,6 +756,7 @@
  },
  {
   "id": "kyoto",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Kyoto",
   "city": "Higashiyama & Arashiyama",
   "region": "Kansai",
@@ -745,6 +778,7 @@
  },
  {
   "id": "jaipur",
+  "moods": ["indulgence", "family", "culture"],
   "name": "Jaipur",
   "city": "Jaipur",
   "region": "Rajasthan",
@@ -767,6 +801,7 @@
  },
  {
   "id": "sintra",
+  "moods": ["explorer", "romance", "culture"],
   "name": "Sintra",
   "city": "Sintra",
   "region": "Greater Lisbon",
@@ -790,6 +825,7 @@
  },
  {
   "id": "costa-rica",
+  "moods": ["explorer", "escape", "family", "wild"],
   "name": "Costa Rica",
   "city": "Manuel Antonio & Arenal",
   "region": "Central Pacific & Alajuela",
@@ -811,6 +847,7 @@
  },
  {
   "id": "kerala-backwaters",
+  "moods": ["escape", "indulgence", "romance", "culture"],
   "name": "Kerala Backwaters",
   "city": "Alleppey & Kumarakom",
   "region": "Vembanad Lagoon, Kerala",
@@ -834,6 +871,7 @@
  },
  {
   "id": "amazon-rainforest",
+  "moods": ["explorer", "escape", "wild"],
   "name": "Amazon Rainforest",
   "city": "Manaus & Rio Negro",
   "region": "Amazonas Basin",
@@ -856,6 +894,7 @@
  },
  {
   "id": "raja-ampat",
+  "moods": ["explorer", "escape", "wild"],
   "name": "Raja Ampat",
   "city": "Misool & Waigeo",
   "region": "West Papua Coral Triangle",
@@ -879,6 +918,7 @@
  },
  {
   "id": "iguazu",
+  "moods": ["explorer", "escape", "wild"],
   "name": "Iguazú Region",
   "city": "Puerto Iguazú & Foz do Iguaçu",
   "region": "Misiones & Paraná",
@@ -901,6 +941,7 @@
  },
  {
   "id": "borneo",
+  "moods": ["explorer", "wild"],
   "name": "Borneo",
   "city": "Sabah & Danum Valley",
   "region": "East Malaysia",
@@ -925,6 +966,7 @@
  },
  {
   "id": "wadi-rum",
+  "moods": ["explorer", "romance", "wild"],
   "name": "Wadi Rum",
   "city": "Wadi Rum Village",
   "region": "Southern Desert",
@@ -947,6 +989,7 @@
  },
  {
   "id": "namib-desert",
+  "moods": ["explorer", "escape", "wild"],
   "name": "Namib Desert",
   "city": "Sossusvlei",
   "region": "Hardap & Namib-Naukluft",
@@ -969,6 +1012,7 @@
  },
  {
   "id": "sahara-desert",
+  "moods": ["explorer", "romance", "culture"],
   "name": "Sahara Desert",
   "city": "Merzouga & Erg Chebbi",
   "region": "Drâa-Tafilalet",
@@ -992,6 +1036,7 @@
  },
  {
   "id": "wahiba-sands",
+  "moods": ["explorer", "escape", "romance"],
   "name": "Wahiba Sands",
   "city": "Bidiyah",
   "region": "Ash Sharqiyah",
@@ -1015,6 +1060,7 @@
  },
  {
   "id": "atacama-desert",
+  "moods": ["explorer", "escape", "wild"],
   "name": "Atacama Desert",
   "city": "San Pedro de Atacama",
   "region": "Antofagasta",
@@ -1040,6 +1086,7 @@
  },
  {
   "id": "liwa-desert",
+  "moods": ["escape", "indulgence", "romance"],
   "name": "Liwa Desert",
   "city": "Liwa Oasis",
   "region": "Al Dhafra, Abu Dhabi",
@@ -1061,6 +1108,7 @@
  },
  {
   "id": "bruges",
+  "moods": ["escape", "romance", "culture"],
   "name": "Bruges",
   "city": "Bruges",
   "region": "Flanders",
@@ -1084,6 +1132,7 @@
  },
  {
   "id": "uk-buckingham-windsor",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Buckingham Palace & Windsor Castle",
   "city": "London & Windsor",
   "region": "London & Royal Berkshire",
@@ -1106,6 +1155,7 @@
  },
  {
   "id": "monaco-princes-palace",
+  "moods": ["escape", "indulgence", "romance"],
   "name": "Prince's Palace of Monaco",
   "city": "Monaco-Ville & Monte-Carlo",
   "region": "Le Rocher & Monte-Carlo",
@@ -1129,6 +1179,7 @@
  },
  {
   "id": "greece-rhodes-palace",
+  "moods": ["escape", "romance", "culture"],
   "name": "Palace of the Grand Master & Acropolis",
   "city": "Rhodes Old Town & Athens",
   "region": "Dodecanese & Attica",
@@ -1151,6 +1202,7 @@
  },
  {
   "id": "egypt-abdeen-palace",
+  "moods": ["explorer", "indulgence", "culture"],
   "name": "Abdeen Royal Palace & Karnak",
   "city": "Cairo & Luxor",
   "region": "Cairo Governorate & Upper Egypt",
@@ -1174,6 +1226,7 @@
  },
  {
   "id": "bhutan-punakha-dzong",
+  "moods": ["escape", "indulgence", "culture"],
   "name": "Paro Taktsang & Punakha Dzong",
   "city": "Paro & Punakha",
   "region": "Paro & Punakha Valleys",
@@ -1196,6 +1249,7 @@
  },
  {
   "id": "south-korea-gyeongbokgung",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Gyeongbokgung Palace",
   "city": "Seoul",
   "region": "Jongno-gu, Seoul",
@@ -1218,6 +1272,7 @@
  },
  {
   "id": "netherlands-royal-palace",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Royal Palace of Amsterdam & Het Loo",
   "city": "Amsterdam & Apeldoorn",
   "region": "North Holland & Gelderland",
@@ -1241,6 +1296,7 @@
  },
  {
   "id": "sweden-drottningholm-palace",
+  "moods": ["escape", "romance", "culture"],
   "name": "Drottningholm Palace",
   "city": "Stockholm & Lovön",
   "region": "Stockholm Archipelago",
@@ -1262,6 +1318,7 @@
  },
  {
   "id": "denmark-frederiksborg-castle",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Frederiksborg Castle & Amalienborg",
   "city": "Hillerød & Copenhagen",
   "region": "North Zealand & Capital Region",
@@ -1283,6 +1340,7 @@
  },
  {
   "id": "norway-royal-palace-fjords",
+  "moods": ["explorer", "escape", "culture"],
   "name": "Royal Palace of Oslo & Geirangerfjord",
   "city": "Oslo & Geiranger",
   "region": "Eastern Norway & West Fjords",
@@ -1303,6 +1361,7 @@
  },
  {
   "id": "south-africa-cape-sanctuary",
+  "moods": ["escape", "indulgence", "culture"],
   "name": "Cape Town & Constantia Royal Sanctuaries",
   "city": "Cape Town & Constantia",
   "region": "Western Cape",
@@ -1325,6 +1384,7 @@
  },
  {
   "id": "singapore-raffles-sanctuary",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Raffles Heritage & Istana Sanctuaries",
   "city": "Singapore",
   "region": "Central Area & Orchard",
@@ -1353,6 +1413,7 @@
  },
  {
   "id": "goa-coastal-sanctuary",
+  "moods": ["escape", "indulgence", "culture"],
   "name": "Goa Coastal & Heritage Sanctuaries",
   "city": "Panaji & South Goa",
   "region": "Cabo de Rama & Latin Quarter",
@@ -1375,6 +1436,7 @@
  },
  {
   "id": "iceland-retreat-bessastadir",
+  "moods": ["escape", "indulgence", "culture"],
   "name": "Bessastaðir & Volcanic Retreat",
   "city": "Reykjavik & Grindavík",
   "region": "Capital Region & Reykjanes Peninsula",
@@ -1401,6 +1463,7 @@
  },
  {
   "id": "poland-wawel-royal-castle",
+  "moods": ["indulgence", "romance", "culture"],
   "name": "Wawel Royal Castle & Wilanów Sanctuary",
   "city": "Kraków & Warsaw",
   "region": "Lesser Poland & Royal Vistula",

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
@@ -52,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -67,7 +71,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.travelmate.app.logic.Sanctuaries
+import com.travelmate.app.data.WishlistStore
 import com.travelmate.app.logic.Sanctuary
+import com.travelmate.app.logic.SanctuaryMood
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -95,6 +101,51 @@ private object SanctuaryData {
         }
         if (list.isNotEmpty()) cached = list
         return list
+    }
+}
+
+/** The seven XPLORE travel moods, loaded once per run. */
+private object SanctuaryMoodData {
+    @Volatile private var cached: List<SanctuaryMood>? = null
+    suspend fun get(ctx: Context): List<SanctuaryMood> {
+        cached?.let { return it }
+        val list = withContext(Dispatchers.IO) {
+            runCatching { ctx.applicationContext.assets.open(Sanctuaries.MOODS_ASSET).bufferedReader().use { it.readText() } }.map { Sanctuaries.parseMoods(it) }.getOrDefault(emptyList())
+        }
+        if (list.isNotEmpty()) cached = list
+        return list
+    }
+}
+
+/**
+ * Remembers the last opened place while the app is running, so when the app opens Sanctuaries again
+ * (for example after "Plan this with XPLORE") it returns to that place. Cleared by the in-screen back.
+ */
+object SanctuaryState {
+    @Volatile var lastId: String? = null
+}
+
+/** The hearts, kept in the private [WishlistStore] and shown as Compose state. */
+private class WishState(private val store: WishlistStore) {
+    var ids by mutableStateOf(store.list())
+        private set
+    fun has(id: String) = id in ids
+    fun toggle(id: String) { store.toggle(id); ids = store.list() }
+}
+
+@Composable
+private fun rememberWish(): WishState {
+    val ctx = LocalContext.current
+    return remember { WishState(WishlistStore.get(ctx)) }
+}
+
+@Composable
+private fun HeartButton(on: Boolean, name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(40.dp).clip(CircleShape).background(Color(0x88000000)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(if (on) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (on) "Remove $name from my wishlist" else "Add $name to my wishlist", tint = if (on) Gold else Ivory, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -201,41 +252,55 @@ private val ShadeBottom = Brush.verticalGradient(listOf(Color.Transparent, Color
 @Composable
 fun SanctuariesScreen(
     onEnquire: (destinationName: String) -> Unit,
+    onEnquireMany: (names: List<String>) -> Unit = { names -> onEnquire(names.joinToString(", ")) },
     onOpenPlanner: (iso: String) -> Unit,
     isMember: Boolean = false,
     initialId: String? = null,
 ) {
     val ctx = LocalContext.current
     val all by produceState(emptyList<Sanctuary>()) { value = SanctuaryData.get(ctx) }
-    var selectedId by rememberSaveable { mutableStateOf(initialId) }
+    val moods by produceState(emptyList<SanctuaryMood>()) { value = SanctuaryMoodData.get(ctx) }
+    val wish = rememberWish()
+    // The last opened place comes back when the app opens this screen again (for example after "Plan this with XPLORE").
+    var selectedId by rememberSaveable { mutableStateOf(initialId ?: SanctuaryState.lastId) }
     LaunchedEffect(initialId) { if (initialId != null) selectedId = initialId }
+    LaunchedEffect(selectedId) { SanctuaryState.lastId = selectedId }
     val selected = selectedId?.let { id -> all.firstOrNull { it.id == id } }
-    BackHandler(enabled = selected != null) { selectedId = null }
+    fun back() { selectedId = null; SanctuaryState.lastId = null }
+    BackHandler(enabled = selected != null) { back() }
 
     Box(Modifier.fillMaxSize().background(Obsidian)) {
-        if (selected != null) SanctuaryDetail(selected, onBack = { selectedId = null }, onEnquire = onEnquire, onOpenPlanner = onOpenPlanner)
-        else SanctuaryList(all, onOpen = { selectedId = it.id })
+        if (selected != null) SanctuaryDetail(selected, wish, onBack = { back() }, onEnquire = onEnquire, onOpenPlanner = onOpenPlanner)
+        else SanctuaryList(all, moods, wish, onOpen = { selectedId = it.id }, onEnquireMany = onEnquireMany)
     }
 }
 
 @Composable
-private fun SanctuaryList(all: List<Sanctuary>, onOpen: (Sanctuary) -> Unit) {
+private fun SanctuaryList(all: List<Sanctuary>, moods: List<SanctuaryMood>, wish: WishState, onOpen: (Sanctuary) -> Unit, onEnquireMany: (List<String>) -> Unit) {
+    val ctx = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     var filterName by rememberSaveable { mutableStateOf(Sanctuaries.Filter.ALL.name) }
     var area by rememberSaveable { mutableStateOf("") }
+    var moodId by rememberSaveable { mutableStateOf("") }
+    var onlyWish by rememberSaveable { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
     val month = remember { currentMonth() }
     val filter = Sanctuaries.Filter.valueOf(filterName)
-    val shown = remember(all, query, filterName, area) {
-        var l = Sanctuaries.filter(all, filter, month)
-        if (area.isNotEmpty()) l = Sanctuaries.inContinent(l, area)
-        Sanctuaries.search(l, query)
+    // hearts for places that still exist, in the order they were added
+    val hearted = remember(all, wish.ids) { val known = all.map { it.id }.toSet(); wish.ids.filter { it in known } }
+    val shown = remember(all, query, filterName, area, moodId, onlyWish, hearted) {
+        Sanctuaries.browse(all, filter, month, area, moodId, query, if (onlyWish) hearted else null)
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val mood = moods.firstOrNull { it.id == moodId }
+    val names = remember(all, hearted) { hearted.mapNotNull { id -> Sanctuaries.byId(all, id)?.name } }
+    Box(Modifier.fillMaxSize()) {
+    // imePadding on the list only, so the list stays visible above the keyboard
+    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (hearted.isNotEmpty() && !searching) 88.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 com.travelmate.app.ui.theme.ScreenHeader("Sanctuaries", "Places XPLORE loves, to browse and dream about.")
                 OutlinedTextField(
-                    value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth().onFocusChanged { searching = it.isFocused },
                     placeholder = { Text("Search a place or country", color = Ivory.copy(alpha = 0.5f)) },
                     leadingIcon = { Icon(Icons.Filled.Search, null, tint = Gold) },
                     shape = RoundedCornerShape(50),
@@ -246,11 +311,20 @@ private fun SanctuaryList(all: List<Sanctuary>, onOpen: (Sanctuary) -> Unit) {
                     ),
                 )
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(if (hearted.isEmpty()) "My wishlist" else "My wishlist (${hearted.size})", selected = onlyWish) { onlyWish = !onlyWish }
                     Sanctuaries.Filter.values().forEach { f ->
                         val label = if (f == Sanctuaries.Filter.THIS_MONTH) "Best this month" else f.label
                         Chip(label, selected = area.isEmpty() && filter == f) { filterName = f.name; area = "" }
                     }
                     Sanctuaries.CONTINENTS.forEach { c -> Chip(c, selected = area == c) { area = c; filterName = Sanctuaries.Filter.ALL.name } }
+                }
+                if (moods.isNotEmpty()) {
+                    Text("How do you wish to feel?", color = Gold, fontFamily = Display, fontSize = 15.sp)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Chip("Any mood", selected = moodId.isEmpty()) { moodId = "" }
+                        moods.forEach { m -> Chip(m.label, selected = moodId == m.id) { moodId = if (moodId == m.id) "" else m.id } }
+                    }
+                    if (mood != null && mood.description.isNotBlank()) Text(mood.description, color = Ivory.copy(alpha = 0.75f), fontSize = 14.sp)
                 }
                 Text(
                     if (shown.isEmpty()) "" else if (filter == Sanctuaries.Filter.THIS_MONTH && area.isEmpty()) "${shown.size} places at their best in ${Sanctuaries.monthName(month)}" else if (shown.size == 1) "1 place" else "${shown.size} places",
@@ -261,22 +335,40 @@ private fun SanctuaryList(all: List<Sanctuary>, onOpen: (Sanctuary) -> Unit) {
         if (shown.isEmpty()) {
             item {
                 Text(
-                    if (all.isEmpty()) "Loading the places..." else "No place matches that. Try a shorter word, or clear the filter.",
+                    if (all.isEmpty()) "Loading the places..."
+                    else if (onlyWish && hearted.isEmpty()) "Your wishlist is empty. Tap the heart on any place to save it here, then send the list to XPLORE."
+                    else if (onlyWish) "None of your hearted places match these filters. Try clearing the mood or the area."
+                    else "No place matches that. Try a shorter word, or clear the filter.",
                     color = Ivory.copy(alpha = 0.7f), modifier = Modifier.padding(vertical = 24.dp),
                 )
             }
         }
-        items(shown, key = { it.id }) { s -> SanctuaryCard(s, onClick = { onOpen(s) }) }
+        items(shown, key = { it.id }) { s -> SanctuaryCard(s, hearted = wish.has(s.id), onHeart = { wish.toggle(s.id) }, onClick = { onOpen(s) }) }
+        if (hearted.isNotEmpty()) {
+            item {
+                QuietButton("Share my wishlist", onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, Sanctuaries.wishlistShareText(names)) }
+                    ctx.startActivity(Intent.createChooser(send, "Share my wishlist").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                })
+            }
+        }
         item { Spacer(Modifier.height(8.dp)); SanctuaryFooter() }
+    }
+    if (hearted.isNotEmpty() && !searching) {
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Obsidian))).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
+            GoldButton("Send my wishlist to XPLORE (${names.size})", onClick = { onEnquireMany(names) })
+        }
+    }
     }
 }
 
 @Composable
-private fun SanctuaryCard(s: Sanctuary, onClick: () -> Unit) {
+private fun SanctuaryCard(s: Sanctuary, hearted: Boolean, onHeart: () -> Unit, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Box(Modifier.fillMaxWidth().height(200.dp).clip(shape).border(BorderStroke(1.dp, Gold.copy(alpha = 0.25f)), shape).clickable(onClick = onClick)) {
         SanctuaryPhoto(s, widthDp = 360, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(ShadeBottom))
+        HeartButton(hearted, s.name, onHeart, Modifier.align(Alignment.TopEnd).padding(10.dp))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(s.name, color = Ivory, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.tagline, color = Ivory.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -289,7 +381,7 @@ private fun SanctuaryCard(s: Sanctuary, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SanctuaryDetail(s: Sanctuary, onBack: () -> Unit, onEnquire: (String) -> Unit, onOpenPlanner: (String) -> Unit) {
+private fun SanctuaryDetail(s: Sanctuary, wish: WishState, onBack: () -> Unit, onEnquire: (String) -> Unit, onOpenPlanner: (String) -> Unit) {
     val ctx = LocalContext.current
     val month = remember { currentMonth() }
     val iso = Sanctuaries.plannerIso(s)
@@ -300,6 +392,7 @@ private fun SanctuaryDetail(s: Sanctuary, onBack: () -> Unit, onEnquire: (String
             IconButton(onClick = onBack, modifier = Modifier.padding(8.dp).clip(CircleShape).background(Color(0x88000000))) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Ivory)
             }
+            HeartButton(wish.has(s.id), s.name, { wish.toggle(s.id) }, Modifier.align(Alignment.TopEnd).padding(12.dp))
             Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(s.name, color = Ivory, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 36.sp)
                 Text(listOf(s.city, s.country).filter { it.isNotBlank() && it != s.name }.joinToString(", ").ifEmpty { s.country }, color = GoldBright, fontSize = 14.sp)
@@ -307,6 +400,9 @@ private fun SanctuaryDetail(s: Sanctuary, onBack: () -> Unit, onEnquire: (String
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (s.tagline.isNotBlank()) Text(s.tagline, color = Ivory, fontFamily = Display, fontSize = 19.sp, lineHeight = 26.sp)
+            val allMoods by produceState(emptyList<SanctuaryMood>()) { value = SanctuaryMoodData.get(ctx) }
+            val moodLabels = s.moods.mapNotNull { id -> allMoods.firstOrNull { it.id == id }?.label }
+            if (moodLabels.isNotEmpty()) Text(moodLabels.joinToString("  |  "), color = Gold, fontSize = 13.sp)
             Text(s.longDescription.ifBlank { s.description }, color = Ivory.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
 
             Column(
@@ -360,6 +456,7 @@ fun BestPlacesByMonthScreen(onOpenSanctuary: (id: String) -> Unit) {
     val all by produceState(emptyList<Sanctuary>()) { value = SanctuaryData.get(ctx) }
     val now = remember { currentMonth() }
     var month by rememberSaveable { mutableStateOf(now) }
+    val wish = rememberWish()
     val here = remember(all, month) { Sanctuaries.bestIn(all, month) }
     val india = here.filter { it.isIndia }
     val abroad = here.filter { !it.isIndia }
@@ -382,11 +479,11 @@ fun BestPlacesByMonthScreen(onOpenSanctuary: (id: String) -> Unit) {
             }
             if (india.isNotEmpty()) {
                 item(key = "h-india") { Text("India", color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 6.dp)) }
-                items(india, key = { "i-" + it.id }) { s -> SmallPlaceCard(s) { onOpenSanctuary(s.id) } }
+                items(india, key = { "i-" + it.id }) { s -> SmallPlaceCard(s, wish.has(s.id), { wish.toggle(s.id) }) { onOpenSanctuary(s.id) } }
             }
             if (abroad.isNotEmpty()) {
                 item(key = "h-intl") { Text("International", color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 6.dp)) }
-                items(abroad, key = { "w-" + it.id }) { s -> SmallPlaceCard(s) { onOpenSanctuary(s.id) } }
+                items(abroad, key = { "w-" + it.id }) { s -> SmallPlaceCard(s, wish.has(s.id), { wish.toggle(s.id) }) { onOpenSanctuary(s.id) } }
             }
             item { Spacer(Modifier.height(8.dp)); SanctuaryFooter() }
         }
@@ -394,7 +491,7 @@ fun BestPlacesByMonthScreen(onOpenSanctuary: (id: String) -> Unit) {
 }
 
 @Composable
-private fun SmallPlaceCard(s: Sanctuary, onClick: () -> Unit) {
+private fun SmallPlaceCard(s: Sanctuary, hearted: Boolean, onHeart: () -> Unit, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier.fillMaxWidth().clip(shape).background(CardColor).border(BorderStroke(1.dp, Gold.copy(alpha = 0.2f)), shape).clickable(onClick = onClick).padding(8.dp),
@@ -406,5 +503,6 @@ private fun SmallPlaceCard(s: Sanctuary, onClick: () -> Unit) {
             Text(s.country, color = GoldBright, fontSize = 12.sp, maxLines = 1)
             Text("Best: ${Sanctuaries.bestLabel(s)}", color = Ivory.copy(alpha = 0.65f), fontSize = 12.sp, maxLines = 1)
         }
+        HeartButton(hearted, s.name, onHeart)
     }
 }
