@@ -247,6 +247,12 @@ class MainActivity : FragmentActivity() {
         val docStore = remember(decoy) { DocStore(this, decoy) }
         val aiSettings = remember { AiSettings(this) }
         val gateway = remember { AiGateway(this, aiSettings) }
+        // Explorer (free) or Member (XPLORE client). The activation code is checked on the phone every time it is read.
+        val entitlements = remember { com.travelmate.app.data.EntitlementStore(this) }
+        var tier by remember { mutableStateOf(entitlements.tier()) }
+        val isMember = tier == com.travelmate.app.logic.Tier.MEMBER
+        val memberName = if (isMember) entitlements.memberName() else null
+        var journeyDest by remember { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
 
         // The decoy offers only features that cannot touch real data.
         val groups = remember(decoy) {
@@ -394,18 +400,22 @@ class MainActivity : FragmentActivity() {
                     com.travelmate.app.ui.SearchScreen(db, ::open)
                 } else {
                     if (inMore && moreDetail != null) TextButton(onClick = { moreDetail = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  More") }
+                    // Member-only pages show a friendly "member benefit" card to Explorers, never a dead end. Safety pages are never gated.
+                    val gated: @Composable (com.travelmate.app.logic.Feature, @Composable () -> Unit) -> Unit = { f, c ->
+                        com.travelmate.app.ui.MemberGate(f, if (decoy) com.travelmate.app.logic.Tier.MEMBER else tier, { open("More", "Membership") }, c)
+                    }
                     when (page) {
                         "Home" -> HomeScreen(db, lang, rateStore, decoy, country, ::open, maps, aiSettings)
-                        "Speak" -> com.travelmate.app.ui.LiveListenScreen(lang, db.transcripts()) { open("Translate", "Languages") }
-                        "Talk" -> ConversationScreen(lang, db.transcripts(), { open("Translate", "Languages") }, aiSettings, gateway, country,
-                            section = com.travelmate.app.ui.ChatSection.TALK, onGoOther = { com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.HISTORY; open("Translate", "Chat") })
+                        "Speak" -> gated(com.travelmate.app.logic.Feature.SPEAK) { com.travelmate.app.ui.LiveListenScreen(lang, db.transcripts()) { open("More", "Languages") } }
+                        "Talk" -> gated(com.travelmate.app.logic.Feature.TALK) { ConversationScreen(lang, db.transcripts(), { open("More", "Languages") }, aiSettings, gateway, country,
+                            section = com.travelmate.app.ui.ChatSection.TALK, onGoOther = { com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.HISTORY; open("Translate", "Chat") }) }
                         "Chat" -> com.travelmate.app.ui.ChatHub(lang, db.transcripts(), { open("Translate", "Languages") }, aiSettings, gateway, country) { open("Translate", "Talk") }
-                        "Camera" -> CameraScreen(lang, { open("Translate", "Languages") }, rateStore, country)
+                        "Camera" -> gated(com.travelmate.app.logic.Feature.CAMERA_TRANSLATE) { CameraScreen(lang, { open("More", "Languages") }, rateStore, country) }
                         "Languages" -> TranslateScreen(lang)
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)
                         "Guide" -> GuideScreen(aiSettings, gateway, country, db.events()) { open("More", "Settings") }
                         "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
-                        "Notes" -> com.travelmate.app.ui.NotesScreen()
+                        "Notes" -> gated(com.travelmate.app.logic.Feature.NOTES) { com.travelmate.app.ui.NotesScreen() }
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
                         "Back" -> com.travelmate.app.ui.TakeMeBackScreen(db, lang, country, ::open)
@@ -417,7 +427,7 @@ class MainActivity : FragmentActivity() {
                         "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::open)
                         // under More (or the decoy's own tabs)
                         "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur)
-                        "Insights" -> com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore)
+                        "Insights" -> gated(com.travelmate.app.logic.Feature.INSIGHTS) { com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore) }
                         "Currency" -> CurrencyScreen(rateStore, country)
                         "Docs" -> DocumentsScreen(db, docStore)
                         "Essentials" -> com.travelmate.app.ui.EssentialsScreen(country)
@@ -429,7 +439,13 @@ class MainActivity : FragmentActivity() {
                         "Vault" -> VaultScreen(db.vault())
                         "Privacy" -> com.travelmate.app.ui.StorageScreen(pins, aiSettings)
                         "Settings" -> SettingsScreen(aiSettings, gateway)
-                        "Group" -> com.travelmate.app.ui.GroupScreen(db, ::open)
+                        "Group" -> gated(com.travelmate.app.logic.Feature.TRAVEL_GROUPS) { com.travelmate.app.ui.GroupScreen(db, ::open) }
+                        "Concierge" -> com.travelmate.app.ui.ConciergeScreen(memberName, isMember)
+                        "PlanJourney" -> com.travelmate.app.ui.PlanJourneyScreen(journeyDest, memberName)
+                        "Consult" -> com.travelmate.app.ui.ConsultationScreen(memberName)
+                        "Services" -> com.travelmate.app.ui.ServicesScreen { title -> journeyDest = title; open("More", "PlanJourney") }
+                        "About" -> com.travelmate.app.ui.AboutXploreScreen()
+                        "Membership" -> com.travelmate.app.ui.MembershipScreen(onContact = { open("More", "Concierge") }, onChanged = { tier = entitlements.tier() })
                         "MyDetails" -> com.travelmate.app.ui.MyDetailsScreen(db)
                     }
                 }

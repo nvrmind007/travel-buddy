@@ -378,6 +378,27 @@ fun HomeScreen(
             } else QuickAction("Add expense", Icons.Filled.Mic, Modifier.fillMaxWidth()) { onOpen("Money", "Expenses") }
         }
 
+        // ---- XPLORE: one quiet invitation to plan with the atelier, and the membership status ----
+        if (!decoy) item {
+            val tier = remember { com.travelmate.app.data.EntitlementStore(ctx).tier() }
+            val member = tier == com.travelmate.app.logic.Tier.MEMBER
+            com.travelmate.app.ui.theme.AppCard(title = if (member) "Your XPLORE concierge" else "Dreaming of your next journey?") {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_xplore_mark), null, Modifier.size(40.dp))
+                    Text(
+                        if (member) "Priority line to the founders, any time." else "XPLORE designs it for you. Direct founder reply, usually within 4 hours.",
+                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+                    )
+                    com.travelmate.app.ui.TierBadge(tier)
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onOpen("More", "PlanJourney") }, modifier = Modifier.weight(1f)) { Text("Plan my journey") }
+                    FilledTonalButton(onClick = { onOpen("More", "Concierge") }, modifier = Modifier.weight(1f)) { Text("Concierge") }
+                }
+                if (!member) TextButton(onClick = { onOpen("More", "Membership") }) { Text("See what Members get") }
+            }
+        }
+
         if (!loaded) item { Text("Loading your trip…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
         if (loaded) {

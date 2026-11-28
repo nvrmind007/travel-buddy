@@ -11,6 +11,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +34,14 @@ data class MoreItem(val sub: String, val title: String, val hint: String, val ic
 /** What is under the More tab, grouped by what you want to do, so nothing has to be hunted for in a long row of tabs. */
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
+        "XPLORE" to listOf(
+            MoreItem("Concierge", "Talk to your concierge", "WhatsApp, call or email the XPLORE founders", Icons.Filled.SupportAgent),
+            MoreItem("PlanJourney", "Plan your journey", "Tell XPLORE your dream trip, we design it for you", Icons.Filled.TravelExplore),
+            MoreItem("Consult", "Book a consultation", "A private hour with the founders", Icons.Filled.EventAvailable),
+            MoreItem("Services", "Atelier services", "Villas, flights, visas, safaris and more", Icons.Filled.Diamond),
+            MoreItem("Membership", "Membership", "Explorer or XPLORE Member: see and activate your benefits", Icons.Filled.WorkspacePremium),
+            MoreItem("About", "About XPLORE", "Our story and founders", Icons.Filled.Info),
+        ),
         "Papers and travel info" to listOf(
             MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
             MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", PageIcons.Chat),
