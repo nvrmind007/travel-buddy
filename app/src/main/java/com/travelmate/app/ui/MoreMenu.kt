@@ -28,11 +28,6 @@ data class MoreItem(val sub: String, val title: String, val hint: String, val ic
 /** What is under the More tab, grouped by what you want to do, so nothing has to be hunted for in a long row of tabs. */
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
-        "Money" to listOf(
-            MoreItem("Expenses", "Expenses", "Add and split what you spend", PageIcons.Expenses),
-            MoreItem("Insights", "Insights", "Where the money goes, per day and per person", PageIcons.Insights),
-            MoreItem("Currency", "Currency", "Convert, saved pairs and rate trend", PageIcons.Currency),
-        ),
         "Papers and travel info" to listOf(
             MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
             MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", PageIcons.Chat),
@@ -41,9 +36,6 @@ object MoreMenuData {
             MoreItem("Time", "Time and calls", "Home time, other cities, jet lag", PageIcons.Time),
             MoreItem("Intel", "Destination facts", "Holidays and local facts, with their source", PageIcons.Intel),
             MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
-        ),
-        "Travelling together" to listOf(
-            MoreItem("Group", "Travel group", "Share expenses and notices with friends and family", PageIcons.Group),
         ),
         "Safety" to listOf(
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),

@@ -258,6 +258,7 @@ class MainActivity : FragmentActivity() {
             ) else listOf(
                 Group("Home", Icons.Filled.Home, listOf("Home")),
                 // Phrases now live inside Chat, the taxi card inside Back, Search is the icon on the dashboard, and More is a menu page.
+                Group("Money", Icons.Filled.AccountBalanceWallet, listOf("Expenses", "Group", "Currency", "Insights")),
                 Group("Translate", Icons.Filled.Translate, listOf("Speak", "Talk", "Chat", "Camera")),
                 Group("AI", Icons.Filled.Psychology, listOf("Assistant", "Guide", "Planner")),
                 Group("Trip", Icons.Filled.Explore, listOf("Maps", "Nearby", "Back", "Plan", "Meetings", "Clients", "Ready", "Packing")),
