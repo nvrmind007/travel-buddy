@@ -1,5 +1,6 @@
 # Credits
 
-- Destination photos (Sanctuaries and the seasonal guide) are from Unsplash, taken from xplorejbl.com, and used with the owner's approval. Thirteen of them are the XPLORE site's own images, also used with the owner's approval. They are bundled in `app/src/main/assets/xplore/img/`, resized to 720 px wide.
-- Destination text comes from xplorejbl.com (XPLORE).
-- Fonts: Cormorant Garamond, SIL Open Font License 1.1.
+- Destination photos: Unsplash, used under the Unsplash License (free to use, no permission needed). The destination texts are original to this app and are a general guide only: check before you go.
+- Some destinations have no photo and show the Travel Buddy compass symbol instead.
+- Font: Cormorant Garamond, SIL Open Font License 1.1.
+- Maps data: OpenStreetMap contributors. Rates, weather and Wikipedia text come from their public services when you use those features.

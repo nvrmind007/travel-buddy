@@ -15,7 +15,7 @@ class MemoryWishlistStorage(var text: String? = null) : WishlistStorage {
 }
 
 private class PrefsWishlistStorage(ctx: Context) : WishlistStorage {
-    private val prefs = ctx.applicationContext.getSharedPreferences("sanctuary_wishlist", Context.MODE_PRIVATE)
+    private val prefs = ctx.applicationContext.getSharedPreferences("destination_wishlist", Context.MODE_PRIVATE)
     override fun read() = prefs.getString("ids", null)
     override fun write(text: String) { prefs.edit().putString("ids", text).apply() }
 }

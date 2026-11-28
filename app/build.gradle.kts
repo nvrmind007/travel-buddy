@@ -106,11 +106,6 @@ dependencies {
     // sync with friends' phones nearby over Bluetooth and Wi-Fi, with no internet (Google Nearby Connections)
     implementation("com.google.android.gms:play-services-nearby:19.3.0")
 
-    // XPLORE Cloud (free Spark plan): no analytics, no crashlytics, no google-services plugin. Started by hand from assets/xplore_cloud.json only.
-    implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
-    implementation("com.google.firebase:firebase-firestore")
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-messaging")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")      // the real JSON library for JVM tests (Android's is only a stub there)

@@ -105,8 +105,7 @@ class MainActivity : FragmentActivity() {
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("tm_skip_lock", false) == true) mode = Mode.REAL
         com.travelmate.app.ui.SharedIn.take(intent)
         com.travelmate.app.ui.OpenRequest.take(intent)
-        run { val i = intent; val t = i?.getStringExtra("type"); if (i?.getStringExtra(com.travelmate.app.cloud.CloudSync.EXTRA_OPEN) == "inbox" || t == "inbox" || t == "broadcast" || t == "update") com.travelmate.app.ui.OpenRequest.pending = "More" to "Inbox" }
-        com.travelmate.app.ui.DeepLink.take(intent)
+        com.travelmate.app.ui.TripLink.take(this, intent)
 
         setContent {
             TravelTheme {
@@ -122,8 +121,7 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         com.travelmate.app.ui.SharedIn.take(intent)
         com.travelmate.app.ui.OpenRequest.take(intent)
-        run { val i = intent; val t = i?.getStringExtra("type"); if (i?.getStringExtra(com.travelmate.app.cloud.CloudSync.EXTRA_OPEN) == "inbox" || t == "inbox" || t == "broadcast" || t == "update") com.travelmate.app.ui.OpenRequest.pending = "More" to "Inbox" }
-        com.travelmate.app.ui.DeepLink.take(intent)
+        com.travelmate.app.ui.TripLink.take(this, intent)
     }
 
     /** Lock again whenever the app leaves the screen, and forget what you said in the conversation. */
@@ -253,16 +251,9 @@ class MainActivity : FragmentActivity() {
         val docStore = remember(decoy) { DocStore(this, decoy) }
         val aiSettings = remember { AiSettings(this) }
         val gateway = remember { AiGateway(this, aiSettings) }
-        // Explorer (free) or Member (XPLORE client). The activation code is checked on the phone every time it is read.
-        val entitlements = remember { com.travelmate.app.data.EntitlementStore(this) }
-        var tier by remember { mutableStateOf(entitlements.tier()) }
-        val isMember = tier == com.travelmate.app.logic.Tier.MEMBER
-        val memberName = if (isMember) entitlements.memberName() else null
-        var journeyDest by rememberSaveable { mutableStateOf<String?>(null) }          // the destination or service to pre-fill in "Plan your journey"
-        var sanctuaryId by rememberSaveable { mutableStateOf<String?>(null) }           // a destination to open straight away in Sanctuaries
-        var driverInfo by rememberSaveable { mutableStateOf<Pair<String?, String?>>(null to null) }   // the driver from the imported trip, for the airport name card
+        var destinationId by rememberSaveable { mutableStateOf<String?>(null) }         // a destination to open straight away in Destinations
+        var pickupName by rememberSaveable { mutableStateOf<String?>(null) }            // the traveller name from an imported trip, for the Pickup name card
         var plannerIso by rememberSaveable { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
-        if (!decoy) com.travelmate.app.ui.ActivationLinkDialog(entitlements) { tier = entitlements.tier() }
 
         // The decoy offers only features that cannot touch real data.
         val groups = remember(decoy) {
@@ -312,7 +303,6 @@ class MainActivity : FragmentActivity() {
         }
 
         if (!decoy) LaunchedEffect(Unit) {
-            runCatching { com.travelmate.app.cloud.CloudSync.onAppStart(applicationContext) }          // does nothing for guests or when the cloud is off
             purgeOldTranscripts(applicationContext, db.transcripts())
             gateway.tidy()
             runCatching { com.travelmate.app.logic.Travels.autoLog(db.stays(), lang.currentCountry(), java.time.LocalDate.now().toEpochDay()) }
@@ -411,45 +401,39 @@ class MainActivity : FragmentActivity() {
                     com.travelmate.app.ui.SearchScreen(db, ::open)
                 } else {
                     if (inMore && moreDetail != null) TextButton(onClick = { moreDetail = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  More") }
-                    // A trip link from XPLORE (travelbuddy://trip?code=...) is imported for Members and the result is shown plainly.
-                    // The import is claimed once and runs on the activity's scope, so a re-composition (lock check, rotation) cannot cancel it half way.
-                    val tripLink = com.travelmate.app.ui.DeepLink.pending
-                    if (!decoy && tripLink?.kind == com.travelmate.app.ui.DeepLink.Kind.TRIP) {
-                        LaunchedEffect(tripLink) {
-                            val link = com.travelmate.app.ui.DeepLink.pending ?: return@LaunchedEffect
-                            com.travelmate.app.ui.DeepLink.pending = null
-                            tier = entitlements.tier()                       // read the saved code now, never a stale value
-                            val member = tier == com.travelmate.app.logic.Tier.MEMBER
+                    // A trip that arrived as a link or a shared file is imported once, on the activity's scope, so a re-composition (lock check, rotation) cannot cancel it half way.
+                    val incomingTrip = com.travelmate.app.ui.TripLink.pending
+                    if (!decoy && incomingTrip != null) {
+                        LaunchedEffect(incomingTrip) {
+                            val text = com.travelmate.app.ui.TripLink.pending ?: return@LaunchedEffect
+                            com.travelmate.app.ui.TripLink.pending = null
                             lifecycleScope.launch {
-                                com.travelmate.app.ui.DeepLink.tripNote = com.travelmate.app.ui.importTripText(this@MainActivity, db, link.code, member)
+                                com.travelmate.app.ui.TripLink.note = com.travelmate.app.ui.importTripText(this@MainActivity, db, text)
                             }
                         }
                     }
-                    val tripNote = com.travelmate.app.ui.DeepLink.tripNote
-                    if (tripNote != null) LaunchedEffect(tripNote) { open("More", "Itinerary") }
+                    val tripNote = com.travelmate.app.ui.TripLink.note
+                    if (tripNote != null) LaunchedEffect(tripNote) { open("More", "Trips") }
                     tripNote?.let { msg ->
                         androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { com.travelmate.app.ui.DeepLink.tripNote = null }, title = { Text("Your XPLORE trip") }, text = { Text(msg) },
-                            confirmButton = { TextButton(onClick = { com.travelmate.app.ui.DeepLink.tripNote = null }) { Text("OK") } },
+                            onDismissRequest = { com.travelmate.app.ui.TripLink.note = null }, title = { Text("Your trip") }, text = { Text(msg) },
+                            confirmButton = { TextButton(onClick = { com.travelmate.app.ui.TripLink.note = null }) { Text("OK") } },
                         )
                     }
-                    androidx.compose.runtime.LaunchedEffect(page) { if (page != "Sanctuaries") sanctuaryId = null; if (page != "Planner") plannerIso = null; if (page != "PlanJourney") journeyDest = null }
-                    // Member-only pages show a friendly "member benefit" card to Explorers, never a dead end. Safety pages are never gated.
-                    val gated: @Composable (com.travelmate.app.logic.Feature, @Composable () -> Unit) -> Unit = { f, c ->
-                        com.travelmate.app.ui.MemberGate(f, if (decoy) com.travelmate.app.logic.Tier.MEMBER else tier, { open("More", "Membership") }, c)
-                    }
+                    // the country shown first in the Trip planner after "See a sample itinerary" on a destination
+                    androidx.compose.runtime.LaunchedEffect(page) { if (page != "Planner") plannerIso = null; if (page != "Destinations") destinationId = null; if (page != "PickupCard" && page != "Trips") pickupName = null }
                     when (page) {
                         "Home" -> HomeScreen(db, lang, rateStore, decoy, country, ::open, maps, aiSettings)
-                        "Speak" -> gated(com.travelmate.app.logic.Feature.SPEAK) { com.travelmate.app.ui.LiveListenScreen(lang, db.transcripts()) { open("More", "Languages") } }
-                        "Talk" -> gated(com.travelmate.app.logic.Feature.TALK) { ConversationScreen(lang, db.transcripts(), { open("More", "Languages") }, aiSettings, gateway, country,
-                            section = com.travelmate.app.ui.ChatSection.TALK, onGoOther = { com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.HISTORY; open("Translate", "Chat") }) }
+                        "Speak" -> com.travelmate.app.ui.LiveListenScreen(lang, db.transcripts()) { open("More", "Languages") }
+                        "Talk" -> ConversationScreen(lang, db.transcripts(), { open("More", "Languages") }, aiSettings, gateway, country,
+                            section = com.travelmate.app.ui.ChatSection.TALK, onGoOther = { com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.HISTORY; open("Translate", "Chat") })
                         "Chat" -> com.travelmate.app.ui.ChatHub(lang, db.transcripts(), { open("Translate", "Languages") }, aiSettings, gateway, country) { open("Translate", "Talk") }
-                        "Camera" -> gated(com.travelmate.app.logic.Feature.CAMERA_TRANSLATE) { CameraScreen(lang, { open("More", "Languages") }, rateStore, country) }
+                        "Camera" -> CameraScreen(lang, { open("More", "Languages") }, rateStore, country)
                         "Languages" -> TranslateScreen(lang)
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)
                         "Guide" -> GuideScreen(aiSettings, gateway, country, db.events()) { open("More", "Settings") }
                         "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
-                        "Notes" -> gated(com.travelmate.app.logic.Feature.NOTES) { com.travelmate.app.ui.NotesScreen() }
+                        "Notes" -> com.travelmate.app.ui.NotesScreen()
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
                         "Back" -> com.travelmate.app.ui.TakeMeBackScreen(db, lang, country, ::open)
@@ -461,7 +445,7 @@ class MainActivity : FragmentActivity() {
                         "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::open)
                         // under More (or the decoy's own tabs)
                         "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur)
-                        "Insights" -> gated(com.travelmate.app.logic.Feature.INSIGHTS) { com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore) }
+                        "Insights" -> com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore)
                         "Currency" -> CurrencyScreen(rateStore, country)
                         "Docs" -> DocumentsScreen(db, docStore)
                         "Essentials" -> com.travelmate.app.ui.EssentialsScreen(country)
@@ -473,35 +457,14 @@ class MainActivity : FragmentActivity() {
                         "Vault" -> VaultScreen(db.vault())
                         "Privacy" -> com.travelmate.app.ui.StorageScreen(pins, aiSettings)
                         "Settings" -> SettingsScreen(aiSettings, gateway)
-                        "Group" -> gated(com.travelmate.app.logic.Feature.TRAVEL_GROUPS) { com.travelmate.app.ui.GroupScreen(db, ::open) }
-                        "Sanctuaries" -> com.travelmate.app.ui.SanctuariesScreen(onEnquire = { name -> journeyDest = name; open("More", "PlanJourney") }, onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, isMember = isMember, initialId = sanctuaryId)
-                        "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> sanctuaryId = id; open("More", "Sanctuaries") }
-                        "Inbox" -> com.travelmate.app.ui.InboxScreen(db, isMember, { open("More", "Itinerary") }, { open("More", "Membership") }, { open("More", "Account") })
-                        "Account" -> com.travelmate.app.ui.AccountScreen(onDone = { open("More", "Inbox") }, onSkip = { open("Home", "Home") }, requireAccount = com.travelmate.app.cloud.AccountManager.get(this@MainActivity).requireAccount)
-                        "Concierge" -> {
-                            // what the concierge should know about the trip right now (only what the phone already has)
-                            val evs by db.events().all().collectAsState(initial = emptyList())
-                            val pinList by db.pins().all().collectAsState(initial = emptyList())
-                            val nowMs = System.currentTimeMillis()
-                            val next = evs.filter { it.timeMillis >= nowMs - 30 * 60_000L }.minByOrNull { it.timeMillis }
-                            val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
-                            val ctx = com.travelmate.app.logic.TripContext(
-                                country = country?.let { com.travelmate.app.lang.LangData.countryName(it) }, place = null,
-                                hotelName = pinList.firstOrNull { it.home || it.kind == "hotel" }?.name,
-                                nextPlanTitle = next?.title, nextPlanWhen = next?.let { fmt.format(java.util.Date(it.timeMillis)) },
-                            )
-                            com.travelmate.app.ui.ConciergeScreen(memberName, isMember, ctx)
-                        }
-                        "Itinerary" -> com.travelmate.app.ui.ItineraryScreen(db, isMember, { open("More", "Membership") }, { open("More", "Concierge") }) { name, phone -> driverInfo = name to phone; open("More", "DriverCard") }
-                        "DriverCard" -> {
+                        "Group" -> com.travelmate.app.ui.GroupScreen(db, ::open)
+                        "Destinations" -> com.travelmate.app.ui.DestinationsScreen(onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, initialId = destinationId)
+                        "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> destinationId = id; open("More", "Destinations") }
+                        "Trips" -> com.travelmate.app.ui.MyTripsScreen(db) { name -> pickupName = name; open("More", "PickupCard") }
+                        "PickupCard" -> {
                             val me by db.groups().profile().collectAsState(initial = null)
-                            com.travelmate.app.ui.DriverCardScreen(memberName ?: me?.name, driverInfo.first, driverInfo.second)
+                            com.travelmate.app.ui.PickupCardScreen(pickupName ?: me?.name)
                         }
-                        "PlanJourney" -> com.travelmate.app.ui.PlanJourneyScreen(journeyDest, memberName)
-                        "Consult" -> com.travelmate.app.ui.ConsultationScreen(memberName)
-                        "Services" -> com.travelmate.app.ui.ServicesScreen { title -> journeyDest = title; open("More", "PlanJourney") }
-                        "About" -> com.travelmate.app.ui.AboutXploreScreen()
-                        "Membership" -> com.travelmate.app.ui.MembershipScreen(onContact = { open("More", "Concierge") }, onChanged = { tier = entitlements.tier() })
                         "MyDetails" -> com.travelmate.app.ui.MyDetailsScreen(db)
                     }
                 }

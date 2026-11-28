@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The XPLORE palette, taken from xplorejbl.com: obsidian black, champagne gold, ivory text. */
+/** The Travel Buddy palette: obsidian black, champagne gold, ivory text. */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 object Brand {
     val Obsidian = Color(0xFF08080A)
@@ -42,7 +42,7 @@ object Brand {
     val HeroGradient: List<Color> get() = listOf(Color(0xFF3A2F14), Color(0xFF1B160C), Color(0xFF0B0B0E))
     /** Gold surfaces (the main button, the AI card). */
     val GoldGradient: List<Color> get() = listOf(Color(0xFFE8CC88), Color(0xFFD8B768), Color(0xFFB88A2E))
-    /** Serif display face used on xplorejbl.com (Cormorant Garamond). */
+    /** Serif display face for headings (Cormorant Garamond). */
     val Display: androidx.compose.ui.text.font.FontFamily get() = androidx.compose.ui.text.font.FontFamily(
         androidx.compose.ui.text.font.Font(com.travelmate.app.R.font.cormorant_garamond, FontWeight.Medium,
             variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(500))),
@@ -88,7 +88,7 @@ private val AppShapes = Shapes(
     large = RoundedCornerShape(24.dp),
 )
 
-/** Always the XPLORE look (dark with gold), the same as the company website, whatever the phone's own setting is. */
+/** Always the dark gold look, whatever the phone's own light or dark setting is. */
 @Composable
 fun TravelTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -99,19 +99,18 @@ fun TravelTheme(content: @Composable () -> Unit) {
     )
 }
 
-/** "Made with love from India", with the XPLORE line, shown at the bottom of the main pages. */
+/** The small compass symbol and "Made with love from India", shown at the bottom of the main pages. */
 @Composable
 fun BrandFooter(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.xplore_wordmark), "XPLORE, Journey Beyond Limits", Modifier.size(176.dp, 55.dp),
+            androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(34.dp),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text("Made with", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Favorite, null, tint = Color(0xFFE5484D), modifier = Modifier.size(14.dp))
             Text("from India", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text("Travel Buddy by XPLORE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
     }
 }
 
@@ -194,6 +193,6 @@ fun Pill(text: String, modifier: Modifier = Modifier, color: Color = MaterialThe
     }
 }
 
-/** A thin champagne-gold hairline, the XPLORE signature on cards and panels. */
+/** A thin champagne-gold hairline on cards and panels. */
 @Composable
 internal fun Modifier.androidx_border(): Modifier = this.then(Modifier.border(1.dp, Brand.Gold.copy(alpha = 0.35f), MaterialTheme.shapes.large))

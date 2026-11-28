@@ -1,9 +1,0 @@
-[
- {"id": "explorer", "label": "The Explorer", "description": "Epic alpine journeys and high-altitude discovery."},
- {"id": "escape", "label": "The Escape", "description": "Private islands, ocean retreats and clifftop sanctuaries."},
- {"id": "indulgence", "label": "The Indulgence", "description": "Palatial suites, fine dining and superyachts."},
- {"id": "romance", "label": "The Romance", "description": "Intimate sanctuaries and bespoke honeymoons."},
- {"id": "family", "label": "The Family Edit", "description": "Private villas and easy logistics for all ages."},
- {"id": "culture", "label": "The Cultural Journey", "description": "Ancient palaces, living traditions and insider access."},
- {"id": "wild", "label": "The Wild", "description": "Untamed wilderness, safaris and marine reserves."}
-]

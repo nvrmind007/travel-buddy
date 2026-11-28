@@ -1,45 +1,35 @@
 # Travel Buddy privacy policy (DRAFT)
 
-> Draft written in plain language. It is **not legal advice**. Before the app is published, a lawyer should check it against India's Digital Personal Data Protection Act, 2023, and fill in every [PLACEHOLDER].
+> Draft written in plain language. It is **not legal advice**. Before the app is published, have it checked against the privacy law that applies to you and fill in every [PLACEHOLDER].
 
-**Travel Buddy** is made by **[COMPANY LEGAL NAME]** ("XPLORE", "we"), [REGISTERED ADDRESS], India. Contact: [PRIVACY EMAIL]. Grievance officer: [NAME, EMAIL, PHONE].
+**Travel Buddy** is made by **[OWNER NAME]**. Contact: [CONTACT EMAIL].
 
 ## The short version
-- The app works on your phone first. Your expenses, documents, passwords, notes, maps, translations and chats stay **on your phone**, in an encrypted store. We never receive them.
-- You can use the app **without an account**. An account only adds things that need the internet: trips from XPLORE, news, updates, and member benefits.
-- We do **not** use advertising, trackers or analytics, and we do **not** sell data.
+- The app is **local-first**. Your expenses, documents, passwords, notes, maps, translations and chats stay **on your phone**, in an encrypted store. We never receive them.
+- There are **no accounts**, no cloud sync, no advertising, no trackers and no analytics. We do not sell data.
 
-## What we collect, and why
+## What the app sends over the internet, and only when you use that feature
+| Feature | What is sent | To whom |
+|---|---|---|
+| Exchange rates | A request for current rates (no personal detail) | A public rates service |
+| Language packs and map areas | A download request | The pack or map file host |
+| Nearby places, routes, Wikipedia facts, weather | The area or place you asked about | Public map, Wikipedia and weather services |
+| AI assistant (optional, off until you add your own key) | The text you ask, after personal details are removed | The AI company whose key you entered |
+| Sharing a group file or message | Only what you choose to share | The app you pick (for example WhatsApp or email) |
 
-| When | What | Why | Where it is kept |
-|---|---|---|---|
-| You create an account | Name, email address, optional phone and country, the time you accepted these terms | To know who you are, verify your email, and give member benefits | Our database (Google Firebase) |
-| You turn on "Connect to XPLORE" | A public key made on your phone, a notification address (token), app version | To send you trips and news and to lock trips so only your phone can open them | Our database |
-| XPLORE sends you a trip | The trip, **encrypted** so only your phone can read it | To deliver your itinerary | Our database, as unreadable text, until you accept it |
-| You send an enquiry ("Plan your journey") | What you typed in the form | So XPLORE can reply to you | Opens in WhatsApp or email for you to send. A copy is stored with us only if you agree. |
-| You ask for help | App version and phone model if you choose to include them | To help you | In your message |
+Nothing else leaves your phone unless **you** share or back it up yourself.
 
 ## What we do not collect
-Your location, photos, documents, passport details, expenses, passwords, notes, conversations, translations or contacts. These never leave your phone unless **you** share or back them up yourself.
+Your location, photos, documents, passport details, expenses, passwords, notes, conversations, translations or contacts. Your location is used on the phone only (for maps and Take Me Back) and is not sent to us.
 
-## Who else handles data
-- **Google (Firebase)** stores account and sync data and sends notifications for us.
-- **Cloudflare** runs the small service that sends notifications.
-- **WhatsApp / email** carry a message only when you tap send.
-- **AI service (optional)** only if you add your own key and ask a question: the text you ask goes to that service, after personal details are removed.
-We do not sell or rent your data.
-
-## How long we keep it
-Account and sync data stay until you delete your account or ask us to. Delivered trips can be removed from the cloud once you accept them. You can delete everything in the app: *Account, Delete my account*. [Add the exact retention period for enquiries and records.]
-
-## Your choices and rights
-You can access, correct, download and delete your data, withdraw consent, and complain to our grievance officer. Switching off "Connect to XPLORE" stops all cloud sharing at once. [Describe how to export data.]
+## Your choices
+Everything lives on your phone, so you control it: you can export or delete it in the app, or remove it all by uninstalling. You may also turn off any permission in your phone settings.
 
 ## Children
-Accounts are for people aged 18 or over. For younger travellers, a parent or guardian must create and manage the account. [Confirm the rule with a lawyer.]
+The app does not ask for personal accounts. A parent or guardian should supervise young travellers using it. [Confirm any local age rule.]
 
 ## Security
-Data on your phone is encrypted. Trips are locked end to end. Staff accounts need verified emails and roles, and their actions are logged. No system is perfectly safe; if a data breach affects you, we will tell you and the authorities as the law requires.
+Data on your phone is encrypted, and you can add a PIN or fingerprint lock. No system is perfectly safe; keep a backup of anything important.
 
 ## Changes
-If we change this policy we will tell you in the app before it applies.
+If this policy changes we will say so in the app before it applies. Questions: [CONTACT EMAIL].

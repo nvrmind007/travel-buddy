@@ -8,7 +8,7 @@ Also checked: the GitHub topic travel-platform (booking sites, property listings
 Also checked: the GitHub topic travel-planner (mostly AI agent skills and server web apps; Travel-Mate, Yuntu, TravelMore and jianhao-travel-planner gave the Taxi card, world clock, "plan from real places" and PDF-notes ideas).
 Also checked: the GitHub topics travel-app and travel-application (mostly student projects and design demos; they added only the two small ideas marked "by trip type" and "short note for each place").
 Ideas come from reading the public READMEs of TREK, AdventureLog, TRIP, RoamRadar, Roamarr, PappusTravelPlanner,
-japan-travel-ledger, offline-currency-converter, PathTracker and AI-Map-Concierge. Ideas only: most are GPL/AGPL or proprietary,
+japan-travel-ledger, offline-currency-converter, PathTracker and AI-Map. Ideas only: most are GPL/AGPL or proprietary,
 so no code is copied.
 
 ## Translate

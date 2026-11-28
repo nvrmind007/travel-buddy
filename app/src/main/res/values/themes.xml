@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shown for a moment while the app starts: obsidian background with the XPLORE emblem. -->
+    <!-- Shown for a moment while the app starts: obsidian background with the Travel Buddy compass symbol. -->
     <style name="Theme.TravelMate.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#FF08080A</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>

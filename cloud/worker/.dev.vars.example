@@ -1,5 +1,0 @@
-# Copy to .dev.vars (git-ignored) for `npx wrangler dev`. Fake values for local testing only.
-ADMIN_ROLES={"owner@xplore.test":"OWNER","staff@xplore.test":"STAFF"}
-# FCM_SERVICE_ACCOUNT must be a JSON string. For purely local checks use `npm run e2e` instead (it mocks FCM).
-FCM_SERVICE_ACCOUNT={"client_email":"x@demo-xplore.iam.gserviceaccount.com","private_key":"REPLACE"}
-# Local Auth emulator tokens are unsigned, so real token verification needs the real project; use the unit tests and e2e locally.

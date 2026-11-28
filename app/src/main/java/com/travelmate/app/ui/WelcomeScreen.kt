@@ -94,7 +94,7 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
                 drawCircle(Color(0x0DFFFFFF), radius = size.width * 0.40f, center = Offset(size.width * 0.05f, size.height * 0.95f))
             }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.xplore_wordmark), "XPLORE, Journey Beyond Limits", Modifier.size(248.dp, 77.dp))
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(84.dp))
                 Text("Welcome to Travel Buddy", color = com.travelmate.app.ui.theme.Brand.Ivory, fontFamily = com.travelmate.app.ui.theme.Brand.Display, fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp)
                 Text("Your travel helper that works with no signal.", color = Color(0xCCF4F2EC), fontSize = 15.sp)
                 Spacer(Modifier.height(4.dp))

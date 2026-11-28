@@ -1,8 +1,0 @@
-// TEMPORARY, TEST ONLY. Allows everything so the dashboard UI can be exercised against the emulator.
-// The real rules live in cloud/firebase (another work package). Never deploy this file.
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} { allow read, write: if true; }
-  }
-}

@@ -59,7 +59,7 @@ object TripPlanner {
             d("Bangkok temples", "Grand Palace and Wat Pho.", "Cross the river to Wat Arun by ferry.", "Street food in Chinatown (Yaowarat).", 18.0)
             d("Bangkok markets", "Jim Thompson House.", "Chatuchak Weekend Market, or a mall on weekdays.", "Rooftop view, or a Thai massage.", 15.0)
             d("Fly north", "Morning flight to Chiang Mai.", "Walk the old city and visit Wat Phra Singh.", "Night bazaar and khao soi noodles.", 4.0, 45.0)
-            d("Elephants and hills", "Ethical elephant sanctuary visit.", "Doi Suthep temple on the hill.", "Cooking class or quiet dinner.", 60.0, 10.0)
+            d("Elephants and hills", "Ethical elephant park visit (no riding).", "Doi Suthep temple on the hill.", "Cooking class or quiet dinner.", 60.0, 10.0)
             d("Fly to the islands", "Flight to Phuket or Krabi.", "Settle in and swim.", "Beach dinner and sunset.", 5.0, 45.0)
             d("Island day", "Boat trip to Phi Phi or the four islands.", "Snorkel, beach time.", "Seafood dinner. Early night before travel.", 35.0, 5.0)
         },
@@ -288,7 +288,7 @@ object TripPlanner {
         "vn" to listOf(t("Hoan Kiem Lake and Old Quarter", Category.SIGHTS, 0.0, "Free walk in Hanoi"), t("Ha Long Bay cruise", Category.NATURE, 55.0, "Day cruise, lunch often included"),
             t("Cu Chi tunnels", Category.CULTURE, 20.0, "Half-day trip from Ho Chi Minh City"), t("Pho and banh mi", Category.FOOD, 3.0, "Cheap street meals"), t("Hoi An lantern town", Category.SIGHTS, 6.0, "Old town ticket, extra day if you have time")),
         "th" to listOf(t("Grand Palace Bangkok", Category.SIGHTS, 16.0, "Dress rules apply"), t("Floating and night markets", Category.SHOPPING, 0.0, "Free to enter, you pay for what you buy"),
-            t("Elephant sanctuary (ethical)", Category.NATURE, 60.0, "Look for no-riding places"), t("Island boat trip", Category.FUN, 35.0, "Snorkel and beach"), t("Thai cooking class", Category.FOOD, 30.0, "Half day")),
+            t("Ethical elephant park", Category.NATURE, 60.0, "Look for no-riding places"), t("Island boat trip", Category.FUN, 35.0, "Snorkel and beach"), t("Thai cooking class", Category.FOOD, 30.0, "Half day")),
         "jp" to listOf(t("Senso-ji temple", Category.CULTURE, 0.0, "Free to enter"), t("Fushimi Inari shrine", Category.SIGHTS, 0.0, "Free, go early or at night"), t("Shibuya Sky", Category.SIGHTS, 17.0, "City view at sunset"),
             t("Sushi and ramen counters", Category.FOOD, 12.0, "Lunch sets are the best value"), t("Universal Studios Japan", Category.FUN, 75.0, "Book ahead")),
         "sg" to listOf(t("Gardens by the Bay domes", Category.NATURE, 20.0, "Outdoor gardens are free"), t("Hawker centre meals", Category.FOOD, 4.0, "Chicken rice, laksa"),

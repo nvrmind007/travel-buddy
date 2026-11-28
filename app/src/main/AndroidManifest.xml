@@ -40,12 +40,6 @@
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
-        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
-        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="geo" /></intent>
-        <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>
-        <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="mailto" /></intent>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.whatsapp.w4b" />
     </queries>
 
     <application
@@ -63,12 +57,17 @@
             android:exported="true"
             android:theme="@style/Theme.TravelMate.Starting"
             android:windowSoftInputMode="adjustResize">
-            <!-- One-tap links from XPLORE: travelbuddy://activate?code=... and travelbuddy://trip?code=... (asks before doing anything). -->
+            <!-- A trip sent by a travel agent, friend or family: a travelbuddy://trip?code=... link, or a shared trip file (asks nothing until it is opened). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="travelbuddy" />
+                <data android:scheme="travelbuddy" android:host="trip" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -102,20 +101,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- XPLORE Cloud push. Firebase starts by hand only when assets/xplore_cloud.json exists and the user agreed, so its automatic start-up is removed. -->
-        <provider
-            android:name="com.google.firebase.provider.FirebaseInitProvider"
-            android:authorities="${applicationId}.firebaseinitprovider"
-            tools:node="remove" />
-        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
-        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
-        <service
-            android:name=".cloud.XploreMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
 
         <service
             android:name=".talk.ConversationService"

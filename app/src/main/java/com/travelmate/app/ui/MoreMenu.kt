@@ -12,13 +12,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EventAvailable
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Luggage
-import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.TravelExplore
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,19 +32,10 @@ data class MoreItem(val sub: String, val title: String, val hint: String, val ic
 /** What is under the More tab, grouped by what you want to do, so nothing has to be hunted for in a long row of tabs. */
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
-        "XPLORE" to listOf(
-            MoreItem("Inbox", "XPLORE inbox", "Trips, news and updates from XPLORE", Icons.Filled.Info),
-            MoreItem("Account", "My account", "Sign in or create an account, verify email, delete account", Icons.Filled.WorkspacePremium),
-            MoreItem("Itinerary", "My XPLORE trip", "Your day-by-day trip from XPLORE, with drivers and bookings", Icons.Filled.Luggage),
-            MoreItem("Sanctuaries", "Sanctuaries", "XPLORE's handpicked destinations around the world", Icons.Filled.TravelExplore),
+        "Places and trips" to listOf(
+            MoreItem("Destinations", "Destinations", "Places to browse, with a wishlist you can share", Icons.Filled.TravelExplore),
             MoreItem("Seasons", "Where to go this month", "The best places for every month", Icons.Filled.EventAvailable),
-            MoreItem("Concierge", "Talk to your concierge", "WhatsApp, call or email the XPLORE founders", Icons.Filled.SupportAgent),
-            MoreItem("DriverCard", "Driver name card", "A big card to hold up at the airport", Icons.Filled.Badge),
-            MoreItem("PlanJourney", "Plan your journey", "Tell XPLORE your dream trip, we design it for you", Icons.Filled.TravelExplore),
-            MoreItem("Consult", "Book a consultation", "A private hour with the founders", Icons.Filled.EventAvailable),
-            MoreItem("Services", "Atelier services", "Villas, flights, visas, safaris and more", Icons.Filled.Diamond),
-            MoreItem("Membership", "Membership", "Explorer or XPLORE Member: see and activate your benefits", Icons.Filled.WorkspacePremium),
-            MoreItem("About", "About XPLORE", "Our story and founders", Icons.Filled.Info),
+            MoreItem("Trips", "My trips", "A trip sent to you by a travel agent, friend or family, day by day", Icons.Filled.Luggage),
         ),
         "Papers and travel info" to listOf(
             MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
@@ -58,6 +45,7 @@ object MoreMenuData {
             MoreItem("Time", "Time and calls", "Home time, other cities, jet lag", PageIcons.Time),
             MoreItem("Intel", "Destination facts", "Holidays and local facts, with their source", PageIcons.Intel),
             MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
+            MoreItem("PickupCard", "Pickup name card", "A big card to hold up at the airport", Icons.Filled.Badge),
         ),
         "Safety" to listOf(
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),

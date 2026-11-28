@@ -1,7 +1,0 @@
-emu.log
-device-private.b64
-*.log
-*.pk8
-test-public.b64
-firestore-debug.log
-firestore.real.rules

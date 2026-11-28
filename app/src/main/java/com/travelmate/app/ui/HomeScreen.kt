@@ -378,26 +378,16 @@ fun HomeScreen(
             } else QuickAction("Add expense", Icons.Filled.Mic, Modifier.fillMaxWidth()) { onOpen("Money", "Expenses") }
         }
 
-        // ---- XPLORE: one quiet invitation to plan with the atelier, and the membership status ----
+        // ---- one quiet invitation to browse places ----
         if (!decoy) item {
-            val tier = remember { com.travelmate.app.data.EntitlementStore(ctx).tier() }
-            val member = tier == com.travelmate.app.logic.Tier.MEMBER
-            com.travelmate.app.ui.theme.AppCard(title = if (member) "Your XPLORE concierge" else "Dreaming of your next journey?") {
+            com.travelmate.app.ui.theme.AppCard(title = "Dreaming of your next trip?") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_xplore_mark), null, Modifier.size(40.dp))
-                    Text(
-                        if (member) "Priority line to the founders, any time." else "XPLORE designs it for you. Direct founder reply, usually within 4 hours.",
-                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
-                    )
-                    com.travelmate.app.ui.TierBadge(tier)
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(40.dp))
+                    Text("Browse places, see the best months to go, and keep a wishlist.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onOpen("More", "PlanJourney") }, modifier = Modifier.weight(1f)) { Text("Plan my journey") }
-                    FilledTonalButton(onClick = { onOpen("More", "Concierge") }, modifier = Modifier.weight(1f)) { Text("Concierge") }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { onOpen("More", "Sanctuaries") }) { Text("Explore sanctuaries") }
-                    if (!member) TextButton(onClick = { onOpen("More", "Membership") }) { Text("What Members get") }
+                    Button(onClick = { onOpen("More", "Destinations") }, modifier = Modifier.weight(1f)) { Text("Destinations") }
+                    FilledTonalButton(onClick = { onOpen("More", "Seasons") }, modifier = Modifier.weight(1f)) { Text("This month") }
                 }
             }
         }
