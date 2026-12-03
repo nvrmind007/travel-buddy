@@ -176,6 +176,7 @@ class TripFileTest {
         override suspend fun insert(p: Pin) { list.value = list.value + p.copy(id = next++) }
         override suspend fun delete(p: Pin) { list.value = list.value.filter { it.id != p.id } }
         override suspend fun setKind(id: Long, kind: String) { list.value = list.value.map { if (it.id == id) it.copy(kind = kind) else it } }
+        override suspend fun rename(id: Long, name: String) { list.value = list.value.map { if (it.id == id) it.copy(name = name) else it } }
         override suspend fun clearHome() { list.value = list.value.map { it.copy(home = false) } }
         override suspend fun markHome(id: Long) { list.value = list.value.map { if (it.id == id) it.copy(home = true) else it } }
         override suspend fun deleteAll() { list.value = emptyList() }

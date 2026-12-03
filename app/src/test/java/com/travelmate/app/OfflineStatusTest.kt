@@ -11,6 +11,12 @@ class OfflineStatusTest {
         assertTrue(l[0].startsWith("Map: needs internet")); assertTrue(l[1].contains("last list")); assertEquals(4, l.size)
     }
 
+    @Test fun oneShortLine() {
+        assertEquals("No offline maps saved yet", OfflineStatus.summary(true, 0))
+        assertEquals("1 offline map area saved", OfflineStatus.summary(true, 1))
+        assertEquals("You are offline. 2 offline map areas saved", OfflineStatus.summary(false, 2))
+    }
+
     @Test fun savedAreasAndOffline() {
         val l = OfflineStatus.lines(false, 2, 1, 3)
         assertTrue("2 saved areas" in l[0]); assertTrue(l[1].contains("saved areas")); assertTrue("3 saved" in l[2]); assertEquals("You are offline now.", l.last())
