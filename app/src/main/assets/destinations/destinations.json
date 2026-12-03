@@ -181,10 +181,10 @@
   "isIndia": false,
   "tagline": "South Island lakes, fiords and adventure sports",
   "description": "This route covers Queenstown, Milford Sound in Fiordland, and Auckland. It suits outdoor travellers and road trips.",
-  "bestSeason": "November to April for long summer days, and June to August for skiing in the Southern Alps",
+  "bestSeason": "November to April for long summer days, and from about mid-June for skiing in the Southern Alps (check the ski fields for dates)",
   "months": ["November", "December", "January", "February", "March", "April", "July", "August"],
   "image": "",
-  "longDescription": "Queenstown sits on Lake Wakatipu and is known for bungy jumping, jet boating and skiing. Milford Sound is a glacier-carved fiord reached by a scenic road or by air, and cruises run daily. Auckland is the usual arrival point. Weather in Fiordland is wet and changeable at any time of year."
+  "longDescription": "Queenstown sits on Lake Wakatipu and is known for bungy jumping, jet boating and skiing. Milford Sound is a glacier-carved fiord reached by a scenic road from Te Anau or by air, and several operators run cruises (check times with them). The road can close after snow or landslides, so check conditions before you drive. Auckland is a main international arrival point, and Queenstown has its own airport. Weather in Fiordland is wet and changeable at any time of year."
  },
  {
   "id": "prague",
@@ -646,7 +646,7 @@
   "bestSeason": "April, May and September to November, mild weather",
   "months": ["April", "May", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapı Palace, all within walking distance. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Dress modestly for mosques. Summer is hot and crowded, and winter can be damp."
+  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapı Palace, all close together in Sultanahmet. Hagia Sophia is a working mosque, and mosques close to visitors at prayer times, so check the current visiting rules. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Dress modestly for mosques: cover shoulders and knees, and women cover their hair. Summer is warm and crowded, and winter can be damp."
  },
  {
   "id": "kyoto",
@@ -1184,10 +1184,10 @@
   "isIndia": false,
   "tagline": "Cape Town and the Constantia wine valley",
   "description": "Cape Town sits beneath Table Mountain on the Atlantic coast. Constantia is a nearby valley with historic wine estates.",
-  "bestSeason": "November to April, dry and sunny summer with sea breezes",
+  "bestSeason": "November to April, dry and sunny summer; December to February is the most reliable, and strong southeast winds are common",
   "months": ["November", "December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1576485290814-1c72aa4bbb8e?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors ride the cable car up Table Mountain, visit Robben Island and drive the Cape Peninsula to Cape Point. The Constantia estates offer tastings and include Groot Constantia, founded in 1685. Wind can close the cable car. Summer is dry and sunny."
+  "longDescription": "Visitors ride the cable car up Table Mountain, visit Robben Island (book ahead, as boats can be cancelled in bad weather) and drive the Cape Peninsula to Cape Point. The Constantia estates offer tastings and include Groot Constantia, founded in 1685. Wind can close the cable car. Summer is dry and sunny."
  },
  {
   "id": "singapore-raffles",
