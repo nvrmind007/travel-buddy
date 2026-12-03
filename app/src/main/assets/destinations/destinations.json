@@ -34,11 +34,11 @@
   "countryCode": "IT",
   "isIndia": false,
   "tagline": "Steep Italian coastline with colourful cliffside towns",
-  "description": "The Amalfi Coast is a stretch of southern Italian shoreline with terraced villages above the sea. Positano and Ravello are the best-known bases.",
+  "description": "The Amalfi Coast is a stretch of southern Italian shoreline in Campania, listed by UNESCO in 1997, with terraced villages above the sea. Positano and Ravello are the best-known bases.",
   "bestSeason": "May, June, September and October for pleasant sun and thinner crowds; summer is also open but busy",
   "months": ["May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Towns such as Positano, Amalfi and Ravello cling to steep hillsides along a winding coastal road. Visitors walk the old footpaths, take ferries between towns, try local lemons and seafood, and make boat trips to Capri. Roads and ferries get busy in July and August, so shoulder months are easier. Expect many steps and little flat ground."
+  "longDescription": "Positano and Amalfi cling to steep hillsides along a winding coastal road, while Ravello sits on a hilltop high above the sea. Visitors walk the old footpaths, take ferries between towns, try local lemons and seafood, and make boat trips to Capri. Ferries run mainly from about April to October and can be cancelled in rough seas, so check timetables before you go. Roads and ferries get busy in July and August, so shoulder months are easier. Expect many steps and little flat ground."
  },
  {
   "id": "swiss-alps",
@@ -139,10 +139,10 @@
   "isIndia": false,
   "tagline": "Walled citadel of the Nguyễn emperors in central Vietnam",
   "description": "Huế's Imperial City lies inside a moated citadel beside the Perfume River. It was the capital of Vietnam under the Nguyễn dynasty from 1802 to 1945.",
-  "bestSeason": "January to April, mild spring weather; May is also workable",
-  "months": ["January", "February", "March", "April", "May"],
+  "bestSeason": "February to April, mild and drier; January is cool with drizzle and May is very hot",
+  "months": ["February", "March", "April"],
   "image": "",
-  "longDescription": "The citadel contains gates, halls, courtyards and temples built from the early nineteenth century; many buildings were destroyed in the 1968 Tet Offensive and restoration is still under way. Visitors usually allow half a day inside, then visit royal tombs along the river by boat or bike. Huế is also known for its local cooking. Cooler, drier weather falls early in the year; autumn brings heavy rain."
+  "longDescription": "The citadel contains gates, halls, courtyards and temples built from the early nineteenth century; many buildings were destroyed in the 1968 Tet Offensive and restoration is still under way. Visitors usually allow half a day inside, then visit royal tombs along the river by boat or bike. Huế is also known for its local cooking. The drier, milder weather is roughly February to April; autumn brings heavy rain."
  },
  {
   "id": "australia-sydney-whitsundays",
@@ -200,11 +200,11 @@
   "countryCode": "CZ",
   "isIndia": false,
   "tagline": "Czech capital with a preserved medieval and baroque centre",
-  "description": "Prague is the capital of the Czech Republic. Its old town, castle and bridges are largely intact and easy to explore on foot.",
-  "bestSeason": "May, June, September and October, comfortably warm with autumn colour",
+  "description": "Prague is the capital of the Czech Republic. Its old town, castle and bridges are largely intact and easy to explore on foot, and its historic centre has been a UNESCO World Heritage site since 1992.",
+  "bestSeason": "May, June, September and October, comfortably warm with autumn colour; July and August are also warm but busier",
   "months": ["May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1541849546-216549ae216d?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The historic centre includes the Old Town Square, Charles Bridge, the Jewish Quarter and Prague Castle above the Vltava river. Visitors tour churches, attend concerts, and drink local beer in traditional pubs. Trams and the metro are cheap and frequent. The busiest months are summer and Christmas, so early autumn or late spring are calmer."
+  "longDescription": "The historic centre includes the Old Town Square, Charles Bridge, the Jewish Quarter and Prague Castle above the Vltava river. Visitors tour churches, attend concerts, and drink local beer in traditional pubs. Trams and the metro are frequent and low-priced by European standards. The busiest months are summer and Christmas, so early autumn or late spring are calmer."
  },
  {
   "id": "hallstatt",
@@ -284,7 +284,7 @@
   "bestSeason": "April, May, September and October, pleasant weather; November is also possible",
   "months": ["April", "May", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides have an official fixed rate per boat (about 90 euros for 30 minutes in daytime). Quieter islands such as Burano and Torcello are short boat trips away. Winter brings fog and occasional high water, while midsummer is crowded and hot."
+  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides have an official fixed rate per boat, so check the posted price list at the stand. Quieter islands such as Burano and Torcello are short boat trips away. On selected busy days, day visitors to the historic centre may have to pay an access fee and register, so check the city's official site. High water (acqua alta) happens mostly in the colder months, from late autumn to early spring, and midsummer is crowded and hot."
  },
  {
   "id": "dolomites",
@@ -523,10 +523,10 @@
   "isIndia": false,
   "tagline": "Indian Ocean island with beaches, mountains and lagoons",
   "description": "Mauritius is a volcanic island east of Madagascar with coral reefs and cane fields. Bel Ombre and Grand Baie are popular areas.",
-  "bestSeason": "May to December, cooler and drier with clear skies",
-  "months": ["May", "June", "July", "August", "September", "October", "November", "December"],
+  "bestSeason": "May to November, the cooler and drier months; the hot, wetter summer runs roughly November to April",
+  "months": ["May", "June", "July", "August", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The island offers beach stays, snorkelling, diving, waterfalls, and hikes in Black River Gorges National Park. Bel Ombre is on the quieter south coast, and Grand Baie in the north has more shops and restaurants. Hire cars and taxis are the main way to get around. Cyclone risk is highest in the summer months."
+  "longDescription": "The island offers beach stays, snorkelling, diving, waterfalls, and hikes in Black River Gorges National Park. Bel Ombre is on the quieter south coast, and Grand Baie in the north has more shops and restaurants. Hire cars and taxis are the main way to get around. Cyclone risk is highest in the summer months, mainly January to March."
  },
  {
   "id": "annapurna",
