@@ -1,7 +1,7 @@
 # 00. Baseline (recorded 2026-12-29)
 
 ## Repository state
-- Repo: agrilens0-ux/travel-buddy. Branch: `launch-prep-and-simplify` (not merged to `main`). HEAD at start of audit: `70e64d0`. Pushed head on GitHub: `40e2baa` (the tester guide commit `70e64d0` is local only).
+- Repo: nvrmind007/travel-buddy (moved from agrilens0-ux/travel-buddy on 2026-12-30). Branch: `launch-prep-and-simplify` (not merged to `main`). HEAD at start of audit: `70e64d0`. Pushed head on GitHub: `40e2baa` (the tester guide commit `70e64d0` is local only).
 - Working directory: one file shows as modified, `gradle/wrapper/gradle-wrapper.properties`. This is the VS Code Gradle extension rewriting the wrapper to 9.7.1; the committed value is 8.7 and must stay 8.7. Nothing else is modified.
 - Version 0.23.0, versionCode 35. applicationId `com.travelbuddy.app`, package `com.travelmate.app`. minSdk 26, targetSdk 35, compileSdk 36. Gradle 8.7, JDK 17.
 

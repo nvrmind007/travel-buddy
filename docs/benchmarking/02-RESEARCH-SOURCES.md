@@ -284,4 +284,4 @@ Raw file: `research/I-gap-fill-offline-size-privacy.md`
 - https://www.whistleout.com/CellPhones/Apps/wanderlog-group-trip-planning-app
 
 ## Travel Buddy's own evidence
-Repository `agrilens0-ux/travel-buddy`, branch `launch-prep-and-simplify`: source under `app/src/main/java/com/travelmate/app/`, screenshots under `docs/design/screens/`, earlier reports `docs/audit/`, `docs/design/`, `docs/innovation/`. Emulator measurements of 2026-12-30 are in `15-TECHNICAL-PERFORMANCE.md`.
+Repository `nvrmind007/travel-buddy` (moved from `agrilens0-ux/travel-buddy`), branch `launch-prep-and-simplify`: source under `app/src/main/java/com/travelmate/app/`, screenshots under `docs/design/screens/`, earlier reports `docs/audit/`, `docs/design/`, `docs/innovation/`. Emulator measurements of 2026-12-30 are in `15-TECHNICAL-PERFORMANCE.md`.
