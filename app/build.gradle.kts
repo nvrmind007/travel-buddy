@@ -35,8 +35,8 @@ android {
         applicationId = "com.travelbuddy.app"          // the public app id: it can never change once the app is published or installed by real users
         minSdk = 26
         targetSdk = 36          // Play requires 36 for new apps and updates since 2026-08-31 (audit CMP-001). Android 15+ enforces edge-to-edge; 16 adds predictive back by default and ignores orientation locks on large screens
-        versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 35      // raise with every build you hand out, so a newer APK always installs over an older one
-        versionName = "0.23.0"
+        versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 36      // raise with every build you hand out, so a newer APK always installs over an older one
+        versionName = "0.24.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Default: the 64-bit APK (arm64-v8a), the smallest file, for every phone made in about the last 8 years. For the rare 32-bit-only
         // phone build with -Puniversal (64-bit and 32-bit in one, much bigger) or -Parm32only. See docs/SIZE-AND-SPEED.md.
@@ -51,6 +51,8 @@ android {
         // so a build made for Play (an app bundle, or -PplayBuild) switches the feature off. APKs handed out directly keep it (audit CMP-003).
         val playBuild = project.hasProperty("playBuild") || gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
         buildConfigField("boolean", "CLEARER_LISTENING", (!playBuild).toString())
+        // the optional "new version available" notice reads this project's GitHub releases; Play builds update through Play and switch it off
+        buildConfigField("boolean", "SELF_UPDATE_CHECK", (!playBuild).toString())
         resourceConfigurations += "en"        // the app's own text is English only; this drops the translations bundled inside libraries (~1 MB)
     }
 
