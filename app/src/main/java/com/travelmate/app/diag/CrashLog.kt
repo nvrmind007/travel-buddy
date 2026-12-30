@@ -81,6 +81,7 @@ class TravelMateApp : Application() {
         super.onCreate()
         CrashLog.install(this)
         com.travelmate.app.compare.AppVisibility.install(this)
+        com.travelmate.app.update.UpdateCheck.syncSchedule(this)       // only does anything when the traveller switched the optional update notice on
         // Layer 2 of the Flights and hotels page: the live price card (compare/SearchManager does the work; nothing starts until the user taps)
         com.travelmate.app.ui.CompareLiveSlot.content = { q -> com.travelmate.app.ui.CompareLiveCard(q) }
     }

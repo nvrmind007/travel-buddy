@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,6 +113,36 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
                     }
                 }
                 HintText("Plan reminders and the safety check-in are set where you create them (Trip, Plan and SOS).")
+            }
+        }
+
+        if (com.travelmate.app.update.UpdateCheck.available) item {
+            AppCard(title = "App updates") {
+                var auto by remember { mutableStateOf(com.travelmate.app.update.UpdateCheck.enabled(ctx)) }
+                var checking by remember { mutableStateOf(false) }
+                var note by remember { mutableStateOf("") }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                SwitchRow(auto, { auto = it; com.travelmate.app.update.UpdateCheck.setEnabled(ctx, it) }, Modifier.touchTarget()) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Tell me when a new version is out", style = MaterialTheme.typography.titleSmall)
+                        Text("Off by default. When on, once a day the app asks GitHub for the latest version.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                OutlinedButton(enabled = !checking, onClick = {
+                    checking = true; note = ""
+                    scope.launch {
+                        val r = com.travelmate.app.update.UpdateCheck.check()
+                        note = when (r) {
+                            is com.travelmate.app.update.UpdateCheck.Result.UpToDate -> "You have the newest version (${com.travelmate.app.BuildConfig.VERSION_NAME})."
+                            is com.travelmate.app.update.UpdateCheck.Result.Newer -> "Version ${r.tag.trimStart('v', 'V')} is available."
+                            is com.travelmate.app.update.UpdateCheck.Result.Failed -> r.why
+                        }
+                        if (r is com.travelmate.app.update.UpdateCheck.Result.Newer) com.travelmate.app.ui.Launch.start(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(r.url)), "No browser found to open the download page.")
+                        checking = false
+                    }
+                }, modifier = Modifier.touchTarget()) { Text(if (checking) "Checking..." else "Check now") }
+                if (note.isNotBlank()) Text(note, style = MaterialTheme.typography.bodyMedium)
+                HintText("Only a plain request goes to GitHub (it sees an internet address, nothing about you or this phone). Nothing is downloaded or installed by itself: the notice opens the download page and you choose.")
             }
         }
 

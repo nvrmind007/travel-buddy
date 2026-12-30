@@ -15,6 +15,7 @@
 | Language packs and map areas | A download request | The pack or map file host |
 | Nearby places, routes, Wikipedia facts, weather | The area or place you asked about | Public map, Wikipedia and weather services |
 | AI assistant (optional, off until you add your own key) | The text you ask, after personal details are removed | The AI company whose key you entered |
+| App update notice (optional, off until you switch it on) | One plain request for this project's latest release page (an internet address only; nothing about you or the phone) | GitHub |
 | Sharing a group file or message | Only what you choose to share | The app you pick (for example WhatsApp or email) |
 
 Nothing else leaves your phone unless **you** share or back it up yourself.
